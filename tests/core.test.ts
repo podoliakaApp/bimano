@@ -5,6 +5,7 @@ import { EXERCISES, getExercise, posesOf, stepAt } from '../src/core/exercises';
 import { best, lastDays, streak } from '../src/core/stats';
 import type { Session } from '../src/core/types';
 import { resolveLanguage, systemLanguage } from '../src/i18n/resolve';
+import { assignSides } from '../src/tracking/sides';
 import { hand } from './fixtures';
 
 const ALL = ['FIST', 'BUNNY', 'ONE', 'THUMB', 'SPREAD', 'CLOSED'] as const;
@@ -82,6 +83,11 @@ describe('rep counter', () => {
     c.update({ R: bunny }, HOLD_MS);
     c.update({ R: bunny }, HOLD_MS * 5);
     expect(c.state.errors).toBe(1);
+    // the hand flickers out of the pose and back: still one error for this step
+    c.update({}, HOLD_MS * 6);
+    c.update({ R: bunny }, HOLD_MS * 7);
+    c.update({ R: bunny }, HOLD_MS * 9);
+    expect(c.state.errors).toBe(1);
   });
   it('needs both hands in cross mode', () => {
     const c = new RepCounter(getExercise('rings'), 'cross');
@@ -130,5 +136,26 @@ describe('language', () => {
   it('a choice in Settings wins over the system', () => {
     expect(resolveLanguage('fr', ['ru-RU'])).toBe('fr');
     expect(resolveLanguage('system', ['ru-RU'])).toBe('ru');
+  });
+});
+
+describe('hand sides', () => {
+  const at = (x: number) => { const h = hand(); h.image = h.image.map((p) => ({ ...p, x: p.x - 0.5 + x })); return h; };
+  it('the hand on the left of the (unmirrored) frame is the right hand', () => {
+    const a = at(0.25), b = at(0.75);
+    const s = assignSides([b, a]);
+    expect(s.R).toBe(a);
+    expect(s.L).toBe(b);
+    expect(assignSides([b, a], true).R).toBe(b);
+  });
+  it('a single hand goes by its half of the frame', () => {
+    expect(Object.keys(assignSides([at(0.3)]))).toEqual(['R']);
+    expect(Object.keys(assignSides([at(0.7)]))).toEqual(['L']);
+  });
+  it('in one-hand mode any single hand is the working hand', () => {
+    const c = new RepCounter(getExercise('rings'), 'one');
+    c.update({ L: hand({ touch: 'I' }) }, 0);
+    c.update({ L: hand({ touch: 'I' }) }, HOLD_MS);
+    expect(c.state.correct).toBe(1);
   });
 });

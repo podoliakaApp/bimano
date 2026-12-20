@@ -32,6 +32,8 @@ export class RepCounter {
   private since: Record<Side, number> = { L: 0, R: 0 };
   private counted: Record<Side, boolean> = { L: false, R: false };
   private done: Partial<Record<Side, true>> = {};
+  /** wrong poses already counted in the current step, so a flickering hand is not fined twice */
+  private fined: Partial<Record<Side, PoseId>> = {};
   private readonly candidates: PoseId[];
 
   constructor(private readonly ex: Exercise, private readonly mode: Mode, private readonly goal = GOAL_STEPS) {
@@ -53,8 +55,11 @@ export class RepCounter {
     return correct + errors ? correct / (correct + errors) : null;
   }
 
-  update(hands: Hands, now: number): CounterEvent[] {
+  update(input: Hands, now: number): CounterEvent[] {
     const events: CounterEvent[] = [];
+    // "one hand" mode: a single hand in the frame is the working hand, wherever it is
+    const only = input.L && !input.R ? input.L : input.R && !input.L ? input.R : null;
+    const hands: Hands = this.mode === 'one' && only ? { R: only } : input;
     const want = this.wanted();
     for (const side of ['L', 'R'] as const) {
       const h = hands[side];
@@ -77,7 +82,8 @@ export class RepCounter {
         const w = want[side];
         if (!w) continue;
         if (cur === w) this.done[side] = true;
-        else {
+        else if (this.fined[side] !== cur && !this.done[side]) {
+          this.fined[side] = cur;
           this.state.errors++;
           events.push({ type: 'error', side, shown: cur, wanted: w });
         }
@@ -89,6 +95,7 @@ export class RepCounter {
       this.state.step++;
       this.state.times.push(now);
       this.done = {};
+      this.fined = {};
       events.push({ type: 'step', step: this.state.step, correct: this.state.correct });
       if (this.state.correct === this.goal) events.push({ type: 'goal' });
     }

@@ -15,8 +15,8 @@ import { sec, stepLabel } from '../text';
 
 type Phase = 'starting' | 'countdown' | 'running' | 'error';
 
-/** Debug panel: on in `npm run dev`, or with ?debug in the address. */
-const DEBUG = import.meta.env.DEV || new URLSearchParams(location.search).has('debug');
+/** Debug panel for calibrating thresholds: only with ?debug in the address. */
+const DEBUG = new URLSearchParams(location.search).has('debug');
 
 function debugText(hands: Hands, check: 'touch' | 'pose', candidates: ReturnType<typeof posesOf>) {
   return (['L', 'R'] as const).map((side) => {

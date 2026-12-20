@@ -1,6 +1,7 @@
 import type { HandLandmarker } from '@mediapipe/tasks-vision';
-import type { Hands, Landmark } from '../core/types';
+import type { Landmark } from '../core/types';
 import { TrackerError, type HandTracker, type TrackerFrame } from './HandTracker';
+import { assignSides } from './sides';
 
 const WASM = './mediapipe/wasm';
 const MODEL_LOCAL = './mediapipe/hand_landmarker.task';
@@ -96,13 +97,10 @@ export class WebHandTracker implements HandTracker {
       this.lastRun = now;
       this.lastT = this.video.currentTime;
       const r = lm.detectForVideo(this.video, now);
-      const hands: Hands = {};
-      r.landmarks.forEach((pts, i) => {
-        // Front-camera frames are not mirrored; the model then reports the opposite side.
-        let side: 'L' | 'R' = r.handedness?.[i]?.[0]?.categoryName === 'Left' ? 'R' : 'L';
-        if (this.swap) side = side === 'L' ? 'R' : 'L';
-        hands[side] = { image: pts as Landmark[], world: r.worldLandmarks?.[i] as Landmark[] | undefined };
-      });
+      const hands = assignSides(
+        r.landmarks.map((pts, i) => ({ image: pts as Landmark[], world: r.worldLandmarks?.[i] as Landmark[] | undefined })),
+        this.swap,
+      );
       onFrame({ hands, raw: r.landmarks as Landmark[][], now, brightness: ++this.frames % 10 === 0 ? this.brightness() : undefined });
     };
     loop();
