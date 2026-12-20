@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { classifyShape, classifyTouch, features } from '../../core/classify';
 import { RepCounter, GOAL_STEPS } from '../../core/counter';
-import { getExercise } from '../../core/exercises';
+import { getExercise, posesOf } from '../../core/exercises';
 import { best } from '../../core/stats';
-import type { ExerciseId, Landmark, Mode, Session } from '../../core/types';
+import type { ExerciseId, Hands, Landmark, Mode, Session } from '../../core/types';
 import { useI18n } from '../../i18n';
 import { success } from '../../services/feedback';
 import { TrackerError, type TrackerErrorCode } from '../../tracking/HandTracker';
@@ -13,6 +14,20 @@ import { useApp } from '../state';
 import { sec, stepLabel } from '../text';
 
 type Phase = 'starting' | 'countdown' | 'running' | 'error';
+
+/** Debug panel: on in `npm run dev`, or with ?debug in the address. */
+const DEBUG = import.meta.env.DEV || new URLSearchParams(location.search).has('debug');
+
+function debugText(hands: Hands, check: 'touch' | 'pose', candidates: ReturnType<typeof posesOf>) {
+  return (['L', 'R'] as const).map((side) => {
+    const h = hands[side];
+    if (!h) return `${side}: —`;
+    const f = features(h);
+    const pose = check === 'touch' ? classifyTouch(h, null) : classifyShape(h, candidates);
+    const st = (['I', 'M', 'R', 'P'] as const).map((k) => f.st[k].toFixed(2)).join(' ');
+    return `${side}: ${pose ?? '?'} | straight ${st} | open ${f.open} | knuckles ${f.knuckleAngle.toFixed(0)}° | side ${f.sideways === null ? '—' : f.sideways.toFixed(2)} | gap ${f.gap.toFixed(2)} | thumb ${f.thumbOut ? 'out' : 'in'}`;
+  }).join('\n');
+}
 const FINGER_TIPS = new Set([4, 8, 12, 16, 20]);
 
 function drawHands(c: HTMLCanvasElement, raw: Landmark[][]) {
@@ -44,6 +59,7 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
   const [hint, setHint] = useState<string | null>(null);
   const [flash, setFlash] = useState(0);
   const [swap, setSwap] = useState(false);
+  const [dbg, setDbg] = useState('');
   const started = useRef(0);
   const finished = useRef(false);
 
@@ -59,6 +75,7 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
       if (f.brightness !== undefined) dark = f.brightness < 0.16 ? dark + 1 : 0;
       lost = f.raw.length ? 0 : lost + 1;
       setHint(lost > 60 ? t('camera.noHands') : dark >= 3 ? t('camera.lowLight') : null);
+      if (DEBUG) setDbg(debugText(f.hands, ex.check, posesOf(ex)));
       if (phaseRef.current !== 'running') return;
       for (const e of counter.update(f.hands, f.now)) {
         if (e.type === 'step') { setFlash((x) => x + 1); if (settings.haptics) success(); }
@@ -129,6 +146,9 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
         </div>
       </div>
 
+      {DEBUG && dbg && (
+        <pre className="relative mx-4 mt-2 whitespace-pre-wrap rounded-xl bg-black/60 p-2 font-mono text-[11px] leading-snug">{dbg}</pre>
+      )}
       <div className="relative mt-3 flex justify-end px-4">
         <HandsStage spec={spec} poses={want} dimLeft={mode === 'one'} className="h-32 w-40 rounded-2xl border border-white/20" />
       </div>

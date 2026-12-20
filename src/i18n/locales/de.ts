@@ -18,7 +18,7 @@ const de: Dict = {
   },
   ex: {
     rings: { name: 'Fingerringe', short: 'Der Daumen berührt nacheinander jede Fingerspitze', desc: 'Geschickte Finger im einfachen Rhythmus: Der Daumen tippt die Finger nacheinander an.', how: 'Die Kamera zählt eine Berührung, wenn die Daumenspitze die richtige Fingerspitze trifft.' },
-    'fist-edge-palm': { name: 'Faust-Kante-Handfläche', short: 'Drei Formen, ein Rhythmus', desc: 'Hand auf dem Tisch: Faust, Handkante, flache Hand – immer im Kreis.', how: 'Stell das Handy so auf, dass der Tisch mit deinen Händen im Bild ist.' },
+    'fist-edge-palm': { name: 'Faust-Kante-Handfläche', short: 'Drei Formen, ein Rhythmus', desc: 'Hand auf dem Tisch: Faust, Handkante, flache Hand – immer im Kreis.', how: 'Stell das Handy vor deinen Händen auf den Tisch, die Kamera zu ihnen gerichtet, sodass beide Hände im Bild sind.' },
     'rock-bunny': { name: 'Faust & Häschen', short: 'Verschiedene Formen mit beiden Händen', desc: 'Eine Faust, dann das Häschen: Zeige- und Mittelfinger nach oben.', how: 'Die Kamera prüft, welche Finger gestreckt und welche gebeugt sind.' },
     'thumb-switch': { name: 'Daumenwechsel', short: 'Daumen hoch, dann eine Faust', desc: 'Den Daumen aus der Faust heben und wieder einklappen.', how: 'Dreh die Hände seitlich, damit die Kamera den Daumen sieht.' },
     'finger-fan': { name: 'Fingerfächer', short: 'Finger spreizen, dann schließen', desc: 'Die Finger wie einen Fächer öffnen und dann eng zusammenlegen.', how: 'Halte die Handflächen zur Kamera.' },

@@ -14,8 +14,11 @@ export const THRESHOLDS = {
   thumbOut: 0.55,
   spread: 0.35,
   closed: 0.2,
-  palmWidth: 0.45,
-  edgeWidth: 0.3,
+  /** a finger counts as roughly open for flat-hand poses */
+  open: 0.75,
+  /** angle of the knuckle line (index base → pinky base) on the image, degrees from horizontal */
+  edgeAngle: 55,
+  palmAngle: 35,
 };
 
 export const TIP: Record<TouchPose, number> = { I: 8, M: 12, R: 16, P: 20 };
@@ -36,11 +39,17 @@ export function straightness(P: Landmark[], f: Finger): number {
 export const handScale = (P: Landmark[]) => d2(P[0], P[9]) || 1;
 
 export interface Features {
+  st: Record<'I' | 'M' | 'R' | 'P', number>;
   ext: Record<'I' | 'M' | 'R' | 'P', boolean>;
   bent: Record<'I' | 'M' | 'R' | 'P', boolean>;
+  /** fingers that are at least roughly straight */
+  open: number;
   thumbOut: boolean;
   gap: number;
-  width: number;
+  /** knuckle line angle on the image: 0 = horizontal (palm flat on the table), 90 = vertical (hand on its edge) */
+  knuckleAngle: number;
+  /** palm normal from 3D landmarks, |x| share: near 1 = palm faces sideways (edge) */
+  sideways: number | null;
 }
 
 export function features(h: HandObservation): Features {
@@ -53,8 +62,22 @@ export function features(h: HandObservation): Features {
   const bent = { I: st.I < T.bent, M: st.M < T.bent, R: st.R < T.bent, P: st.P < T.bent };
   const thumbOut = straightness(P3, 'T') > T.thumbStraight && d2(P[4], P[5]) / S > T.thumbOut;
   const gap = (d2(P[8], P[12]) + d2(P[12], P[16]) + d2(P[16], P[20])) / 3 / S;
-  const width = d2(P[5], P[17]) / S;
-  return { ext, bent, thumbOut, gap, width };
+  const open = (['I', 'M', 'R', 'P'] as const).filter((k) => st[k] > T.open).length;
+  const knuckleAngle = (Math.atan2(Math.abs(P[17].y - P[5].y), Math.abs(P[17].x - P[5].x)) * 180) / Math.PI;
+  return { st, ext, bent, open, thumbOut, gap, knuckleAngle, sideways: palmSideways(h.world) };
+}
+
+/**
+ * Share of the palm normal that points left/right, from world landmarks (metres, camera axes).
+ * The normal is the cross product of wrist→index base and wrist→pinky base.
+ */
+function palmSideways(W: Landmark[] | undefined): number | null {
+  if (!W || W.length !== 21) return null;
+  const a = [W[5].x - W[0].x, W[5].y - W[0].y, (W[5].z ?? 0) - (W[0].z ?? 0)];
+  const b = [W[17].x - W[0].x, W[17].y - W[0].y, (W[17].z ?? 0) - (W[0].z ?? 0)];
+  const n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const len = Math.hypot(n[0], n[1], n[2]);
+  return len > 0 ? Math.abs(n[0]) / len : null;
 }
 
 /**
@@ -75,17 +98,24 @@ export function classifyShape(h: HandObservation, candidates: readonly PoseId[])
   }
   if (has('BUNNY') && ext.I && ext.M && bent.R && bent.P) return 'BUNNY';
   if (has('ONE') && ext.I && bent.M && bent.R && bent.P) return 'ONE';
-  if (allExt) {
-    if (has('SPREAD') || has('CLOSED')) {
-      if (f.gap >= THRESHOLDS.spread) return has('SPREAD') ? 'SPREAD' : null;
-      if (f.gap <= THRESHOLDS.closed) return has('CLOSED') ? 'CLOSED' : null;
-      return null;
+  if (allExt && (has('SPREAD') || has('CLOSED'))) {
+    if (f.gap >= THRESHOLDS.spread) return has('SPREAD') ? 'SPREAD' : null;
+    if (f.gap <= THRESHOLDS.closed) return has('CLOSED') ? 'CLOSED' : null;
+    return null;
+  }
+  // Flat hand on the table. Seen by a phone standing in front, the knuckle line lies flat for the palm
+  // and stands up for the edge; its length barely changes, so the angle is what tells them apart.
+  // Fingers of a hand on its edge hide each other, so "roughly open" is enough here.
+  if ((has('PALM') || has('EDGE')) && f.open >= 3) {
+    const T = THRESHOLDS;
+    if (f.knuckleAngle >= T.edgeAngle) return has('EDGE') ? 'EDGE' : null;
+    if (f.knuckleAngle <= T.palmAngle) return has('PALM') ? 'PALM' : null;
+    // in between: let the 3D palm normal decide, when the tracker gives one
+    if (f.sideways !== null) {
+      if (f.sideways > 0.7) return has('EDGE') ? 'EDGE' : null;
+      if (f.sideways < 0.4) return has('PALM') ? 'PALM' : null;
     }
-    if (has('PALM') || has('EDGE')) {
-      if (f.width >= THRESHOLDS.palmWidth) return has('PALM') ? 'PALM' : null;
-      if (f.width <= THRESHOLDS.edgeWidth) return has('EDGE') ? 'EDGE' : null;
-      return null;
-    }
+    return null;
   }
   return null;
 }

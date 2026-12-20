@@ -39,7 +39,13 @@ describe('classifier', () => {
   it('tells palm from edge', () => {
     const c = ['FIST', 'EDGE', 'PALM'] as const;
     expect(classifyShape(hand(), c)).toBe('PALM');
-    expect(classifyShape(hand({ width: 0.3 }), c)).toBe('EDGE');
+    // phone in front of the table: the knuckle line stands up when the hand is on its edge
+    expect(classifyShape(hand({ rotate: Math.PI / 2 }), c)).toBe('EDGE');
+    expect(classifyShape(hand({ rotate: -Math.PI / 2, width: 0.5 }), c)).toBe('EDGE');
+    // fingers of an edge-on hand hide each other: one finger looking bent must not block it
+    expect(classifyShape(hand({ rotate: Math.PI / 2, ext: { P: false } }), c)).toBe('EDGE');
+    // halfway: not counted either way without 3D data
+    expect(classifyShape(hand({ rotate: Math.PI / 4 }), c)).toBeNull();
   });
   it('only answers with candidate poses', () => {
     const fistThumbOut = hand({ ext: { I: false, M: false, R: false, P: false }, thumbOut: true });

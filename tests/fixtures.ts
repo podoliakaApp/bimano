@@ -7,6 +7,8 @@ export interface HandSpec {
   spread?: number;
   /** palm width factor: 1 = facing camera, ~0.3 = edge-on */
   width?: number;
+  /** turn the whole hand on the image around the wrist, radians */
+  rotate?: number;
   thumbOut?: boolean;
   /** thumb tip placed on this fingertip */
   touch?: F;
@@ -52,6 +54,13 @@ export function hand(spec: HandSpec = {}): HandObservation {
     P[2] = { x: 0.44, y: 0.7, z: -0.01 };
     P[3] = { x: 0.47, y: 0.66, z: -0.03 };
     P[4] = { x: 0.5, y: 0.64, z: -0.03 };
+  }
+  if (spec.rotate) {
+    const c = Math.cos(spec.rotate), sn = Math.sin(spec.rotate);
+    for (let i = 1; i < 21; i++) {
+      const dx = P[i].x - wrist.x, dy = P[i].y - wrist.y;
+      P[i] = { x: wrist.x + dx * c - dy * sn, y: wrist.y + dx * sn + dy * c, z: P[i].z };
+    }
   }
   return { image: P };
 }
