@@ -19,7 +19,7 @@ export function ResultScreen({ session, prevBest, saved }: { session: Session; p
   return (
     <div className="safe-top flex min-h-full flex-col px-5 pb-6">
       <div className="mt-10 flex flex-col items-center text-center">
-        <span className="anim-pop grid size-16 place-items-center rounded-full bg-brand-soft text-brand"><Icon name="check" size={32} /></span>
+        <span className="anim-pop grid size-16 place-items-center rounded-full bg-brand-soft text-brand-ink"><Icon name="check" size={32} /></span>
         <h1 className="mt-4 text-[30px] font-extrabold tracking-tight">{t('result.title')}</h1>
         <p className="mt-1 text-[16px] text-ink-2">{t(`ex.${session.exerciseId}.name`)} · {t(`exercise.modes.${session.mode}`)} · {t('exercise.perMin', { n: session.tempo })}</p>
       </div>
@@ -33,9 +33,9 @@ export function ResultScreen({ session, prevBest, saved }: { session: Session; p
       </div>
       <Card className="mt-3 flex items-center justify-between gap-3 p-4 text-[16px]">
         <span className="flex items-center gap-2 font-semibold">
-          {newBest ? <><Icon name="sparkle" className="text-brand" />{t('result.newBest')}</> : prevBest !== null ? t('result.best', { n: prevBest }) : t('common.bestNone')}
+          {newBest ? <><Icon name="sparkle" className="text-brand-ink" />{t('result.newBest')}</> : prevBest !== null ? t('result.best', { n: prevBest }) : t('common.bestNone')}
         </span>
-        <span className="flex items-center gap-1.5 text-ink-2"><Icon name="flame" size={18} className="text-brand" />{t('result.streak', { n: streak(sessions) })}</span>
+        <span className="flex items-center gap-1.5 text-ink-2"><Icon name="flame" size={18} className="text-brand-ink" />{t('result.streak', { n: streak(sessions) })}</span>
       </Card>
       {!saved && <p className="mt-3 text-center text-[14px] text-ink-2">{t('result.tooShort')}</p>}
       <div className="mt-auto flex gap-3 pt-8">

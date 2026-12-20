@@ -76,7 +76,7 @@ function Shell() {
               {TABS.map((x) => (
                 <button key={x.id} onClick={() => setTab(x.id)} aria-current={tab === x.id ? 'page' : undefined}
                   className={cx('flex flex-1 flex-col items-center gap-1 rounded-2xl py-2 text-[13px] font-semibold',
-                    tab === x.id ? 'bg-brand-soft text-brand' : 'text-ink-2')}>
+                    tab === x.id ? 'bg-brand-soft text-brand-ink' : 'text-ink-2')}>
                   <Icon name={x.icon} size={20} />{t(x.label)}
                 </button>
               ))}

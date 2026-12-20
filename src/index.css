@@ -10,12 +10,31 @@
   --color-brand: #e0115f;
   --color-brand-dark: #b80d4e;
   --color-brand-soft: #fde8f1;
+  /* brand colour for text and icons on page surfaces (lighter in the dark theme) */
+  --color-brand-ink: #e0115f;
+  --color-switch-off: #ece9e2;
   --color-teal: #0f4c55;
   --color-teal-2: #1d6b75;
   --color-ok: #138a57;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, "Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif;
   --radius-card: 22px;
 }
+
+/* Dark theme, after the Bimano design (Settings → Dark appearance) */
+:root[data-theme="dark"] {
+  --color-ink: #f2f1ec;
+  --color-ink-2: #a9aba5;
+  --color-paper: #191b1a;
+  --color-card: #202423;
+  --color-line: #313533;
+  --color-chip: #2c3230;
+  --color-brand-soft: #4a2634;
+  --color-brand-ink: #f396b5;
+  --color-switch-off: #3d4140;
+  --color-ok: #5fd39a;
+  color-scheme: dark;
+}
+:root { color-scheme: light; }
 
 @layer base {
   html, body, #root { height: 100%; }

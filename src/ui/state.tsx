@@ -4,6 +4,7 @@ import { getHandsView } from '../hands3d/HandsView';
 import { addSession, clearSessions, loadSessions } from '../services/sessions';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from '../services/settings';
 import { createPurchaseService, FALLBACK_PRICE, type PurchaseService } from '../services/purchases';
+import { applyTheme, onSystemThemeChange, systemDark } from '../services/theme';
 
 export type Tab = 'home' | 'progress' | 'settings';
 export type Screen =
@@ -15,6 +16,8 @@ export type Screen =
 
 interface AppState {
   ready: boolean;
+  /** the dark theme is on (chosen in Settings, or following the phone) */
+  dark: boolean;
   settings: Settings;
   update: (patch: Partial<Settings>) => void;
   sessions: Session[];
@@ -48,6 +51,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [stack, setStack] = useState<Screen[]>([]);
   const [paywall, setPaywall] = useState(false);
   const purchases = useRef(createPurchaseService()).current;
+  const [sysDark, setSysDark] = useState(systemDark);
+  useEffect(() => onSystemThemeChange(setSysDark), []);
+  const dark = settings.theme === 'dark' || (settings.theme === 'system' && sysDark);
+  useEffect(() => { applyTheme(dark); }, [dark]);
 
   useEffect(() => {
     (async () => {
@@ -90,7 +97,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AppState>(() => ({
-    ready, settings, update, sessions, saveSession, deleteHistory, isPro, setPro, purchases, price,
+    ready, dark, settings, update, sessions, saveSession, deleteHistory, isPro, setPro, purchases, price,
     canUse: (ex) => ex.access === 'free' || isPro,
     tab, setTab: (t) => { setStack([]); setTab(t); },
     stack,
@@ -98,7 +105,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     pop: () => setStack((st) => st.slice(0, -1)),
     replace: (s) => setStack((st) => [...st.slice(0, -1), s]),
     paywall, openPaywall: () => setPaywall(true), closePaywall: () => setPaywall(false),
-  }), [ready, settings, update, sessions, saveSession, deleteHistory, isPro, purchases, price, tab, stack, paywall]);
+  }), [ready, dark, settings, update, sessions, saveSession, deleteHistory, isPro, purchases, price, tab, stack, paywall]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -1,4 +1,4 @@
 import type { ExerciseId } from '../core/types';
 
-/** Pre-rendered pictures of the 3D hands (scripts/render-thumbs.py), one per exercise. */
-export const thumb = (id: ExerciseId) => `./thumbs/${id}.webp`;
+/** Exercise pictures from the Bimano design (Figma Make), one per exercise. */
+export const thumb = (id: ExerciseId) => `./art/${id}.webp`;

@@ -171,7 +171,7 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
         )}
         {(phase === 'running' || phase === 'countdown') && (
           <>
-            {hint && <p className="mb-3 rounded-2xl bg-[#fff3b0] px-4 py-2.5 text-[15px] font-semibold text-ink">{hint}</p>}
+            {hint && <p className="mb-3 rounded-2xl bg-[#fff3b0] px-4 py-2.5 text-[15px] font-semibold text-[#24201c]">{hint}</p>}
             {ex.id === 'fist-edge-palm' && !hint && s.correct === 0 && <p className="mb-3 rounded-2xl bg-black/50 px-4 py-2.5 text-[14px] backdrop-blur">{t(`ex.${id}.how`)}</p>}
             <div className="mb-3 rounded-2xl bg-black/45 px-4 py-3 backdrop-blur">
               <p className="text-[13px] uppercase tracking-wider opacity-75">{t('camera.now')}</p>

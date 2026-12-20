@@ -19,7 +19,7 @@ function Row({ children, onClick, right }: { children: ReactNode; onClick?: () =
 
 export function SettingsScreen() {
   const { t, lang, system } = useI18n();
-  const { settings, update, isPro, setPro, openPaywall, purchases, push, deleteHistory } = useApp();
+  const { settings, update, dark, isPro, setPro, openPaywall, purchases, push, deleteHistory } = useApp();
   const [msg, setMsg] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const tones = dictValue(lang, 'settings').tones;
@@ -73,6 +73,7 @@ export function SettingsScreen() {
       <Card className="mt-4 divide-y divide-line">
         <Row right={<Toggle label={t('settings.metronome')} checked={settings.metronome} onChange={(v) => update({ metronome: v })} />}>{t('settings.metronome')}</Row>
         <Row right={<Toggle label={t('settings.haptics')} checked={settings.haptics} onChange={(v) => update({ haptics: v })} />}>{t('settings.haptics')}</Row>
+        <Row right={<Toggle label={t('settings.dark')} checked={dark} onChange={(v) => update({ theme: v ? 'dark' : 'light' })} />}>{t('settings.dark')}</Row>
         <Row right={<Toggle label={t('settings.reminder')} checked={settings.reminder} onChange={reminder} />}>{t('settings.reminder')}</Row>
       </Card>
 
@@ -82,7 +83,7 @@ export function SettingsScreen() {
         <Row onClick={() => push({ name: 'text', title: t('settings.privacy'), body: t('privacy.body') })}>{t('settings.privacy')}</Row>
         <Row onClick={() => push({ name: 'text', title: t('settings.credits'), body: t('credits.body') })}>{t('settings.credits')}</Row>
         <Row onClick={() => push({ name: 'onboarding' })}>{t('settings.onboarding')}</Row>
-        <Row onClick={() => setConfirmDelete(true)}><span className="text-brand">{t('settings.deleteHistory')}</span></Row>
+        <Row onClick={() => setConfirmDelete(true)}><span className="text-brand-ink">{t('settings.deleteHistory')}</span></Row>
       </Card>
       {confirmDelete && (
         <Card className="anim-fade mt-3 p-4">

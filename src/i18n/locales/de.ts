@@ -101,6 +101,7 @@ const de: Dict = {
     tones: ['Sehr hell', 'Hell', 'Mittelhell', 'Mittel', 'Dunkel', 'Sehr dunkel'],
     metronome: 'Metronom',
     haptics: 'Vibration',
+    dark: 'Dunkles Design',
     reminder: 'Tägliche Erinnerung',
     reminderText: 'Zeit für 3 Minuten Fingertraining.',
     pro: 'Bimano Pro',

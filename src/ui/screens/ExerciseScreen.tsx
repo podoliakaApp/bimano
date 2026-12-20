@@ -104,7 +104,7 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
             className="mt-2 w-full accent-brand disabled:opacity-60" />
         </div>
 
-        {note && <p className="anim-fade rounded-2xl bg-brand-soft px-4 py-3 text-[14px] text-brand">{note}</p>}
+        {note && <p className="anim-fade rounded-2xl bg-brand-soft px-4 py-3 text-[14px] text-brand-ink">{note}</p>}
 
         <div className="mt-auto flex gap-3 pt-2">
           <Button variant="secondary" icon={playing ? 'pause' : 'play'} onClick={() => { setNote(null); setPlaying((p) => !p); }} className="min-w-[112px]">

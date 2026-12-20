@@ -9,9 +9,9 @@ import { thumb } from '../thumbs';
 
 function AccessLabel({ ex, unlocked }: { ex: Exercise; unlocked: boolean }) {
   const { t } = useI18n();
-  if (ex.access === 'free') return <span className="text-[12px] font-bold uppercase tracking-wider text-brand">{t('common.free')}</span>;
+  if (ex.access === 'free') return <span className="text-[12px] font-bold uppercase tracking-wider text-brand-ink">{t('common.free')}</span>;
   return (
-    <span className="inline-flex items-center gap-1 text-[12px] font-bold uppercase tracking-wider text-brand">
+    <span className="inline-flex items-center gap-1 text-[12px] font-bold uppercase tracking-wider text-brand-ink">
       {!unlocked && <Icon name="lock" size={12} />}{t('common.pro')}
     </span>
   );
@@ -31,7 +31,7 @@ export function HomeScreen() {
     <div className="px-5 pb-6 pt-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[.14em] text-brand">
+          <p className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[.14em] text-brand-ink">
             <span className="size-1.5 rounded-full bg-brand" />{t('home.kicker')}
           </p>
           <h1 className="mt-1 text-[34px] font-extrabold leading-tight tracking-tight">{t('home.title')}</h1>
@@ -42,9 +42,9 @@ export function HomeScreen() {
 
       <button onClick={() => push({ name: 'exercise', id: hero.id })}
         className="stage-bg relative mt-5 block w-full overflow-hidden rounded-[26px] text-left text-white shadow-[0_18px_40px_-22px_rgba(15,76,85,.9)]">
-        <img src={thumb(hero.id)} alt="" className="absolute inset-y-0 right-0 h-full w-[62%] object-cover object-right opacity-95"
+        <img src={thumb(hero.id)} alt="" className="absolute inset-0 size-full object-cover object-[70%_42%]"
           onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-        <div className="absolute inset-0 bg-gradient-to-r from-teal via-teal/70 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-teal/90 via-teal/45 to-transparent" />
         <div className="relative flex min-h-[260px] flex-col justify-end p-5">
           <div className="flex items-center gap-2 text-[12px] font-bold tracking-wider">
             <span className="rounded-full bg-white px-2.5 py-1 uppercase text-teal">{t('common.free')}</span>
@@ -64,7 +64,7 @@ export function HomeScreen() {
           <h2 className="text-[24px] font-extrabold tracking-tight">{t('home.more')}</h2>
           <p className="text-[15px] text-ink-2">{t('home.moreSub')}</p>
         </div>
-        {!isPro && <Button variant="secondary" icon="sparkle" onClick={openPaywall} className="min-h-10 shrink-0 whitespace-nowrap px-4 text-[14px] text-brand">Pro</Button>}
+        {!isPro && <Button variant="secondary" icon="sparkle" onClick={openPaywall} className="min-h-10 shrink-0 whitespace-nowrap px-4 text-[14px] text-brand-ink">Pro</Button>}
       </div>
 
       <ul className="mt-4 space-y-3">
@@ -74,11 +74,11 @@ export function HomeScreen() {
             <li key={ex.id}>
               <button onClick={() => push({ name: 'exercise', id: ex.id })}
                 className="flex w-full items-stretch overflow-hidden rounded-[22px] border border-line bg-card text-left active:scale-[.99]">
-                <div className="stage-bg relative w-[38%] shrink-0">
-                  <img src={thumb(ex.id)} alt="" className={cx('absolute inset-0 size-full object-cover object-right', !unlocked && 'opacity-80')}
+                <div className="relative w-[37%] shrink-0 bg-chip">
+                  <img src={thumb(ex.id)} alt="" className={cx('absolute inset-0 size-full object-cover', !unlocked && 'opacity-85')}
                     onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
                 </div>
-                <div className="flex min-h-[104px] flex-1 items-center gap-2 p-4">
+                <div className="flex min-h-[132px] flex-1 items-center gap-2 p-4">
                   <div className="min-w-0 flex-1">
                     <AccessLabel ex={ex} unlocked={unlocked} />
                     <h3 className="mt-0.5 text-[19px] font-bold leading-tight">{t(`ex.${ex.id}.name`)}</h3>

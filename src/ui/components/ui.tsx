@@ -10,7 +10,7 @@ export function Logo() {
   return (
     <div className="flex items-center gap-2.5">
       <span className="grid size-9 place-items-center rounded-[11px] bg-brand text-white shadow-sm"><Icon name="hand" size={20} /></span>
-      <span className="text-[22px] font-extrabold tracking-tight">Bimano<span className="text-brand">.</span></span>
+      <span className="text-[22px] font-extrabold tracking-tight">Bimano<span className="text-brand-ink">.</span></span>
     </div>
   );
 }
@@ -46,8 +46,8 @@ export function Pill({ children, tone = 'light', icon }: { children: ReactNode; 
     <span className={cx('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold',
       tone === 'light' && 'border border-line bg-card text-ink',
       tone === 'dark' && 'bg-black/35 text-white',
-      tone === 'brand' && 'bg-brand-soft text-brand')}>
-      {icon && <Icon name={icon} size={15} className={tone === 'light' ? 'text-brand' : undefined} />}
+      tone === 'brand' && 'bg-brand-soft text-brand-ink')}>
+      {icon && <Icon name={icon} size={15} className={tone === 'light' ? 'text-brand-ink' : undefined} />}
       {children}
     </span>
   );
@@ -89,7 +89,7 @@ export function Segmented<T extends string>({ value, options, onChange }: {
 export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <button role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)}
-      className={cx('relative h-8 w-[52px] shrink-0 rounded-full transition', checked ? 'bg-brand' : 'bg-chip')}>
+      className={cx('relative h-8 w-[52px] shrink-0 rounded-full transition', checked ? 'bg-brand' : 'bg-switch-off')}>
       <span className={cx('absolute top-1 size-6 rounded-full bg-white shadow transition-all', checked ? 'left-[24px]' : 'left-1')} />
     </button>
   );

@@ -99,6 +99,7 @@ const en = {
     tones: ['Very light', 'Light', 'Medium light', 'Medium', 'Dark', 'Very dark'],
     metronome: 'Metronome',
     haptics: 'Haptics',
+    dark: 'Dark appearance',
     reminder: 'Daily reminder',
     reminderText: 'Time for a 3-minute finger workout.',
     pro: 'Bimano Pro',
