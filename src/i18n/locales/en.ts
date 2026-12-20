@@ -119,6 +119,17 @@ const en = {
     deleteConfirm: 'Delete all sessions? This cannot be undone.',
     version: 'Version {v}',
   },
+  medal: {
+    bronze: 'Bronze',
+    silver: 'Silver',
+    gold: 'Gold',
+    next: 'Next medal: {medal}',
+    req: '{mode} · from {tempo} / min · {acc}% accuracy · {n} correct steps',
+    all: 'All medals collected',
+    new: 'New medal: {medal}!',
+    proHint: 'Silver and gold need Alternating mode, part of Pro.',
+    recommended: 'Recommended',
+  },
   pro: {
     title: 'Bimano Pro',
     subtitle: 'More ways to practice, with one purchase.',

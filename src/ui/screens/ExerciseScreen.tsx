@@ -2,9 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { cycleLength, getExercise, stepAt, TEMPO } from '../../core/exercises';
 import type { ExerciseId, Mode } from '../../core/types';
 import { MODES } from '../../core/types';
+import { medalFor, nextRule, type MedalRule } from '../../core/medals';
 import { useI18n } from '../../i18n';
 import { warmUpTracker } from '../../tracking/WebHandTracker';
 import { Icon } from '../components/Icon';
+import { MedalIcon } from '../components/MedalIcon';
 import { BackBar, Button, HandsStage, Pill, Segmented, cx } from '../components/ui';
 import { useApp } from '../state';
 import { stepLabel } from '../text';
@@ -77,6 +79,14 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
   }, [sessions, id]);
   const nudge = unlocked && (done || practicesSinceCheck >= NUDGE_AFTER);
 
+  const medal = medalFor(sessions, id);
+  const goal = nextRule(medal);
+  const reqText = (r: MedalRule) => t('medal.req', {
+    mode: r.modes.map((m) => t(`exercise.modes.${m}`)).join(' / '),
+    tempo: r.minTempo, acc: Math.round(r.minAccuracy * 100), n: r.minCorrect,
+  });
+  const goalNeedsPro = !!goal && !isPro && !goal.modes.some((m) => m !== 'cross');
+
   const chooseMode = (m: Mode) => {
     if (m === 'cross' && !isPro) { setNote(t('exercise.proMode')); openPaywall(); return; }
     setMode(m);
@@ -146,14 +156,26 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
           </div>
         )}
 
-        {note && <p className="anim-fade rounded-2xl bg-brand-soft px-4 py-3 text-[14px] text-brand-ink">{note}</p>}
-        {nudge && !note && (
-          <button onClick={startCamera} className="anim-fade flex items-center gap-3 rounded-2xl border border-line bg-card p-3 text-left">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft text-brand-ink"><Icon name="video" size={19} /></span>
-            <p className="flex-1 text-[14px] leading-snug">{done ? t('exercise.nudgeDone') : t('exercise.nudge', { n: practicesSinceCheck })}</p>
-            <Icon name="chevron" size={18} className="shrink-0 text-ink-2" />
+        {unlocked && (
+          <button onClick={goalNeedsPro ? openPaywall : startCamera}
+            className={cx('flex items-center gap-3 rounded-2xl border bg-card p-3 text-left', nudge && !goalNeedsPro ? 'border-brand' : 'border-line')}>
+            <span className="flex shrink-0 -space-x-1.5">
+              {(['bronze', 'silver', 'gold'] as const).map((m) => <MedalIcon key={m} medal={m} size={22} empty={!medal || ['bronze', 'silver', 'gold'].indexOf(m) > ['bronze', 'silver', 'gold'].indexOf(medal)} />)}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[14px] font-semibold">{goal ? t('medal.next', { medal: t(`medal.${goal.medal}`) }) : t('medal.all')}</span>
+              <span className="block text-[13px] leading-snug text-ink-2">
+                {nudge && !goalNeedsPro
+                  ? (done ? t('exercise.nudgeDone') : t('exercise.nudge', { n: practicesSinceCheck }))
+                  : goal ? (goalNeedsPro ? t('medal.proHint') : reqText(goal)) : null}
+              </span>
+            </span>
+            <Icon name={goalNeedsPro ? 'lock' : 'chevron'} size={18} className="shrink-0 text-ink-2" />
           </button>
         )}
+
+        {note && <p className="anim-fade rounded-2xl bg-brand-soft px-4 py-3 text-[14px] text-brand-ink">{note}</p>}
+
 
         <div className="mt-auto flex gap-3 pt-2">
           <Button variant="secondary" icon={playing ? 'pause' : 'play'} onClick={() => { setNote(null); setPlaying((p) => !p); }} className="min-w-[112px]">

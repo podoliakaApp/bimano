@@ -121,6 +121,17 @@ const es: Dict = {
     deleteConfirm: '¿Borrar todas las sesiones? No se puede deshacer.',
     version: 'Versión {v}',
   },
+  medal: {
+    bronze: 'Bronce',
+    silver: 'Plata',
+    gold: 'Oro',
+    next: 'Próxima medalla: {medal}',
+    req: '{mode} · desde {tempo} / min · precisión {acc} % · {n} pasos correctos',
+    all: 'Todas las medallas conseguidas',
+    new: '¡Nueva medalla: {medal}!',
+    proHint: 'La plata y el oro se ganan en modo «Alternadas», incluido en Pro.',
+    recommended: 'Recomendado',
+  },
   pro: {
     title: 'Bimano Pro',
     subtitle: 'Más formas de practicar con una sola compra.',

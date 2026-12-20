@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { classifyShape, classifyTouch } from '../src/core/classify';
 import { RepCounter, HOLD_MS } from '../src/core/counter';
+import { medalFor, medalOf, newMedal, nextRule, recommended } from '../src/core/medals';
 import { EXERCISES, getExercise, posesOf, stepAt } from '../src/core/exercises';
 import { best, lastDays, streak } from '../src/core/stats';
 import type { Session } from '../src/core/types';
@@ -157,5 +158,36 @@ describe('hand sides', () => {
     c.update({ L: hand({ touch: 'I' }) }, 0);
     c.update({ L: hand({ touch: 'I' }) }, HOLD_MS);
     expect(c.state.correct).toBe(1);
+  });
+});
+
+
+describe('medals', () => {
+  const cam = (mode: Session['mode'], tempo: number, correct: number, errors: number, id: Session['exerciseId'] = 'rings'): Session => ({
+    id: Math.random().toString(), exerciseId: id, mode, tempo, startedAt: 0, durationSec: 60, withCamera: true, correct, errors, avgStepSec: 1.5,
+  });
+  it('grades a camera check', () => {
+    expect(medalOf(cam('one', 40, 20, 0))).toBeNull(); // one hand is warm-up
+    expect(medalOf(cam('sync', 40, 20, 5))).toBe('bronze'); // 80%
+    expect(medalOf(cam('sync', 40, 19, 0))).toBeNull(); // short of the goal
+    expect(medalOf(cam('cross', 40, 20, 3))).toBe('silver'); // 87%
+    expect(medalOf(cam('cross', 60, 20, 2))).toBe('gold'); // 91%
+    expect(medalOf(cam('cross', 60, 20, 3))).toBe('silver'); // 87% at 60: not gold
+    expect(medalOf({ ...cam('cross', 60, 20, 0), withCamera: false })).toBeNull();
+  });
+  it('keeps the best medal per exercise and spots a new one', () => {
+    const ss = [cam('sync', 40, 20, 0), cam('cross', 40, 20, 1)];
+    expect(medalFor(ss, 'rings')).toBe('silver');
+    expect(medalFor(ss, 'one-two')).toBeNull();
+    expect(newMedal('silver', cam('sync', 40, 20, 0))).toBeNull();
+    expect(newMedal('silver', cam('cross', 70, 20, 0))).toBe('gold');
+    expect(nextRule('gold')).toBeNull();
+    expect(nextRule(null)?.medal).toBe('bronze');
+  });
+  it('recommends the first open exercise without silver', () => {
+    const order = [{ id: 'rings' as const, open: true }, { id: 'fist-edge-palm' as const, open: true }, { id: 'rock-bunny' as const, open: false }];
+    expect(recommended(order, [])).toBe('rings');
+    expect(recommended(order, [cam('cross', 40, 20, 0)])).toBe('fist-edge-palm');
+    expect(recommended(order, [cam('cross', 40, 20, 0), cam('cross', 40, 20, 0, 'fist-edge-palm')])).toBeNull();
   });
 });

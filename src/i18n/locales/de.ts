@@ -121,6 +121,17 @@ const de: Dict = {
     deleteConfirm: 'Alle Trainings löschen? Das kann nicht rückgängig gemacht werden.',
     version: 'Version {v}',
   },
+  medal: {
+    bronze: 'Bronze',
+    silver: 'Silber',
+    gold: 'Gold',
+    next: 'Nächste Medaille: {medal}',
+    req: '{mode} · ab {tempo} / Min. · {acc} % Genauigkeit · {n} richtige Schritte',
+    all: 'Alle Medaillen gesammelt',
+    new: 'Neue Medaille: {medal}!',
+    proHint: 'Silber und Gold gibt es im Modus „Abwechselnd“ – Teil von Pro.',
+    recommended: 'Empfohlen',
+  },
   pro: {
     title: 'Bimano Pro',
     subtitle: 'Mehr Trainingsmöglichkeiten mit einem Kauf.',

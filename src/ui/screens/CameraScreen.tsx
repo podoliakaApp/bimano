@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { classifyShape, classifyTouch, features } from '../../core/classify';
 import { RepCounter, GOAL_STEPS } from '../../core/counter';
 import { getExercise, posesOf } from '../../core/exercises';
+import { medalFor } from '../../core/medals';
 import { best } from '../../core/stats';
 import type { ExerciseId, Hands, Landmark, Mode, Session } from '../../core/types';
 import { useI18n } from '../../i18n';
@@ -118,7 +119,8 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
       correct: s.correct, errors: s.errors, avgStepSec: counter.pace(),
     };
     const prevBest = best(sessions, id, mode);
-    void saveSession(session).then((saved) => replace({ name: 'result', session, prevBest, saved }));
+    const prevMedal = medalFor(sessions, id);
+    void saveSession(session).then((saved) => replace({ name: 'result', session, prevBest, prevMedal, saved }));
   }
 
   const want = counter.wanted();

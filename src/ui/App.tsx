@@ -25,7 +25,7 @@ function StackScreen({ s }: { s: Screen }) {
   switch (s.name) {
     case 'exercise': return <ExerciseScreen key={s.id} id={s.id} />;
     case 'camera': return <CameraScreen key={`${s.id}-${s.mode}-${s.tempo}`} id={s.id} mode={s.mode} tempo={s.tempo} />;
-    case 'result': return <ResultScreen session={s.session} prevBest={s.prevBest} saved={s.saved} />;
+    case 'result': return <ResultScreen session={s.session} prevBest={s.prevBest} prevMedal={s.prevMedal} saved={s.saved} />;
     case 'onboarding': return <Onboarding />;
     case 'text': return <TextScreen title={s.title} body={s.body} />;
   }

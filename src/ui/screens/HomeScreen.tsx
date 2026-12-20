@@ -1,8 +1,10 @@
 import { EXERCISES } from '../../core/exercises';
+import { medalFor, recommended } from '../../core/medals';
 import { best, streak } from '../../core/stats';
 import type { Exercise } from '../../core/types';
 import { useI18n } from '../../i18n';
 import { Icon } from '../components/Icon';
+import { MedalIcon } from '../components/MedalIcon';
 import { Button, Pill, cx } from '../components/ui';
 import { useApp } from '../state';
 import { thumb } from '../thumbs';
@@ -22,6 +24,7 @@ export function HomeScreen() {
   const { sessions, push, isPro, openPaywall } = useApp();
   const [hero, ...rest] = EXERCISES;
   const days = streak(sessions);
+  const rec = recommended(EXERCISES.map((e) => ({ id: e.id, open: e.access === 'free' || isPro })), sessions);
   const bestText = (ex: Exercise) => {
     const b = best(sessions, ex.id);
     return b === null ? t('common.bestNone') : t('common.best', { n: b });
@@ -49,8 +52,12 @@ export function HomeScreen() {
           <div className="flex items-center gap-2 text-[12px] font-bold tracking-wider">
             <span className="rounded-full bg-white px-2.5 py-1 uppercase text-teal">{t('common.free')}</span>
             <span className="uppercase opacity-90">{t('home.foundation')}</span>
+            {rec === hero.id && sessions.length > 0 && <span className="rounded-full bg-brand px-2.5 py-1 uppercase">{t('medal.recommended')}</span>}
           </div>
-          <h2 className="mt-2 text-[30px] font-extrabold leading-tight">{t(`ex.${hero.id}.name`)}</h2>
+          <h2 className="mt-2 flex items-center gap-2 text-[30px] font-extrabold leading-tight">
+            {t(`ex.${hero.id}.name`)}
+            {medalFor(sessions, hero.id) && <MedalIcon medal={medalFor(sessions, hero.id)!} size={28} label={t(`medal.${medalFor(sessions, hero.id)}`)} />}
+          </h2>
           <p className="mt-1 max-w-[62%] text-[15px] leading-snug opacity-90">{t(`ex.${hero.id}.desc`)}</p>
           <p className="mt-3 flex items-center gap-2 text-[14px] opacity-90"><Icon name="clock" size={15} />{t('common.min', { n: hero.minutes })} · {bestText(hero)}</p>
           <span className="mt-4 inline-flex w-fit items-center gap-2 rounded-2xl bg-brand px-5 py-3 text-[16px] font-semibold">
@@ -70,6 +77,7 @@ export function HomeScreen() {
       <ul className="mt-4 space-y-3">
         {rest.map((ex) => {
           const unlocked = ex.access === 'free' || isPro;
+          const medal = medalFor(sessions, ex.id);
           return (
             <li key={ex.id}>
               <button onClick={() => push({ name: 'exercise', id: ex.id })}
@@ -80,8 +88,14 @@ export function HomeScreen() {
                 </div>
                 <div className="flex min-h-[132px] flex-1 items-center gap-2 p-4">
                   <div className="min-w-0 flex-1">
-                    <AccessLabel ex={ex} unlocked={unlocked} />
-                    <h3 className="mt-0.5 text-[19px] font-bold leading-tight">{t(`ex.${ex.id}.name`)}</h3>
+                    <div className="flex items-center gap-2">
+                      <AccessLabel ex={ex} unlocked={unlocked} />
+                      {rec === ex.id && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-brand-ink">{t('medal.recommended')}</span>}
+                    </div>
+                    <h3 className="mt-0.5 flex items-center gap-1.5 text-[19px] font-bold leading-tight">
+                      {t(`ex.${ex.id}.name`)}
+                      {medal && <MedalIcon medal={medal} size={20} label={t(`medal.${medal}`)} />}
+                    </h3>
                     <p className="mt-0.5 text-[14px] leading-snug text-ink-2">{t(`ex.${ex.id}.short`)}</p>
                     <p className="mt-1.5 text-[13px] text-ink-2">{t('common.min', { n: ex.minutes })} · {bestText(ex)}</p>
                   </div>

@@ -121,6 +121,17 @@ const fr: Dict = {
     deleteConfirm: 'Effacer toutes les séances ? Action irréversible.',
     version: 'Version {v}',
   },
+  medal: {
+    bronze: 'Bronze',
+    silver: 'Argent',
+    gold: 'Or',
+    next: 'Prochaine médaille : {medal}',
+    req: '{mode} · dès {tempo} / min · précision {acc} % · {n} étapes réussies',
+    all: 'Toutes les médailles obtenues',
+    new: 'Nouvelle médaille : {medal} !',
+    proHint: 'L’argent et l’or se gagnent en mode « En alternance », inclus dans Pro.',
+    recommended: 'Recommandé',
+  },
   pro: {
     title: 'Bimano Pro',
     subtitle: 'Plus de façons de s’entraîner, en un seul achat.',

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { Medal } from '../core/medals';
 import type { Exercise, ExerciseId, Mode, Session } from '../core/types';
 import { getHandsView } from '../hands3d/HandsView';
 import { addSession, clearSessions, loadSessions } from '../services/sessions';
@@ -10,7 +11,7 @@ export type Tab = 'home' | 'progress' | 'settings';
 export type Screen =
   | { name: 'exercise'; id: ExerciseId }
   | { name: 'camera'; id: ExerciseId; mode: Mode; tempo: number }
-  | { name: 'result'; session: Session; prevBest: number | null; saved: boolean }
+  | { name: 'result'; session: Session; prevBest: number | null; prevMedal: Medal | null; saved: boolean }
   | { name: 'onboarding' }
   | { name: 'text'; title: string; body: string };
 
