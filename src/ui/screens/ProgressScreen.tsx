@@ -1,9 +1,11 @@
 import { lastDays, streak } from '../../core/stats';
 import { useI18n } from '../../i18n';
+import { Icon } from '../components/Icon';
 import { Button, Card, Pill, cx } from '../components/ui';
 import { useApp } from '../state';
 
 const WEEK_MS = 7 * 86400000;
+const MONTH_MS = 30 * 86400000;
 
 export function ProgressScreen() {
   const { t, lang } = useI18n();
@@ -12,6 +14,7 @@ export function ProgressScreen() {
   const days30 = lastDays(sessions, 30, now);
   const days7 = lastDays(sessions, 7, now);
   const max7 = Math.max(1, ...days7.map((d) => d.correct));
+  const month = sessions.filter((s) => now - s.startedAt < MONTH_MS);
   const visible = isPro ? sessions : sessions.filter((s) => now - s.startedAt < WEEK_MS);
   const dayFmt = new Intl.DateTimeFormat(lang, { weekday: 'short' });
   const dateFmt = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -24,7 +27,17 @@ export function ProgressScreen() {
       </div>
       <p className="mt-1 text-[16px] text-ink-2">{t('progress.subtitle')}</p>
 
-      <Card className="mt-5 p-5">
+      <div className="mt-5 grid grid-cols-2 gap-3">
+        {[[month.filter((s) => !s.withCamera).length, t('progress.practiceCount')], [month.filter((s) => s.withCamera).length, t('progress.checkCount')]].map(([v, l]) => (
+          <Card key={l} className="p-4">
+            <div className="text-[30px] font-extrabold leading-none">{v}</div>
+            <div className="mt-1.5 text-[14px] leading-tight">{l}</div>
+            <div className="text-[12px] text-ink-2">{t('progress.last30')}</div>
+          </Card>
+        ))}
+      </div>
+
+      <Card className="mt-4 p-5">
         <h2 className="text-[20px] font-bold">{t('progress.days30')}</h2>
         <p className="text-[14px] text-ink-2">{t('progress.days30Sub')}</p>
         <div className="mt-4 grid grid-cols-7 gap-2">
@@ -65,9 +78,11 @@ export function ProgressScreen() {
               <li key={s.id} className="flex items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
                   <p className="truncate text-[16px] font-semibold">{t(`ex.${s.exerciseId}.name`)}</p>
-                  <p className="text-[13px] text-ink-2">{dateFmt.format(s.startedAt)} · {t(`exercise.modes.${s.mode}`)} · {s.withCamera ? t('progress.withCamera') : t('progress.noCamera')}</p>
+                  <p className="text-[13px] text-ink-2">{dateFmt.format(s.startedAt)} · {t(`exercise.modes.${s.mode}`)} · {s.withCamera ? t('progress.withCamera') : `${t('progress.noCamera')} · ${t('common.min', { n: Math.max(1, Math.round(s.durationSec / 60)) })}`}</p>
                 </div>
-                {s.withCamera && <span className="shrink-0 text-[18px] font-bold text-ok">{s.correct}</span>}
+                {s.withCamera
+                  ? <span className="shrink-0 text-[18px] font-bold text-ok">{s.correct}</span>
+                  : <span className="shrink-0 text-ink-2"><Icon name="check" size={18} /></span>}
               </li>
             ))}
           </ul>

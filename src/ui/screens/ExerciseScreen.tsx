@@ -9,10 +9,15 @@ import { BackBar, Button, HandsStage, Pill, Segmented, cx } from '../components/
 import { useApp } from '../state';
 import { stepLabel } from '../text';
 import { usePlayer } from '../usePlayer';
+import { success } from '../../services/feedback';
+
+/** Practices without the camera after which we suggest checking with it. */
+const NUDGE_AFTER = 3;
+const mmss = (ms: number) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
 export function ExerciseScreen({ id }: { id: ExerciseId }) {
   const { t } = useI18n();
-  const { settings, update, isPro, canUse, openPaywall, pop, push, saveSession } = useApp();
+  const { settings, update, isPro, canUse, openPaywall, pop, push, saveSession, sessions } = useApp();
   const ex = getExercise(id);
   const unlocked = canUse(ex);
   const [mode, setMode] = useState<Mode>(() => {
@@ -35,21 +40,42 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
 
   useEffect(() => { warmUpTracker(); }, []);
 
-  // practice without the camera counts for the streak too (30 s or more)
-  const watched = useRef({ ms: 0, since: 0, startedAt: Date.now() });
+  // Practice without the camera: counted automatically once the user has followed the hands
+  // for the exercise's full length. No "I did it" button, so a practice cannot be faked by a tap.
+  const target = ex.minutes * 60_000;
+  const [practiced, setPracticed] = useState(0);
+  const [done, setDone] = useState(false);
+  const startedAt = useRef(Date.now());
   useEffect(() => {
-    const w = watched.current;
-    if (playing) w.since = performance.now();
-    else if (w.since) { w.ms += performance.now() - w.since; w.since = 0; }
-  }, [playing]);
-  useEffect(() => () => {
-    const w = watched.current;
-    const ms = w.ms + (w.since ? performance.now() - w.since : 0);
-    if (unlocked && ms >= 30000) {
-      void saveSession({ id: crypto.randomUUID(), exerciseId: id, mode, tempo, startedAt: w.startedAt, durationSec: Math.round(ms / 1000),
-        withCamera: false, correct: 0, errors: 0, avgStepSec: null });
+    if (!playing || !unlocked || done) return;
+    let last = performance.now();
+    const h = window.setInterval(() => {
+      const now = performance.now();
+      const dt = now - last; // computed here: the state updater may run after `last` moves on
+      last = now;
+      setPracticed((p) => p + dt);
+    }, 500);
+    return () => clearInterval(h);
+  }, [playing, unlocked, done]);
+  useEffect(() => {
+    if (done || practiced < target) return;
+    setDone(true);
+    if (settings.haptics) success();
+    void saveSession({ id: crypto.randomUUID(), exerciseId: id, mode, tempo, startedAt: startedAt.current,
+      durationSec: Math.round(practiced / 1000), withCamera: false, correct: 0, errors: 0, avgStepSec: null });
+  }, [practiced]);
+
+  // gentle nudge towards the camera after a few practices of this exercise without it
+  const practicesSinceCheck = useMemo(() => {
+    let n = 0;
+    for (const x of sessions) {
+      if (x.exerciseId !== id) continue;
+      if (x.withCamera) break;
+      n++;
     }
-  }, []);
+    return n;
+  }, [sessions, id]);
+  const nudge = unlocked && (done || practicesSinceCheck >= NUDGE_AFTER);
 
   const chooseMode = (m: Mode) => {
     if (m === 'cross' && !isPro) { setNote(t('exercise.proMode')); openPaywall(); return; }
@@ -104,7 +130,30 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
             className="mt-2 w-full accent-brand disabled:opacity-60" />
         </div>
 
+        {unlocked && (
+          <div aria-live="polite">
+            <div className="flex items-center justify-between text-[14px] font-semibold">
+              {done
+                ? <span className="flex items-center gap-1.5 text-ok"><Icon name="check" size={17} />{t('exercise.practiceDone')}</span>
+                : <span className="text-ink-2">{t('exercise.practice')}</span>}
+              {!done && <span className="tabular-nums text-ink-2">{mmss(practiced)} / {mmss(target)}</span>}
+            </div>
+            {!done && (
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-chip">
+                <div className="h-full rounded-full bg-ok transition-[width] duration-500" style={{ width: `${Math.min(100, (practiced / target) * 100)}%` }} />
+              </div>
+            )}
+          </div>
+        )}
+
         {note && <p className="anim-fade rounded-2xl bg-brand-soft px-4 py-3 text-[14px] text-brand-ink">{note}</p>}
+        {nudge && !note && (
+          <button onClick={startCamera} className="anim-fade flex items-center gap-3 rounded-2xl border border-line bg-card p-3 text-left">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft text-brand-ink"><Icon name="video" size={19} /></span>
+            <p className="flex-1 text-[14px] leading-snug">{done ? t('exercise.nudgeDone') : t('exercise.nudge', { n: practicesSinceCheck })}</p>
+            <Icon name="chevron" size={18} className="shrink-0 text-ink-2" />
+          </button>
+        )}
 
         <div className="mt-auto flex gap-3 pt-2">
           <Button variant="secondary" icon={playing ? 'pause' : 'play'} onClick={() => { setNote(null); setPlaying((p) => !p); }} className="min-w-[112px]">
