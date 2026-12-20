@@ -1,0 +1,47 @@
+{
+  "name": "bimano",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Bimano — finger coordination exercises with 3D hands and camera check (iOS + Android, Capacitor)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "assets": "node scripts/copy-mediapipe.mjs",
+    "fetch-model": "node scripts/fetch-model.mjs",
+    "postinstall": "node scripts/copy-mediapipe.mjs",
+    "sync": "npm run build && cap sync",
+    "ios": "npm run sync && cap open ios",
+    "android": "npm run sync && cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/device": "^9.0.2",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/preferences": "^9.0.2",
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "@revenuecat/purchases-capacitor": "^15.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

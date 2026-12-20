@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #24201c;
+  --color-ink-2: #6b645b;
+  --color-paper: #f4f3ef;
+  --color-card: #fffefa;
+  --color-line: #e7e2d8;
+  --color-chip: #ece9e2;
+  --color-brand: #e0115f;
+  --color-brand-dark: #b80d4e;
+  --color-brand-soft: #fde8f1;
+  --color-teal: #0f4c55;
+  --color-teal-2: #1d6b75;
+  --color-ok: #138a57;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, "Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --radius-card: 22px;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid color-mix(in oklab, var(--color-brand) 55%, transparent); outline-offset: 2px; }
+}
+
+@utility stage-bg {
+  background: radial-gradient(120% 90% at 50% 35%, var(--color-teal-2) 0%, var(--color-teal) 78%);
+}
+@utility safe-top { padding-top: max(env(safe-area-inset-top), 12px); }
+@utility safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 10px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim { animation: none !important; transition: none !important; }
+}
+
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+.anim-sheet { animation: sheet-up .28s cubic-bezier(.2,.8,.2,1); }
+.anim-fade { animation: fade-in .2s ease-out; }
+.anim-pop { animation: pop .45s ease-out; }

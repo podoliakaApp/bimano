@@ -1,0 +1,97 @@
+import { classifyShape, classifyTouch } from './classify';
+import { posesOf, stepAt } from './exercises';
+import type { Exercise, Hands, Mode, PoseId, Side, TouchPose } from './types';
+import { isTouchPose } from './types';
+
+/** A pose counts once it has been held this long. */
+export const HOLD_MS = 150;
+/** Camera-check goal: correct steps per session. */
+export const GOAL_STEPS = 20;
+
+export interface CounterState {
+  step: number;
+  correct: number;
+  errors: number;
+  /** Timestamps of completed steps, for the pace (seconds per step). */
+  times: number[];
+}
+
+export type CounterEvent =
+  | { type: 'step'; step: number; correct: number }
+  | { type: 'error'; side: Side; shown: PoseId; wanted: PoseId }
+  | { type: 'goal' };
+
+/**
+ * Counts camera-check steps. Feed it every tracker frame; it reports completed steps and errors.
+ * A steady pose counts once. The wanted pose completes that hand's part of the step; another steady
+ * pose is one error. A step is done when every hand that has a part in it is done.
+ */
+export class RepCounter {
+  readonly state: CounterState = { step: 0, correct: 0, errors: 0, times: [] };
+  private seen: Record<Side, PoseId | null> = { L: null, R: null };
+  private since: Record<Side, number> = { L: 0, R: 0 };
+  private counted: Record<Side, boolean> = { L: false, R: false };
+  private done: Partial<Record<Side, true>> = {};
+  private readonly candidates: PoseId[];
+
+  constructor(private readonly ex: Exercise, private readonly mode: Mode, private readonly goal = GOAL_STEPS) {
+    this.candidates = posesOf(ex);
+  }
+
+  wanted() {
+    return stepAt(this.ex, this.mode, this.state.step);
+  }
+
+  /** Seconds per step over the completed steps, or null with fewer than two. */
+  pace(): number | null {
+    const t = this.state.times;
+    return t.length > 1 ? (t[t.length - 1] - t[0]) / (t.length - 1) / 1000 : null;
+  }
+
+  accuracy(): number | null {
+    const { correct, errors } = this.state;
+    return correct + errors ? correct / (correct + errors) : null;
+  }
+
+  update(hands: Hands, now: number): CounterEvent[] {
+    const events: CounterEvent[] = [];
+    const want = this.wanted();
+    for (const side of ['L', 'R'] as const) {
+      const h = hands[side];
+      let cur: PoseId | null = null;
+      if (h) {
+        if (this.ex.check === 'touch') {
+          const prev = isTouchPose(this.seen[side]) ? (this.seen[side] as TouchPose) : null;
+          cur = classifyTouch(h, prev);
+        } else {
+          cur = classifyShape(h, this.candidates);
+        }
+      }
+      if (cur !== this.seen[side]) {
+        this.seen[side] = cur;
+        this.since[side] = now;
+        this.counted[side] = false;
+      }
+      if (cur && !this.counted[side] && now - this.since[side] >= HOLD_MS) {
+        this.counted[side] = true;
+        const w = want[side];
+        if (!w) continue;
+        if (cur === w) this.done[side] = true;
+        else {
+          this.state.errors++;
+          events.push({ type: 'error', side, shown: cur, wanted: w });
+        }
+      }
+    }
+    const needed = (['L', 'R'] as const).filter((s) => want[s]);
+    if (needed.length && needed.every((s) => this.done[s])) {
+      this.state.correct++;
+      this.state.step++;
+      this.state.times.push(now);
+      this.done = {};
+      events.push({ type: 'step', step: this.state.step, correct: this.state.correct });
+      if (this.state.correct === this.goal) events.push({ type: 'goal' });
+    }
+    return events;
+  }
+}

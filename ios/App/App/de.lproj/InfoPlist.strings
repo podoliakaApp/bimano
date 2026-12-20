@@ -1,0 +1,3 @@
+/* Localized Info.plist strings */
+"CFBundleDisplayName" = "Bimano";
+"NSCameraUsageDescription" = "Bimano nutzt die Kamera, um zu prüfen, ob du die Übung richtig machst. Das Video wird auf dem Gerät verarbeitet und nie gespeichert.";

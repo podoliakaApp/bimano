@@ -1,0 +1,174 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { RepCounter, GOAL_STEPS } from '../../core/counter';
+import { getExercise } from '../../core/exercises';
+import { best } from '../../core/stats';
+import type { ExerciseId, Landmark, Mode, Session } from '../../core/types';
+import { useI18n } from '../../i18n';
+import { success } from '../../services/feedback';
+import { TrackerError, type TrackerErrorCode } from '../../tracking/HandTracker';
+import { WebHandTracker } from '../../tracking/WebHandTracker';
+import { Icon } from '../components/Icon';
+import { Button, HandsStage, cx } from '../components/ui';
+import { useApp } from '../state';
+import { sec, stepLabel } from '../text';
+
+type Phase = 'starting' | 'countdown' | 'running' | 'error';
+const FINGER_TIPS = new Set([4, 8, 12, 16, 20]);
+
+function drawHands(c: HTMLCanvasElement, raw: Landmark[][]) {
+  const g = c.getContext('2d');
+  if (!g) return;
+  g.clearRect(0, 0, c.width, c.height);
+  for (const pts of raw) pts.forEach((p, i) => {
+    const big = FINGER_TIPS.has(i);
+    g.beginPath();
+    g.arc(p.x * c.width, p.y * c.height, big ? 7 : 4, 0, Math.PI * 2);
+    g.fillStyle = i === 4 ? '#e0115f' : big ? '#ffffff' : 'rgba(255,255,255,.65)';
+    g.fill();
+  });
+}
+
+export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; tempo: number }) {
+  const { t, lang } = useI18n();
+  const { settings, sessions, saveSession, replace, pop } = useApp();
+  const ex = getExercise(id);
+  const tracker = useMemo(() => new WebHandTracker(), []);
+  const counter = useMemo(() => new RepCounter(ex, mode), [ex, mode]);
+  const videoBox = useRef<HTMLDivElement>(null);
+  const overlay = useRef<HTMLCanvasElement>(null);
+  const [phase, setPhase] = useState<Phase>('starting');
+  const [status, setStatus] = useState(t('camera.requesting'));
+  const [error, setError] = useState<TrackerErrorCode | null>(null);
+  const [count, setCount] = useState(3);
+  const [, redraw] = useState(0);
+  const [hint, setHint] = useState<string | null>(null);
+  const [flash, setFlash] = useState(0);
+  const [swap, setSwap] = useState(false);
+  const started = useRef(0);
+  const finished = useRef(false);
+
+  useEffect(() => {
+    const v = tracker.video;
+    v.className = 'absolute inset-0 size-full object-cover -scale-x-100';
+    videoBox.current?.prepend(v);
+    let lost = 0, dark = 0, live = true;
+    tracker.start((f) => {
+      const c = overlay.current;
+      if (c && (c.width !== v.videoWidth || c.height !== v.videoHeight)) { c.width = v.videoWidth || 640; c.height = v.videoHeight || 480; }
+      if (c) drawHands(c, f.raw);
+      if (f.brightness !== undefined) dark = f.brightness < 0.16 ? dark + 1 : 0;
+      lost = f.raw.length ? 0 : lost + 1;
+      setHint(lost > 60 ? t('camera.noHands') : dark >= 3 ? t('camera.lowLight') : null);
+      if (phaseRef.current !== 'running') return;
+      for (const e of counter.update(f.hands, f.now)) {
+        if (e.type === 'step') { setFlash((x) => x + 1); if (settings.haptics) success(); }
+        if (e.type === 'goal') window.setTimeout(finish, 700);
+      }
+      redraw((x) => x + 1);
+    }, (s) => {
+      if (!live) return;
+      setStatus(s === 'camera' ? t('camera.requesting') : s === 'model' ? t('camera.loading') : '');
+      if (s === 'ready') setPhase('countdown');
+    }).catch((e) => {
+      if (!live) return;
+      setError(e instanceof TrackerError ? e.code : 'unsupported');
+      setPhase('error');
+    });
+    return () => { live = false; tracker.stop(); v.remove(); };
+  }, []);
+
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+
+  useEffect(() => {
+    if (phase !== 'countdown') return;
+    if (count === 0) { started.current = Date.now(); setPhase('running'); return; }
+    const h = window.setTimeout(() => setCount((c) => c - 1), 800);
+    return () => clearTimeout(h);
+  }, [phase, count]);
+
+  useEffect(() => { tracker.swap = swap; }, [tracker, swap]);
+
+  function finish() {
+    if (finished.current) return;
+    finished.current = true;
+    tracker.stop();
+    if (!started.current) { pop(); return; }
+    const s = counter.state;
+    const session: Session = {
+      id: crypto.randomUUID(), exerciseId: id, mode, tempo, startedAt: started.current,
+      durationSec: Math.round((Date.now() - started.current) / 1000), withCamera: true,
+      correct: s.correct, errors: s.errors, avgStepSec: counter.pace(),
+    };
+    const prevBest = best(sessions, id, mode);
+    void saveSession(session).then((saved) => replace({ name: 'result', session, prevBest, saved }));
+  }
+
+  const want = counter.wanted();
+  const s = counter.state;
+  const spec = useMemo(() => ({ stage: ex.stage, yaw: ex.yaw, idle: ex.idle }), [ex]);
+
+  return (
+    <div className="fixed inset-0 z-30 flex flex-col bg-black text-white">
+      <div ref={videoBox} className="absolute inset-0">
+        <canvas ref={overlay} className="pointer-events-none absolute inset-0 size-full object-cover -scale-x-100" />
+      </div>
+      <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/70" />
+
+      <div className="safe-top relative flex items-start justify-between gap-3 px-4">
+        <button onClick={finish} aria-label={t('camera.finish')} className="grid size-11 place-items-center rounded-full bg-black/40 backdrop-blur">
+          <Icon name="x" size={22} />
+        </button>
+        <div className="grid flex-1 grid-cols-3 gap-2">
+          {[[s.correct, t('camera.correct')], [s.errors, t('camera.errors')], [sec(counter.pace(), lang), t('camera.secPerStep')]].map(([v, l], i) => (
+            <div key={i === 0 ? `c${flash}` : i} className={cx('rounded-2xl bg-black/40 px-2 py-2 text-center backdrop-blur', i === 0 && flash > 0 && 'anim-pop')}>
+              <div className={cx('text-[26px] font-extrabold leading-none', i === 0 && 'text-[#5fe0a5]')}>{v}</div>
+              <div className="mt-1 text-[12px] opacity-80">{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="relative mt-3 flex justify-end px-4">
+        <HandsStage spec={spec} poses={want} dimLeft={mode === 'one'} className="h-32 w-40 rounded-2xl border border-white/20" />
+      </div>
+
+      <div className="relative mt-auto px-4">
+        {phase === 'countdown' && (
+          <div className="pointer-events-none fixed inset-0 grid place-items-center">
+            <div className="text-center">
+              <p className="text-[18px] font-semibold opacity-90">{t('camera.getReady')}</p>
+              <p key={count} className="anim-pop text-[96px] font-extrabold leading-none">{count || ''}</p>
+            </div>
+          </div>
+        )}
+        {phase === 'starting' && <p className="mb-4 rounded-2xl bg-black/50 p-4 text-center text-[16px] backdrop-blur">{status}</p>}
+        {phase === 'error' && (
+          <div className="mb-4 rounded-2xl bg-black/60 p-4 text-[16px] backdrop-blur">
+            <p className="font-semibold">{error === 'denied' ? t('camera.denied') : error === 'model' ? t('camera.modelMissing') : t('camera.unsupported')}</p>
+            {error === 'denied' && <p className="mt-1 text-[14px] opacity-85">{t('camera.deniedHint')}</p>}
+          </div>
+        )}
+        {(phase === 'running' || phase === 'countdown') && (
+          <>
+            {hint && <p className="mb-3 rounded-2xl bg-[#fff3b0] px-4 py-2.5 text-[15px] font-semibold text-ink">{hint}</p>}
+            {ex.id === 'fist-edge-palm' && !hint && s.correct === 0 && <p className="mb-3 rounded-2xl bg-black/50 px-4 py-2.5 text-[14px] backdrop-blur">{t(`ex.${id}.how`)}</p>}
+            <div className="mb-3 rounded-2xl bg-black/45 px-4 py-3 backdrop-blur">
+              <p className="text-[13px] uppercase tracking-wider opacity-75">{t('camera.now')}</p>
+              <p className="text-[18px] font-bold" aria-live="polite">{stepLabel(t, want.L, want.R)}</p>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/20">
+                <div className="h-full rounded-full bg-[#5fe0a5] transition-all" style={{ width: `${Math.min(100, (s.correct / GOAL_STEPS) * 100)}%` }} />
+              </div>
+              <p className="mt-1.5 text-[13px] opacity-80">{t('camera.goal', { n: GOAL_STEPS })}</p>
+            </div>
+          </>
+        )}
+        <div className="safe-bottom flex gap-3 pb-2">
+          <Button variant="secondary" icon="swap" onClick={() => setSwap((x) => !x)} className="border-white/20 bg-white/15 text-white backdrop-blur">{t('camera.swap')}</Button>
+          <Button onClick={finish} className="flex-1">{t('camera.finish')}</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+

@@ -1,0 +1,84 @@
+# Bimano
+
+Упражнения на координацию пальцев: реалистичные 3D-руки показывают движение, фронтальная камера проверяет выполнение и считает повторы. Одно приложение для iOS и Android на Capacitor.
+
+Документы проекта: [ТЗ MVP 1](https://claude.ai/artifact/DagbHEgQgXhBFHv4ZbRp3t) · [Технический план](https://claude.ai/artifact/QH2VtCmybbHMTYLTdjAgGA) · [Монетизация](https://claude.ai/artifact/U8MiuUtC7pQtVUYe9hJPbt) · [План MVP](https://claude.ai/artifact/NS7AtcjrdX98fP1JC7hBZh)
+
+## Стек
+
+| Слой | Что используем |
+| --- | --- |
+| Оболочка | Capacitor 9 (`ios/`, `android/`) |
+| Интерфейс | React 19 + TypeScript + Tailwind 4, Vite |
+| 3D-руки | three.js, модели и текстуры в `public/hands/` |
+| Распознавание рук | MediaPipe Hand Landmarker (`@mediapipe/tasks-vision`) в WebView |
+| Данные | Capacitor Preferences (настройки и история занятий, всё на устройстве) |
+| Покупки | RevenueCat (StoreKit 2 / Google Play Billing), разовая покупка `pro` |
+| Прочее | Haptics, Local Notifications, Device |
+
+## Структура
+
+```
+src/
+  core/        ядро без интерфейса: упражнения, распознавание поз, счёт шагов, статистика (покрыто тестами)
+  hands3d/     3D-руки: сцена, скелет, решатель поз, шейдер кожи
+  tracking/    HandTracker — интерфейс трекера и реализация на MediaPipe JS
+  i18n/        6 языков (en, fr, de, es, uk, ru), выбор языка
+  services/    настройки, история, покупки, метроном/вибрация, напоминание
+  ui/          экраны и компоненты
+tests/         unit-тесты ядра (vitest)
+dev/lab.html   страница для проверки поз 3D-рук (только для разработки)
+scripts/       копирование WASM MediaPipe, загрузка модели, рендер картинок упражнений
+```
+
+## Первый запуск
+
+Нужен Node.js 24 или новее.
+
+```bash
+npm install            # заодно копирует WASM MediaPipe в public/mediapipe/wasm
+npm run fetch-model    # скачивает модель распознавания рук (≈7,5 МБ) в public/mediapipe
+npm run dev            # http://localhost:5173 — приложение в браузере, камера ноутбука работает
+npm test               # тесты ядра
+```
+
+Без `fetch-model` в браузере модель грузится из сети Google, а в сборке для телефона проверка камерой покажет «модель отсутствует» — для магазинов модель обязательно кладём в сборку.
+
+## Сборка под телефоны
+
+```bash
+npm run ios        # сборка веба + cap sync + открыть Xcode (нужен Mac с актуальным Xcode)
+npm run android    # то же + открыть Android Studio (Windows, macOS или Linux)
+```
+
+Что уже настроено в нативных проектах:
+- iOS: iPhone, iOS 17+, только портретная ориентация, текст запроса камеры на 6 языках (`ios/App/App/*.lproj/InfoPlist.strings`), `CFBundleLocalizations` — система покажет выбор языка для приложения;
+- Android: разрешения камеры и уведомлений, `locales_config.xml` для выбора языка приложения в Android 13+, портретная ориентация;
+- иконка и заставка сгенерированы из `assets/` (`npx @capacitor/assets generate`).
+
+Перед первой сборкой в Xcode выбери свою команду в Signing & Capabilities (Bundle ID `app.bimano`) и добавь capability In-App Purchase.
+
+## Покупки
+
+Создай в App Store Connect и Google Play Console разовую покупку (non-consumable / one-time) «Pro навсегда» за $6,99, подключи их в RevenueCat к entitlement `pro` и offering по умолчанию (пакет Lifetime). Затем:
+
+```bash
+cp .env.example .env   # и впиши публичные ключи RevenueCat
+```
+
+В браузере покупка имитируется (ничего не списывается). В нативной сборке без ключей купить Pro нельзя — приложение так и сообщает.
+
+## Язык
+
+При первом запуске язык берётся из системы (первый поддерживаемый из списка языков устройства, сравнение по основному коду: es-MX → es), иначе английский. В «Настройки → Язык» можно выбрать «Как в системе» или любой из 6 языков; интерфейс переключается сразу. Системные окна (запрос камеры, окно оплаты) остаются на языке системы.
+
+## Что дальше
+
+- проверить распознавание на реальных руках и откалибровать пороги в `src/core/classify.ts`;
+- женская 3D-модель (сейчас обе кнопки используют одну модель с разными пропорциями);
+- нативный плагин трекера (Swift/Kotlin + MediaPipe) за интерфейсом `HandTracker`, если в WebView будет не хватать скорости или телефон будет греться;
+- тёмная тема; синхронизация выбора языка с системной настройкой Android.
+
+## Лицензии ресурсов
+
+3D-модель руки создана в Meshy AI (CC BY 4.0, автор указан в «Благодарностях»). MediaPipe — Apache 2.0. three.js — MIT.

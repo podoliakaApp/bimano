@@ -1,0 +1,128 @@
+import { describe, expect, it } from 'vitest';
+import { classifyShape, classifyTouch } from '../src/core/classify';
+import { RepCounter, HOLD_MS } from '../src/core/counter';
+import { EXERCISES, getExercise, posesOf, stepAt } from '../src/core/exercises';
+import { best, lastDays, streak } from '../src/core/stats';
+import type { Session } from '../src/core/types';
+import { resolveLanguage, systemLanguage } from '../src/i18n/resolve';
+import { hand } from './fixtures';
+
+const ALL = ['FIST', 'BUNNY', 'ONE', 'THUMB', 'SPREAD', 'CLOSED'] as const;
+
+describe('exercises', () => {
+  it('has six exercises, two free', () => {
+    expect(EXERCISES).toHaveLength(6);
+    expect(EXERCISES.filter((e) => e.access === 'free').map((e) => e.id)).toEqual(['rings', 'fist-edge-palm']);
+  });
+  it('tracks of both hands have equal length in every mode', () => {
+    for (const e of EXERCISES) for (const s of Object.values(e.seq)) expect(s.L.length).toBe(s.R.length);
+  });
+  it('"one" mode leaves the left hand idle', () => {
+    for (const e of EXERCISES) expect(e.seq.one.L.every((p) => p === null)).toBe(true);
+  });
+  it('cycles steps', () => {
+    const e = getExercise('fist-edge-palm');
+    expect(stepAt(e, 'cross', 0)).toEqual({ L: 'PALM', R: 'FIST' });
+    expect(stepAt(e, 'cross', 4)).toEqual({ L: 'FIST', R: 'EDGE' });
+  });
+});
+
+describe('classifier', () => {
+  it('recognises shapes', () => {
+    expect(classifyShape(hand({ ext: { I: false, M: false, R: false, P: false } }), ALL)).toBe('FIST');
+    expect(classifyShape(hand({ ext: { I: false, M: false, R: false, P: false }, thumbOut: true }), ALL)).toBe('THUMB');
+    expect(classifyShape(hand({ ext: { R: false, P: false } }), ALL)).toBe('BUNNY');
+    expect(classifyShape(hand({ ext: { M: false, R: false, P: false } }), ALL)).toBe('ONE');
+    expect(classifyShape(hand({ spread: 0.4 }), ALL)).toBe('SPREAD');
+    expect(classifyShape(hand({ spread: -0.08 }), ALL)).toBe('CLOSED');
+  });
+  it('tells palm from edge', () => {
+    const c = ['FIST', 'EDGE', 'PALM'] as const;
+    expect(classifyShape(hand(), c)).toBe('PALM');
+    expect(classifyShape(hand({ width: 0.3 }), c)).toBe('EDGE');
+  });
+  it('only answers with candidate poses', () => {
+    const fistThumbOut = hand({ ext: { I: false, M: false, R: false, P: false }, thumbOut: true });
+    expect(classifyShape(fistThumbOut, ['FIST', 'BUNNY'])).toBe('FIST');
+    expect(classifyShape(hand({ ext: { M: false, R: false, P: false } }), ['FIST', 'BUNNY'])).toBeNull();
+  });
+  it('detects touches with hysteresis', () => {
+    expect(classifyTouch(hand({ touch: 'R' }), null)).toBe('R');
+    expect(classifyTouch(hand(), null)).toBeNull();
+  });
+});
+
+describe('rep counter', () => {
+  it('counts a step when the pose is held', () => {
+    const c = new RepCounter(getExercise('rock-bunny'), 'one');
+    const fist = hand({ ext: { I: false, M: false, R: false, P: false } });
+    const bunny = hand({ ext: { R: false, P: false } });
+    c.update({ R: fist }, 0);
+    expect(c.state.correct).toBe(0);
+    c.update({ R: fist }, HOLD_MS);
+    expect(c.state.correct).toBe(1);
+    expect(c.wanted().R).toBe('BUNNY');
+    c.update({ R: fist }, HOLD_MS * 3); // still holding the old pose: no error
+    expect(c.state.errors).toBe(0);
+    c.update({ R: bunny }, 1000);
+    c.update({ R: bunny }, 1000 + HOLD_MS);
+    expect(c.state.correct).toBe(2);
+    expect(c.pace()).toBeCloseTo((1000 + HOLD_MS - HOLD_MS) / 1000);
+  });
+  it('counts a wrong steady pose as one error', () => {
+    const c = new RepCounter(getExercise('rock-bunny'), 'one');
+    const bunny = hand({ ext: { R: false, P: false } });
+    c.update({ R: bunny }, 0);
+    c.update({ R: bunny }, HOLD_MS);
+    c.update({ R: bunny }, HOLD_MS * 5);
+    expect(c.state.errors).toBe(1);
+  });
+  it('needs both hands in cross mode', () => {
+    const c = new RepCounter(getExercise('rings'), 'cross');
+    c.update({ L: hand({ touch: 'I' }) }, 0);
+    c.update({ L: hand({ touch: 'I' }) }, HOLD_MS);
+    expect(c.state.correct).toBe(0);
+    c.update({ L: hand({ touch: 'I' }), R: hand({ touch: 'P' }) }, HOLD_MS);
+    c.update({ L: hand({ touch: 'I' }), R: hand({ touch: 'P' }) }, HOLD_MS * 2);
+    expect(c.state.correct).toBe(1);
+  });
+  it('lists candidate poses of an exercise', () => {
+    expect(posesOf(getExercise('thumb-switch')).sort()).toEqual(['FIST', 'THUMB']);
+  });
+});
+
+describe('stats', () => {
+  const day = 86400000;
+  const now = new Date(2026, 11, 20, 12).getTime();
+  const s = (daysAgo: number, correct = 10, withCamera = true): Session => ({
+    id: String(Math.random()), exerciseId: 'rings', mode: 'one', tempo: 40, startedAt: now - daysAgo * day,
+    durationSec: 60, withCamera, correct, errors: 1, avgStepSec: 1.5,
+  });
+  it('streak counts consecutive days ending today or yesterday', () => {
+    expect(streak([s(0), s(1), s(2), s(4)], now)).toBe(3);
+    expect(streak([s(1), s(2)], now)).toBe(2);
+    expect(streak([s(2)], now)).toBe(0);
+  });
+  it('best takes camera sessions only', () => {
+    expect(best([s(0, 12), s(1, 30, false)], 'rings')).toBe(12);
+  });
+  it('lastDays has n entries ending today', () => {
+    const d = lastDays([s(0, 5), s(0, 7)], 7, now);
+    expect(d).toHaveLength(7);
+    expect(d[6].correct).toBe(12);
+  });
+});
+
+describe('language', () => {
+  it('picks the first supported system language by base code', () => {
+    expect(systemLanguage(['pl-PL', 'de-AT', 'en-US'])).toBe('de');
+    expect(systemLanguage(['es-MX'])).toBe('es');
+    expect(systemLanguage(['uk_UA'])).toBe('uk');
+    expect(systemLanguage(['ja-JP'])).toBe('en');
+    expect(systemLanguage([])).toBe('en');
+  });
+  it('a choice in Settings wins over the system', () => {
+    expect(resolveLanguage('fr', ['ru-RU'])).toBe('fr');
+    expect(resolveLanguage('system', ['ru-RU'])).toBe('ru');
+  });
+});

@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.env
+.env.local
+# generated at install time from node_modules/@mediapipe/tasks-vision
+public/mediapipe/wasm/
+# downloaded by `npm run fetch-model` (Apache-2.0, Google)
+public/mediapipe/hand_landmarker.task
+# native build outputs
+ios/App/build/
+ios/DerivedData/
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/captures/
+.idea/
+*.iml
