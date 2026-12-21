@@ -11,7 +11,7 @@
 | Оболочка | Capacitor 9 (`ios/`, `android/`) |
 | Интерфейс | React 19 + TypeScript + Tailwind 4, Vite |
 | 3D-руки | three.js, модели и текстуры в `public/hands/` |
-| Распознавание рук | MediaPipe Hand Landmarker (`@mediapipe/tasks-vision`) в WebView |
+| Распознавание рук | MediaPipe Hand Landmarker (`@mediapipe/tasks-vision`) в WebView, в отдельном потоке (`src/tracking/hand.worker.ts`) |
 | Данные | Capacitor Preferences (настройки и история занятий, всё на устройстве) |
 | Покупки | RevenueCat (StoreKit 2 / Google Play Billing), разовая покупка `pro` |
 | Прочее | Haptics, Local Notifications, Device |

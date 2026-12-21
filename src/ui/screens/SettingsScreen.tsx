@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import pkg from '../../../package.json';
 import { SKIN_TONES } from '../../hands3d/HandsView';
-import { dictValue, LANGS, NATIVE_NAMES, useI18n, type LangSetting } from '../../i18n';
+import { dictValue, LANGS, NATIVE_NAMES, useI18n, type Lang } from '../../i18n';
 import { Icon } from '../components/Icon';
 import { ReminderSettings } from '../components/ReminderSettings';
 import { Card, HandsStage, Segmented, Toggle, cx } from '../components/ui';
@@ -18,7 +18,7 @@ function Row({ children, onClick, right }: { children: ReactNode; onClick?: () =
 }
 
 export function SettingsScreen() {
-  const { t, lang, system } = useI18n();
+  const { t, lang } = useI18n();
   const { settings, update, dark, isPro, setPro, openPaywall, purchases, push, deleteHistory } = useApp();
   const [msg, setMsg] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -39,9 +39,8 @@ export function SettingsScreen() {
       <Card className="mt-5">
         <label className="flex min-h-14 items-center justify-between gap-3 px-5 text-[17px]">
           <span>{t('settings.language')}</span>
-          <select value={settings.language} onChange={(e) => update({ language: e.target.value as LangSetting })}
+          <select value={lang} onChange={(e) => update({ language: e.target.value as Lang })}
             className="max-w-[60%] rounded-xl border border-line bg-chip px-3 py-2 text-[15px] font-semibold">
-            <option value="system">{t('settings.system', { lang: NATIVE_NAMES[system] })}</option>
             {LANGS.map((l) => <option key={l} value={l} lang={l}>{NATIVE_NAMES[l]}</option>)}
           </select>
         </label>

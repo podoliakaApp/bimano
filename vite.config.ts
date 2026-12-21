@@ -7,5 +7,6 @@ export default defineConfig({
   // Capacitor serves the app from the root of its local server
   base: './',
   build: { target: 'es2022', chunkSizeWarningLimit: 1500 },
+  worker: { format: 'es' },
   test: { environment: 'node', include: ['tests/**/*.test.ts'] },
 });

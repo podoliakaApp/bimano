@@ -100,15 +100,18 @@ export function Card({ children, className }: { children: ReactNode; className?:
 }
 
 /** Hosts the shared 3D hands canvas while mounted. */
-export function HandsStage({ spec, poses, dimLeft, className, children }: {
+export function HandsStage({ spec, poses, dimLeft, light, className, children }: {
   spec: StageSpec; poses?: Partial<Record<Side, PoseId | null>>; dimLeft?: boolean; className?: string; children?: ReactNode;
+  /** cheaper drawing for the small picture over the camera */
+  light?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const view = getHandsView();
   useEffect(() => {
+    view.setLight(!!light);
     view.mount(ref.current!);
     return () => view.unmount();
-  }, [view]);
+  }, [view, light]);
   useEffect(() => { view.setStage(spec); }, [view, spec.stage, spec.yaw, spec.idle]);
   useEffect(() => { view.setDimLeft(!!dimLeft); }, [view, dimLeft]);
   useEffect(() => {

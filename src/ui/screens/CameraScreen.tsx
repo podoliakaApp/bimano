@@ -67,6 +67,7 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
   const [dbg, setDbg] = useState('');
   const started = useRef(0);
   const finished = useRef(false);
+  const shown = useRef('0/0/0');
 
   useEffect(() => {
     lockOrientation('landscape');
@@ -91,7 +92,9 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
         if (e.type === 'step') { setFlash((x) => x + 1); if (settings.haptics) success(); }
         if (e.type === 'goal') window.setTimeout(finish, 700);
       }
-      redraw((x) => x + 1);
+      const st = counter.state;
+      const key = `${st.step}/${st.correct}/${st.errors}`;
+      if (key !== shown.current) { shown.current = key; redraw((x) => x + 1); } // not on every frame
     }, (s) => {
       if (!live) return;
       setStatus(s === 'camera' ? t('camera.requesting') : s === 'model' ? t('camera.loading') : '');
@@ -155,7 +158,7 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
             </div>
           ))}
         </div>
-        <HandsStage spec={spec} poses={want} dimLeft={mode === 'one'}
+        <HandsStage light spec={spec} poses={want} dimLeft={mode === 'one'}
           className="h-32 w-44 shrink-0 rounded-2xl border border-white/20 portrait:!absolute portrait:right-4 portrait:top-full portrait:mt-3" />
       </div>
 

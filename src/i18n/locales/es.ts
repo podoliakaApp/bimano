@@ -100,7 +100,6 @@ const es: Dict = {
     title: 'Ajustes',
     subtitle: 'Haz Bimano a tu medida.',
     language: 'Idioma',
-    system: 'Del sistema ({lang})',
     hands: 'Aspecto de las manos',
     demoHands: 'Manos de los ejercicios',
     female: 'Femeninas',

@@ -184,6 +184,8 @@ export class HandsView {
   private tone = 1;
   private dimLeft = false;
   private until = 0;
+  private light = false;
+  private sun = new THREE.DirectionalLight(0xfff3e8, 3.1);
   private visible = true;
   private io: IntersectionObserver | null = null;
 
@@ -208,7 +210,7 @@ export class HandsView {
     cam.position.set(0, 0.02, 0.5);
     cam.lookAt(0, 0.02, 0);
     scene.add(new THREE.HemisphereLight(0xfff1e6, 0x2f4f55, 0.35));
-    const key = new THREE.DirectionalLight(0xfff3e8, 3.1);
+    const key = this.sun;
     key.position.set(0.4, 0.45, 1);
     scene.add(key);
     if (renderer) {
@@ -417,6 +419,14 @@ export class HandsView {
     h.to = p ? h.poses[p] ?? OPEN : OPEN;
     h.t0 = performance.now();
     this.wake();
+  }
+
+  /** Light mode: lower resolution and no soft shadows, for the small stage over the camera. */
+  setLight(on: boolean) {
+    if (!this.renderer || this.light === on) return;
+    this.light = on;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, on ? 1.25 : 2));
+    this.sun.castShadow = !on;
   }
 
   setBody(b: Body) { this.body = b; this.applyBody(); }

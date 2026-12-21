@@ -98,7 +98,6 @@ const en = {
     title: 'Settings',
     subtitle: 'Make Bimano your own.',
     language: 'Language',
-    system: 'System ({lang})',
     hands: 'Hand appearance',
     demoHands: 'Demo hands',
     female: 'Female',

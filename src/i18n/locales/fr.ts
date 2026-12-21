@@ -100,7 +100,6 @@ const fr: Dict = {
     title: 'Réglages',
     subtitle: 'Faites de Bimano le vôtre.',
     language: 'Langue',
-    system: 'Système ({lang})',
     hands: 'Apparence des mains',
     demoHands: 'Mains des exercices',
     female: 'Féminines',

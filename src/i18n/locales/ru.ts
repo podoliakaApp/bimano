@@ -100,7 +100,6 @@ const ru: Dict = {
     title: 'Настройки',
     subtitle: 'Настройте Bimano под себя.',
     language: 'Язык',
-    system: 'Как в системе ({lang})',
     hands: 'Внешний вид рук',
     demoHands: 'Руки в упражнениях',
     female: 'Женские',
