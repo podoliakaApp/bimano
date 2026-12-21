@@ -108,6 +108,7 @@ const de: Dict = {
     tones: ['Sehr hell', 'Hell', 'Mittelhell', 'Mittel', 'Dunkel', 'Sehr dunkel'],
     metronome: 'Metronom',
     haptics: 'Vibration',
+    dots: 'Punkte auf den Fingerspitzen',
     dark: 'Dunkles Design',
     reminder: 'Erinnerung',
     reminderOff: 'Aus',

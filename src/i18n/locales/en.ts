@@ -106,6 +106,7 @@ const en = {
     tones: ['Very light', 'Light', 'Medium light', 'Medium', 'Dark', 'Very dark'],
     metronome: 'Metronome',
     haptics: 'Haptics',
+    dots: 'Fingertip dots in camera',
     dark: 'Dark appearance',
     reminder: 'Reminder',
     reminderOff: 'Off',

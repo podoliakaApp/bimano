@@ -78,4 +78,8 @@
 @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 .anim-sheet { animation: sheet-up .28s cubic-bezier(.2,.8,.2,1); }
 .anim-fade { animation: fade-in .2s ease-out; }
+@keyframes miss { 0%, 100% { background-color: rgb(0 0 0 / .4); transform: none; } 25% { background-color: #d42a45; transform: translateX(-4px); } 50% { background-color: #d42a45; transform: translateX(4px); } }
+.anim-miss { animation: miss .6s ease-out; }
+@keyframes miss-number { 0%, 70% { color: #fff; } }
+.anim-miss > :first-child { animation: miss-number .6s ease-out; }
 .anim-pop { animation: pop .45s ease-out; }

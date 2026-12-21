@@ -108,6 +108,7 @@ const fr: Dict = {
     tones: ['Très clair', 'Clair', 'Moyen clair', 'Moyen', 'Foncé', 'Très foncé'],
     metronome: 'Métronome',
     haptics: 'Vibrations',
+    dots: 'Points sur les doigts (caméra)',
     dark: 'Thème sombre',
     reminder: 'Rappel',
     reminderOff: 'Désactivé',

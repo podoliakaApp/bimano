@@ -44,6 +44,11 @@ export class RepCounter {
     return stepAt(this.ex, this.mode, this.state.step);
   }
 
+  /** This hand has already shown its pose of the current step. */
+  isDone(side: Side) {
+    return !!this.done[side];
+  }
+
   /** Seconds per step over the completed steps, or null with fewer than two. */
   pace(): number | null {
     const t = this.state.times;

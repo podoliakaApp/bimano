@@ -4,16 +4,16 @@ import { RepCounter, GOAL_STEPS } from '../../core/counter';
 import { getExercise, posesOf } from '../../core/exercises';
 import { medalFor } from '../../core/medals';
 import { best } from '../../core/stats';
-import type { ExerciseId, Hands, Landmark, Mode, Session } from '../../core/types';
+import type { ExerciseId, Hands, Mode, Session, Side } from '../../core/types';
 import { useI18n } from '../../i18n';
 import { success } from '../../services/feedback';
 import { lockOrientation } from '../../services/orientation';
-import { TrackerError, type TrackerErrorCode } from '../../tracking/HandTracker';
+import { TrackerError, type TrackerErrorCode, type TrackerFrame } from '../../tracking/HandTracker';
 import { WebHandTracker } from '../../tracking/WebHandTracker';
 import { Icon } from '../components/Icon';
 import { Button, HandsStage, cx } from '../components/ui';
 import { useApp } from '../state';
-import { sec, stepLabel } from '../text';
+import { sec, stepPart } from '../text';
 
 /** Long enough to turn the phone on its side and lean it against something. */
 const COUNTDOWN = 5;
@@ -33,19 +33,32 @@ function debugText(hands: Hands, check: 'touch' | 'pose', candidates: ReturnType
     return `${side}: ${pose ?? '?'} | straight ${st} | open ${f.open} | knuckles ${f.knuckleAngle.toFixed(0)}° | side ${f.sideways === null ? '—' : f.sideways.toFixed(2)} | gap ${f.gap.toFixed(2)} | thumb ${f.thumbOut ? 'out' : 'in'}`;
   }).join('\n');
 }
-const FINGER_TIPS = new Set([4, 8, 12, 16, 20]);
+const FINGER_TIPS = [4, 8, 12, 16, 20];
+type Mark = 'none' | 'ok' | 'miss';
+const MARK_COLOR: Record<Mark, string> = { none: '#ffffff', ok: '#5fe0a5', miss: '#ff4d67' };
+/** How long a finished step stays green and a mistake stays red. */
+const FLASH_MS = 700;
 
-function drawHands(c: HTMLCanvasElement, raw: Landmark[][]) {
+/** Fingertip dots, coloured per hand. Landmark x is in units of the frame height, hence `aspect`. */
+function drawTips(c: HTMLCanvasElement, hands: Hands, mark: (side: Side) => Mark) {
   const g = c.getContext('2d');
   if (!g) return;
   g.clearRect(0, 0, c.width, c.height);
-  for (const pts of raw) pts.forEach((p, i) => {
-    const big = FINGER_TIPS.has(i);
-    g.beginPath();
-    g.arc(p.x * c.width, p.y * c.height, big ? 7 : 4, 0, Math.PI * 2);
-    g.fillStyle = i === 4 ? '#e0115f' : big ? '#ffffff' : 'rgba(255,255,255,.65)';
-    g.fill();
-  });
+  const r = Math.min(c.width, c.height) / 64;
+  const aspect = c.width / c.height;
+  g.lineWidth = r / 3;
+  g.strokeStyle = 'rgba(0,0,0,.45)';
+  for (const side of ['L', 'R'] as const) {
+    const h = hands[side];
+    if (!h) continue;
+    g.fillStyle = MARK_COLOR[mark(side)];
+    for (const i of FINGER_TIPS) {
+      g.beginPath();
+      g.arc((h.image[i].x / aspect) * c.width, h.image[i].y * c.height, r, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+    }
+  }
 }
 
 export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; tempo: number }) {
@@ -63,16 +76,40 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
   const [, redraw] = useState(0);
   const [hint, setHint] = useState<string | null>(null);
   const [flash, setFlash] = useState(0);
+  const [miss, setMiss] = useState(0);
   const [swap, setSwap] = useState(false);
   const [dbg, setDbg] = useState('');
   const started = useRef(0);
   const finished = useRef(false);
-  const shown = useRef('0/0/0');
+  const shown = useRef('');
+  const okUntil = useRef(0);
+  const missUntil = useRef<Record<Side, number>>({ L: 0, R: 0 });
 
   useEffect(() => {
     lockOrientation('landscape');
     return () => lockOrientation('portrait');
   }, []);
+
+  function countFrame(f: TrackerFrame) {
+    for (const e of counter.update(f.hands, f.now)) {
+      if (e.type === 'step') { okUntil.current = f.now + FLASH_MS; setFlash((x) => x + 1); if (settings.haptics) success(); }
+      if (e.type === 'error') { missUntil.current[e.side] = f.now + FLASH_MS; setMiss((x) => x + 1); }
+      if (e.type === 'goal') window.setTimeout(finish, 700);
+    }
+    const st = counter.state;
+    const key = `${st.step}/${st.errors}/${counter.isDone('L')}/${counter.isDone('R')}`;
+    if (key !== shown.current) { shown.current = key; redraw((x) => x + 1); } // not on every frame
+  }
+
+  /** Green: this hand is in the wanted pose. Red: it has just shown a wrong one. */
+  function markOf(side: Side, hands: Hands): Mark {
+    // "one hand" mode: the counter takes a single visible hand as the working one
+    const s = mode === 'one' && !(hands.L && hands.R) ? 'R' : side;
+    if (!counter.wanted()[s]) return 'none';
+    const now = performance.now();
+    if (now < missUntil.current[s]) return 'miss';
+    return counter.isDone(s) || now < okUntil.current ? 'ok' : 'none';
+  }
 
   useEffect(() => {
     const v = tracker.video;
@@ -82,19 +119,12 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
     tracker.start((f) => {
       const c = overlay.current;
       if (c && (c.width !== v.videoWidth || c.height !== v.videoHeight)) { c.width = v.videoWidth || 640; c.height = v.videoHeight || 480; }
-      if (c) drawHands(c, f.raw);
       if (f.brightness !== undefined) dark = f.brightness < 0.16 ? dark + 1 : 0;
       lost = f.raw.length ? 0 : lost + 1;
       setHint(lost > 60 ? t('camera.noHands') : dark >= 3 ? t('camera.lowLight') : null);
       if (DEBUG) setDbg(debugText(f.hands, ex.check, posesOf(ex)));
-      if (phaseRef.current !== 'running') return;
-      for (const e of counter.update(f.hands, f.now)) {
-        if (e.type === 'step') { setFlash((x) => x + 1); if (settings.haptics) success(); }
-        if (e.type === 'goal') window.setTimeout(finish, 700);
-      }
-      const st = counter.state;
-      const key = `${st.step}/${st.correct}/${st.errors}`;
-      if (key !== shown.current) { shown.current = key; redraw((x) => x + 1); } // not on every frame
+      if (phaseRef.current === 'running') countFrame(f);
+      if (c && settings.dots) drawTips(c, f.hands, (side) => markOf(side, f.hands));
     }, (s) => {
       if (!live) return;
       setStatus(s === 'camera' ? t('camera.requesting') : s === 'model' ? t('camera.loading') : '');
@@ -152,8 +182,9 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
         </button>
         <div className="grid flex-1 grid-cols-3 gap-2 landscape:max-w-sm">
           {[[s.correct, t('camera.correct')], [s.errors, t('camera.errors')], [sec(counter.pace(), lang), t('camera.secPerStep')]].map(([v, l], i) => (
-            <div key={i === 0 ? `c${flash}` : i} className={cx('rounded-2xl bg-black/40 px-2 py-2 text-center', i === 0 && flash > 0 && 'anim-pop')}>
-              <div className={cx('text-[26px] font-extrabold leading-none', i === 0 && 'text-[#5fe0a5]')}>{v}</div>
+            <div key={i === 0 ? `c${flash}` : i === 1 ? `e${miss}` : i}
+              className={cx('rounded-2xl bg-black/40 px-2 py-2 text-center', i === 0 && flash > 0 && 'anim-pop', i === 1 && miss > 0 && 'anim-miss')}>
+              <div className={cx('text-[26px] font-extrabold leading-none', i === 0 && 'text-[#5fe0a5]', i === 1 && s.errors > 0 && 'text-[#ff9aa8]')}>{v}</div>
               <div className="mt-1 text-[12px] opacity-80">{l}</div>
             </div>
           ))}
@@ -190,7 +221,13 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
             {ex.id === 'fist-edge-palm' && !hint && s.correct === 0 && <p className="mb-3 rounded-2xl bg-black/50 px-4 py-2.5 text-[14px]">{t(`ex.${id}.how`)}</p>}
             <div className="rounded-2xl bg-black/45 portrait:mb-3 px-4 py-3">
               <p className="text-[13px] uppercase tracking-wider opacity-75">{t('camera.now')}</p>
-              <p className="text-[18px] font-bold" aria-live="polite">{stepLabel(t, want.L, want.R)}</p>
+              <div className="text-[18px] font-bold leading-snug" aria-live="polite">
+                {(['L', 'R'] as const).filter((x) => want[x]).map((x) => (
+                  <p key={x} className={cx('flex items-center gap-1.5', counter.isDone(x) && 'text-[#5fe0a5]')}>
+                    {stepPart(t, x, want[x])}{counter.isDone(x) && <Icon name="check" size={18} />}
+                  </p>
+                ))}
+              </div>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/20">
                 <div className="h-full rounded-full bg-[#5fe0a5] transition-all" style={{ width: `${Math.min(100, (s.correct / GOAL_STEPS) * 100)}%` }} />
               </div>

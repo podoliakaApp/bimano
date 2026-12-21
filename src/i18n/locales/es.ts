@@ -108,6 +108,7 @@ const es: Dict = {
     tones: ['Muy claro', 'Claro', 'Medio claro', 'Medio', 'Oscuro', 'Muy oscuro'],
     metronome: 'Metrónomo',
     haptics: 'Vibración',
+    dots: 'Puntos en los dedos (cámara)',
     dark: 'Tema oscuro',
     reminder: 'Recordatorio',
     reminderOff: 'Desactivado',

@@ -68,6 +68,7 @@ export function SettingsScreen() {
       <Card className="mt-4 divide-y divide-line">
         <Row right={<Toggle label={t('settings.metronome')} checked={settings.metronome} onChange={(v) => update({ metronome: v })} />}>{t('settings.metronome')}</Row>
         <Row right={<Toggle label={t('settings.haptics')} checked={settings.haptics} onChange={(v) => update({ haptics: v })} />}>{t('settings.haptics')}</Row>
+        <Row right={<Toggle label={t('settings.dots')} checked={settings.dots} onChange={(v) => update({ dots: v })} />}>{t('settings.dots')}</Row>
         <Row right={<Toggle label={t('settings.dark')} checked={dark} onChange={(v) => update({ theme: v ? 'dark' : 'light' })} />}>{t('settings.dark')}</Row>
         <ReminderSettings />
       </Card>

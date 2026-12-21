@@ -11,6 +11,8 @@ export interface Settings {
   tone: number;
   metronome: boolean;
   haptics: boolean;
+  /** fingertip dots over the camera picture */
+  dots: boolean;
   reminder: boolean;
   /** local time, HH:MM */
   reminderTime: string;
@@ -28,6 +30,7 @@ export const DEFAULT_SETTINGS: Settings = {
   tone: 1,
   metronome: true,
   haptics: true,
+  dots: true,
   reminder: false,
   reminderTime: '19:00',
   reminderDays: [1, 2, 3, 4, 5, 6, 7],

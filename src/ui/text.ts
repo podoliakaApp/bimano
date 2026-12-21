@@ -2,7 +2,7 @@ import type { PoseId, Side } from '../core/types';
 import { isTouchPose } from '../core/types';
 import type { T } from '../i18n';
 
-const part = (t: T, side: Side, p: PoseId | null) => {
+export const stepPart = (t: T, side: Side, p: PoseId | null) => {
   if (!p) return '';
   const name = t(`pose.${p}`);
   const what = isTouchPose(p) ? t('step.touch', { f: name }) : name;
@@ -11,7 +11,7 @@ const part = (t: T, side: Side, p: PoseId | null) => {
 
 /** "Left: thumb + middle · Right: thumb + ring" */
 export const stepLabel = (t: T, L: PoseId | null, R: PoseId | null) =>
-  [part(t, 'L', L), part(t, 'R', R)].filter(Boolean).join('  ·  ');
+  [stepPart(t, 'L', L), stepPart(t, 'R', R)].filter(Boolean).join('  ·  ');
 
 export const pct = (x: number | null) => (x === null ? '—' : `${Math.round(x * 100)}%`);
 export const sec = (x: number | null, lang: string) =>

@@ -78,6 +78,16 @@ describe('rep counter', () => {
     expect(c.state.correct).toBe(2);
     expect(c.pace()).toBeCloseTo((1000 + HOLD_MS - HOLD_MS) / 1000);
   });
+  it('tells which hand of a step is done', () => {
+    const c = new RepCounter(getExercise('rock-bunny'), 'sync');
+    const fist = hand({ ext: { I: false, M: false, R: false, P: false } });
+    c.update({ L: fist }, 0);
+    c.update({ L: fist }, HOLD_MS);
+    expect([c.isDone('L'), c.isDone('R')]).toEqual([true, false]);
+    c.update({ L: fist, R: fist }, 1000);
+    c.update({ L: fist, R: fist }, 1000 + HOLD_MS); // both done: the next step starts clean
+    expect([c.state.correct, c.isDone('L')]).toEqual([1, false]);
+  });
   it('counts a wrong steady pose as one error', () => {
     const c = new RepCounter(getExercise('rock-bunny'), 'one');
     const bunny = hand({ ext: { R: false, P: false } });
