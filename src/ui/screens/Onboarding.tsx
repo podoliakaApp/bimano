@@ -25,7 +25,7 @@ export function Onboarding() {
   const pose = DEMO[k % DEMO.length];
 
   return (
-    <div className="safe-top flex min-h-full flex-col bg-paper px-5 pb-6">
+    <div className="safe-top flex min-h-full flex-col safe-page bg-paper px-5">
       <div className="flex justify-end">
         {!last && <button onClick={done} className="px-2 py-2 text-[15px] font-semibold text-ink-2">{t('onboarding.skip')}</button>}
       </div>

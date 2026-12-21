@@ -17,7 +17,7 @@ export function Logo() {
 
 export function TopBar({ onInfo }: { onInfo?: () => void }) {
   return (
-    <header className="safe-top sticky top-0 z-20 flex items-center justify-between border-b border-line/70 bg-paper/90 px-5 pb-3 backdrop-blur">
+    <header className="safe-top sticky top-0 z-20 flex items-center justify-between border-b border-line/70 bg-paper px-5 pb-3">
       <Logo />
       {onInfo && (
         <button onClick={onInfo} aria-label="Info" className="grid size-10 place-items-center rounded-full border border-line bg-card text-ink">
@@ -31,7 +31,7 @@ export function TopBar({ onInfo }: { onInfo?: () => void }) {
 export function BackBar({ title, onBack, right }: { title: string; onBack: () => void; right?: ReactNode }) {
   const { t } = useI18n();
   return (
-    <header className="safe-top sticky top-0 z-20 flex items-center gap-3 bg-paper/95 px-4 pb-3 backdrop-blur">
+    <header className="safe-top sticky top-0 z-20 flex items-center gap-3 bg-paper px-4 pb-3">
       <button onClick={onBack} aria-label={t('common.back')} className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-card">
         <Icon name="back" size={22} />
       </button>

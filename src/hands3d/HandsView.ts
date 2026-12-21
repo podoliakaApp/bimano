@@ -183,6 +183,9 @@ export class HandsView {
   private body: Body = 'female';
   private tone = 1;
   private dimLeft = false;
+  private until = 0;
+  private visible = true;
+  private io: IntersectionObserver | null = null;
 
   constructor(assets: AssetUrls = DEFAULT_ASSETS) {
     this.canvas = document.createElement('canvas');
@@ -192,6 +195,7 @@ export class HandsView {
     } catch {
       this.renderer = null;
     }
+    document.addEventListener('visibilitychange', () => this.wake());
     this.setupScene();
     this.ready = this.renderer ? this.load(assets) : Promise.reject(new Error('webgl'));
     this.ready.catch(() => {});
@@ -386,8 +390,20 @@ export class HandsView {
 
   /* ---------- public API ---------- */
 
+  /**
+   * Draw for the next `ms`, then stop. The scene is expensive (skin shader, soft shadows), so a still
+   * picture must not be redrawn 60 times a second: on mid-range phones that made Settings lag.
+   */
+  private wake(ms = 900) {
+    this.until = Math.max(this.until, performance.now() + ms);
+    if (this.raf || !this.host || !this.visible || document.hidden) return;
+    this.last = 0;
+    this.raf = requestAnimationFrame(this.loop);
+  }
+
   setStage(spec: StageSpec) {
     this.spec = spec;
+    this.wake();
     for (const s of ['L', 'R'] as const) this.setPose(s, null);
   }
 
@@ -400,6 +416,7 @@ export class HandsView {
     h.from = clone(h.cur);
     h.to = p ? h.poses[p] ?? OPEN : OPEN;
     h.t0 = performance.now();
+    this.wake();
   }
 
   setBody(b: Body) { this.body = b; this.applyBody(); }
@@ -407,14 +424,15 @@ export class HandsView {
   /** In "one hand" mode the left hand is shown faded. */
   setDimLeft(on: boolean) { this.dimLeft = on; this.applyDim(); }
 
-  private applyBody() { for (const h of Object.values(this.H)) h!.place.scale.set(...BODY[this.body]); }
-  private applyDim() { if (this.H.L) this.H.L.mat.opacity = this.dimLeft ? 0.35 : 1; }
+  private applyBody() { for (const h of Object.values(this.H)) h!.place.scale.set(...BODY[this.body]); this.wake(); }
+  private applyDim() { if (this.H.L) this.H.L.mat.opacity = this.dimLeft ? 0.35 : 1; this.wake(); }
   private paintTone() {
     for (const h of Object.values(this.H)) {
       const c = new THREE.Color(SKIN_TONES[this.tone]);
       h!.mat.color.copy(c);
       h!.mat.sheenColor.copy(c).lerp(new THREE.Color(0xff9f80), 0.3).multiplyScalar(0.85);
     }
+    this.wake();
   }
 
   mount(el: HTMLElement) {
@@ -426,12 +444,20 @@ export class HandsView {
     this.ro.observe(el);
     this.resize();
     for (const h of Object.values(this.H)) h!.snap = true;
-    this.last = 0;
-    this.raf = requestAnimationFrame(this.loop);
+    this.visible = true;
+    this.io = new IntersectionObserver(([e]) => {
+      this.visible = e.isIntersecting;
+      if (this.visible) this.wake();
+    });
+    this.io.observe(el);
+    this.wake();
   }
 
   unmount() {
     cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    this.io?.disconnect();
+    this.io = null;
     this.ro?.disconnect();
     this.ro = null;
     if (this.canvas.parentElement) this.canvas.parentElement.removeChild(this.canvas);
@@ -445,11 +471,12 @@ export class HandsView {
     this.cam.aspect = w / h;
     this.cam.fov = w / h < 1.2 ? 40 : 30;
     this.cam.updateProjectionMatrix();
+    this.wake();
   }
 
   private loop = (now: number) => {
+    if (now > this.until || !this.visible || document.hidden) { this.raf = 0; return; }
     this.raf = requestAnimationFrame(this.loop);
-    if (document.hidden) return;
     const dt = Math.min(0.1, (now - (this.last || now)) / 1000);
     this.last = now;
     const kq = 1 - Math.exp(-dt / 0.085);
@@ -478,7 +505,7 @@ export class HandsView {
         const a = h.tips.T.getWorldPosition(V()), b = h.tips[h.pose].getWorldPosition(V());
         h.ring.position.copy(a.lerp(b, 0.5));
         h.ring.material.opacity = p * 0.85;
-      } else h.ring.material.opacity = Math.max(0, h.ring.material.opacity - 0.08);
+      } else h.ring.material.opacity = Math.max(0, h.ring.material.opacity - dt * 5);
     }
     this.renderer?.render(this.scene, this.cam);
   };

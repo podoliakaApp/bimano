@@ -7,12 +7,16 @@ import { best } from '../../core/stats';
 import type { ExerciseId, Hands, Landmark, Mode, Session } from '../../core/types';
 import { useI18n } from '../../i18n';
 import { success } from '../../services/feedback';
+import { lockOrientation } from '../../services/orientation';
 import { TrackerError, type TrackerErrorCode } from '../../tracking/HandTracker';
 import { WebHandTracker } from '../../tracking/WebHandTracker';
 import { Icon } from '../components/Icon';
 import { Button, HandsStage, cx } from '../components/ui';
 import { useApp } from '../state';
 import { sec, stepLabel } from '../text';
+
+/** Long enough to turn the phone on its side and lean it against something. */
+const COUNTDOWN = 5;
 
 type Phase = 'starting' | 'countdown' | 'running' | 'error';
 
@@ -55,7 +59,7 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
   const [phase, setPhase] = useState<Phase>('starting');
   const [status, setStatus] = useState(t('camera.requesting'));
   const [error, setError] = useState<TrackerErrorCode | null>(null);
-  const [count, setCount] = useState(3);
+  const [count, setCount] = useState(COUNTDOWN);
   const [, redraw] = useState(0);
   const [hint, setHint] = useState<string | null>(null);
   const [flash, setFlash] = useState(0);
@@ -63,6 +67,11 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
   const [dbg, setDbg] = useState('');
   const started = useRef(0);
   const finished = useRef(false);
+
+  useEffect(() => {
+    lockOrientation('landscape');
+    return () => lockOrientation('portrait');
+  }, []);
 
   useEffect(() => {
     const v = tracker.video;
@@ -134,39 +143,40 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
       </div>
       <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/70" />
 
-      <div className="safe-top relative flex items-start justify-between gap-3 px-4">
-        <button onClick={finish} aria-label={t('camera.finish')} className="grid size-11 place-items-center rounded-full bg-black/40 backdrop-blur">
+      <div className="safe-top safe-x relative flex items-start justify-between gap-3">
+        <button onClick={finish} aria-label={t('camera.finish')} className="grid size-11 place-items-center rounded-full bg-black/40">
           <Icon name="x" size={22} />
         </button>
-        <div className="grid flex-1 grid-cols-3 gap-2">
+        <div className="grid flex-1 grid-cols-3 gap-2 landscape:max-w-sm">
           {[[s.correct, t('camera.correct')], [s.errors, t('camera.errors')], [sec(counter.pace(), lang), t('camera.secPerStep')]].map(([v, l], i) => (
-            <div key={i === 0 ? `c${flash}` : i} className={cx('rounded-2xl bg-black/40 px-2 py-2 text-center backdrop-blur', i === 0 && flash > 0 && 'anim-pop')}>
+            <div key={i === 0 ? `c${flash}` : i} className={cx('rounded-2xl bg-black/40 px-2 py-2 text-center', i === 0 && flash > 0 && 'anim-pop')}>
               <div className={cx('text-[26px] font-extrabold leading-none', i === 0 && 'text-[#5fe0a5]')}>{v}</div>
               <div className="mt-1 text-[12px] opacity-80">{l}</div>
             </div>
           ))}
         </div>
+        <HandsStage spec={spec} poses={want} dimLeft={mode === 'one'}
+          className="h-32 w-44 shrink-0 rounded-2xl border border-white/20 portrait:!absolute portrait:right-4 portrait:top-full portrait:mt-3" />
       </div>
 
       {DEBUG && dbg && (
         <pre className="relative mx-4 mt-2 whitespace-pre-wrap rounded-xl bg-black/60 p-2 font-mono text-[11px] leading-snug">{dbg}</pre>
       )}
-      <div className="relative mt-3 flex justify-end px-4">
-        <HandsStage spec={spec} poses={want} dimLeft={mode === 'one'} className="h-32 w-40 rounded-2xl border border-white/20" />
-      </div>
 
-      <div className="relative mt-auto px-4">
+      <div className="safe-x safe-bottom relative mt-auto gap-4 landscape:flex landscape:items-end landscape:justify-between">
+        <div className="landscape:w-[min(46%,26rem)]">
         {phase === 'countdown' && (
           <div className="pointer-events-none fixed inset-0 grid place-items-center">
             <div className="text-center">
               <p className="text-[18px] font-semibold opacity-90">{t('camera.getReady')}</p>
+              <p className="mx-auto max-w-xs text-[15px] opacity-85">{t('camera.turn')}</p>
               <p key={count} className="anim-pop text-[96px] font-extrabold leading-none">{count || ''}</p>
             </div>
           </div>
         )}
-        {phase === 'starting' && <p className="mb-4 rounded-2xl bg-black/50 p-4 text-center text-[16px] backdrop-blur">{status}</p>}
+        {phase === 'starting' && <p className="mb-4 rounded-2xl bg-black/50 p-4 text-center text-[16px]">{status}</p>}
         {phase === 'error' && (
-          <div className="mb-4 rounded-2xl bg-black/60 p-4 text-[16px] backdrop-blur">
+          <div className="mb-4 rounded-2xl bg-black/60 p-4 text-[16px]">
             <p className="font-semibold">{error === 'denied' ? t('camera.denied') : error === 'model' ? t('camera.modelMissing') : t('camera.unsupported')}</p>
             {error === 'denied' && <p className="mt-1 text-[14px] opacity-85">{t('camera.deniedHint')}</p>}
           </div>
@@ -174,8 +184,8 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
         {(phase === 'running' || phase === 'countdown') && (
           <>
             {hint && <p className="mb-3 rounded-2xl bg-[#fff3b0] px-4 py-2.5 text-[15px] font-semibold text-[#24201c]">{hint}</p>}
-            {ex.id === 'fist-edge-palm' && !hint && s.correct === 0 && <p className="mb-3 rounded-2xl bg-black/50 px-4 py-2.5 text-[14px] backdrop-blur">{t(`ex.${id}.how`)}</p>}
-            <div className="mb-3 rounded-2xl bg-black/45 px-4 py-3 backdrop-blur">
+            {ex.id === 'fist-edge-palm' && !hint && s.correct === 0 && <p className="mb-3 rounded-2xl bg-black/50 px-4 py-2.5 text-[14px]">{t(`ex.${id}.how`)}</p>}
+            <div className="rounded-2xl bg-black/45 portrait:mb-3 px-4 py-3">
               <p className="text-[13px] uppercase tracking-wider opacity-75">{t('camera.now')}</p>
               <p className="text-[18px] font-bold" aria-live="polite">{stepLabel(t, want.L, want.R)}</p>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/20">
@@ -185,9 +195,10 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
             </div>
           </>
         )}
-        <div className="safe-bottom flex gap-3 pb-2">
-          <Button variant="secondary" icon="swap" onClick={() => setSwap((x) => !x)} className="border-white/20 bg-white/15 text-white backdrop-blur">{t('camera.swap')}</Button>
-          <Button onClick={finish} className="flex-1">{t('camera.finish')}</Button>
+        </div>
+        <div className="flex shrink-0 gap-3">
+          <Button variant="secondary" icon="swap" onClick={() => setSwap((x) => !x)} className="border-white/20 bg-white/15 text-white">{t('camera.swap')}</Button>
+          <Button onClick={finish} className="portrait:flex-1">{t('camera.finish')}</Button>
         </div>
       </div>
     </div>

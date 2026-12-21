@@ -110,7 +110,7 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
     <div className="flex min-h-full flex-col">
       <BackBar title={t(`ex.${id}.name`)} onBack={pop}
         right={<button onClick={() => setAbout((a) => !a)} aria-label={t('exercise.about')} className="grid size-10 place-items-center rounded-full border border-line bg-card"><Icon name="info" /></button>} />
-      <div className="flex flex-1 flex-col gap-4 px-4 pb-6">
+      <div className="flex flex-1 flex-col gap-4 px-4">
         {about && <p className="anim-fade rounded-2xl border border-line bg-card p-4 text-[15px] leading-snug text-ink-2">{t(`ex.${id}.desc`)} {t(`ex.${id}.how`)}</p>}
         <HandsStage spec={spec} poses={playing ? player.poses : undefined} dimLeft={mode === 'one'}
           className="aspect-[4/3.3] w-full rounded-[26px] shadow-[0_18px_40px_-26px_rgba(15,76,85,.9)]">
@@ -177,7 +177,7 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
         {note && <p className="anim-fade rounded-2xl bg-brand-soft px-4 py-3 text-[14px] text-brand-ink">{note}</p>}
 
 
-        <div className="mt-auto flex gap-3 pt-2">
+        <div className="safe-page sticky bottom-0 z-10 -mx-4 mt-auto flex gap-3 border-t border-line bg-paper px-4 pt-3">
           <Button variant="secondary" icon={playing ? 'pause' : 'play'} onClick={() => { setNote(null); setPlaying((p) => !p); }} className="min-w-[112px]">
             {playing ? t('exercise.pause') : t('exercise.play')}
           </Button>

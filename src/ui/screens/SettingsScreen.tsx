@@ -2,8 +2,8 @@ import { useMemo, useState, type ReactNode } from 'react';
 import pkg from '../../../package.json';
 import { SKIN_TONES } from '../../hands3d/HandsView';
 import { dictValue, LANGS, NATIVE_NAMES, useI18n, type LangSetting } from '../../i18n';
-import { setDailyReminder } from '../../services/reminder';
 import { Icon } from '../components/Icon';
+import { ReminderSettings } from '../components/ReminderSettings';
 import { Card, HandsStage, Segmented, Toggle, cx } from '../components/ui';
 import { useApp } from '../state';
 
@@ -29,10 +29,6 @@ export function SettingsScreen() {
     const r = await purchases.restore();
     if (r === 'restored') setPro(true);
     setMsg(r === 'restored' ? t('pro.restored') : r === 'nothing' ? t('pro.nothing') : t('pro.failed'));
-  };
-  const reminder = async (on: boolean) => {
-    const ok = await setDailyReminder(on, 'Bimano', t('settings.reminderText'));
-    update({ reminder: on && ok });
   };
 
   return (
@@ -74,7 +70,7 @@ export function SettingsScreen() {
         <Row right={<Toggle label={t('settings.metronome')} checked={settings.metronome} onChange={(v) => update({ metronome: v })} />}>{t('settings.metronome')}</Row>
         <Row right={<Toggle label={t('settings.haptics')} checked={settings.haptics} onChange={(v) => update({ haptics: v })} />}>{t('settings.haptics')}</Row>
         <Row right={<Toggle label={t('settings.dark')} checked={dark} onChange={(v) => update({ theme: v ? 'dark' : 'light' })} />}>{t('settings.dark')}</Row>
-        <Row right={<Toggle label={t('settings.reminder')} checked={settings.reminder} onChange={reminder} />}>{t('settings.reminder')}</Row>
+        <ReminderSettings />
       </Card>
 
       <Card className="mt-4 divide-y divide-line">

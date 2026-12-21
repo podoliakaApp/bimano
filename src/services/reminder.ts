@@ -1,17 +1,37 @@
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Capacitor } from '@capacitor/core';
+import type { Settings } from './settings';
 
-const ID = 1001;
+type Reminder = Pick<Settings, 'reminder' | 'reminderTime' | 'reminderDays'>;
 
-/** Daily practice reminder at 19:00 local time. Returns false if notifications are not allowed. */
-export async function setDailyReminder(on: boolean, title: string, body: string): Promise<boolean> {
-  if (!Capacitor.isNativePlatform()) return on;
-  await LocalNotifications.cancel({ notifications: [{ id: ID }] }).catch(() => {});
-  if (!on) return false;
-  const perm = await LocalNotifications.requestPermissions();
-  if (perm.display !== 'granted') return false;
-  await LocalNotifications.schedule({
-    notifications: [{ id: ID, title, body, schedule: { on: { hour: 19, minute: 0 }, allowWhileIdle: true } }],
-  });
-  return true;
+const DAILY_ID = 1001;
+/** 1001 = every day; 1011…1017 = one weekday each */
+const ALL_IDS = [DAILY_ID, ...[1, 2, 3, 4, 5, 6, 7].map((d) => 1010 + d)];
+
+/** The repeating notifications for these settings. */
+export function reminderPlan(r: Reminder): { id: number; on: { weekday?: number; hour: number; minute: number } }[] {
+  if (!r.reminder || !r.reminderDays.length) return [];
+  const [hour, minute] = r.reminderTime.split(':').map(Number);
+  if (r.reminderDays.length === 7) return [{ id: DAILY_ID, on: { hour, minute } }];
+  return r.reminderDays.map((weekday) => ({ id: 1010 + weekday, on: { weekday, hour, minute } }));
+}
+
+export async function requestReminderPermission(): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return true;
+  return (await LocalNotifications.requestPermissions()).display === 'granted';
+}
+
+let queue: Promise<void> = Promise.resolve();
+/** Replaces everything scheduled before. Calls run one after another, so the last settings win. */
+export function syncReminder(r: Reminder, body: string): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return Promise.resolve();
+  queue = queue.then(async () => {
+    await LocalNotifications.cancel({ notifications: ALL_IDS.map((id) => ({ id })) }).catch(() => {});
+    const plan = reminderPlan(r);
+    if (!plan.length || (await LocalNotifications.checkPermissions()).display !== 'granted') return;
+    await LocalNotifications.schedule({
+      notifications: plan.map((p) => ({ id: p.id, title: 'Bimano', body, schedule: { on: p.on, allowWhileIdle: true } })),
+    });
+  }).catch(() => {});
+  return queue;
 }

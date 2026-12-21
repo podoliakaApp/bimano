@@ -97,9 +97,13 @@ export class WebHandTracker implements HandTracker {
       this.lastRun = now;
       this.lastT = this.video.currentTime;
       const r = lm.detectForVideo(this.video, now);
+      // landmarks come as shares of the frame's width and height: bring x to the same unit as y,
+      // so angles and distances are the same in portrait and landscape video
+      const k = this.video.videoWidth / this.video.videoHeight || 1;
       const hands = assignSides(
-        r.landmarks.map((pts, i) => ({ image: pts as Landmark[], world: r.worldLandmarks?.[i] as Landmark[] | undefined })),
+        r.landmarks.map((pts, i) => ({ image: pts.map((p) => ({ x: p.x * k, y: p.y, z: p.z * k })), world: r.worldLandmarks?.[i] as Landmark[] | undefined })),
         this.swap,
+        k,
       );
       onFrame({ hands, raw: r.landmarks as Landmark[][], now, brightness: ++this.frames % 10 === 0 ? this.brightness() : undefined });
     };

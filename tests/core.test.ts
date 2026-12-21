@@ -6,6 +6,7 @@ import { EXERCISES, getExercise, posesOf, stepAt } from '../src/core/exercises';
 import { best, lastDays, streak } from '../src/core/stats';
 import type { Session } from '../src/core/types';
 import { resolveLanguage, systemLanguage } from '../src/i18n/resolve';
+import { reminderPlan } from '../src/services/reminder';
 import { assignSides } from '../src/tracking/sides';
 import { hand } from './fixtures';
 
@@ -189,5 +190,16 @@ describe('medals', () => {
     expect(recommended(order, [])).toBe('rings');
     expect(recommended(order, [cam('cross', 40, 20, 0)])).toBe('fist-edge-palm');
     expect(recommended(order, [cam('cross', 40, 20, 0), cam('cross', 40, 20, 0, 'fist-edge-palm')])).toBeNull();
+  });
+});
+
+describe('reminder', () => {
+  const r = { reminder: true, reminderTime: '07:05', reminderDays: [1, 2, 3, 4, 5, 6, 7] };
+  it('uses one daily notification for all seven days', () => {
+    expect(reminderPlan(r)).toEqual([{ id: 1001, on: { hour: 7, minute: 5 } }]);
+  });
+  it('uses one notification per chosen weekday, and none when off', () => {
+    expect(reminderPlan({ ...r, reminderDays: [2, 6] }).map((p) => [p.id, p.on.weekday])).toEqual([[1012, 2], [1016, 6]]);
+    expect(reminderPlan({ ...r, reminder: false })).toEqual([]);
   });
 });

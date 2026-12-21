@@ -12,6 +12,10 @@ export interface Settings {
   metronome: boolean;
   haptics: boolean;
   reminder: boolean;
+  /** local time, HH:MM */
+  reminderTime: string;
+  /** 1 = Sunday … 7 = Saturday, as in the notifications plugin */
+  reminderDays: number[];
   onboardingDone: boolean;
   lastMode: Partial<Record<ExerciseId, Mode>>;
   lastTempo: Partial<Record<ExerciseId, number>>;
@@ -25,6 +29,8 @@ export const DEFAULT_SETTINGS: Settings = {
   metronome: true,
   haptics: true,
   reminder: false,
+  reminderTime: '19:00',
+  reminderDays: [1, 2, 3, 4, 5, 6, 7],
   onboardingDone: false,
   lastMode: {},
   lastTempo: {},

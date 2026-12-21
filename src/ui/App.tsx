@@ -2,6 +2,8 @@ import { App as CapApp } from '@capacitor/app';
 import { useEffect, useRef, useState } from 'react';
 import { I18nProvider, useI18n } from '../i18n';
 import { preferredLanguages } from '../services/language';
+import { lockOrientation } from '../services/orientation';
+import { syncReminder } from '../services/reminder';
 import { Icon, type IconName } from './components/Icon';
 import { TopBar, cx } from './components/ui';
 import { CameraScreen } from './screens/CameraScreen';
@@ -39,6 +41,10 @@ function Shell() {
   const scroller = useRef<HTMLElement>(null);
 
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => { lockOrientation('portrait'); }, []);
+  // keeps the scheduled notification in the app's current language
+  const { settings } = app;
+  useEffect(() => { if (ready && settings.reminder) void syncReminder(settings, t('settings.reminderText')); }, [ready, lang]);
   useEffect(() => { scroller.current?.scrollTo(0, 0); }, [tab]);
 
   // Android back button: close the sheet, then go back, then to the first tab, then leave
@@ -71,7 +77,7 @@ function Shell() {
             {tab === 'progress' && <ProgressScreen />}
             {tab === 'settings' && <SettingsScreen />}
           </main>
-          <nav className="safe-bottom border-t border-line bg-paper/95 px-3 pt-2 backdrop-blur">
+          <nav className="safe-bottom border-t border-line bg-paper px-3 pt-2">
             <div className="flex gap-2">
               {TABS.map((x) => (
                 <button key={x.id} onClick={() => setTab(x.id)} aria-current={tab === x.id ? 'page' : undefined}
