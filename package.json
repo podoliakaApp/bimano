@@ -14,8 +14,9 @@
     "fetch-model": "node scripts/fetch-model.mjs",
     "postinstall": "node scripts/copy-mediapipe.mjs",
     "sync": "npm run build && cap sync",
-    "ios": "npm run sync && cap open ios",
-    "android": "npm run sync && cap open android"
+    "ios": "npm run build && cap sync ios && cap open ios",
+    "sync:android": "npm run build && cap sync android",
+    "android": "npm run sync:android && cap open android"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",

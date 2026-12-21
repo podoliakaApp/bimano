@@ -49,7 +49,8 @@ npm test               # тесты ядра
 
 ```bash
 npm run ios        # сборка веба + cap sync + открыть Xcode (нужен Mac с актуальным Xcode)
-npm run android    # то же + открыть Android Studio (Windows, macOS или Linux)
+npm run android    # сборка веба + cap sync android + открыть Android Studio (Windows, macOS или Linux)
+npm run sync:android   # только обновить код в android/ после правок
 ```
 
 Что уже настроено в нативных проектах:
