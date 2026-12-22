@@ -128,7 +128,7 @@ export function HandsStage({ spec, poses, dimLeft, light, className, children }:
     view.mount(ref.current!);
     return () => view.unmount();
   }, [view, light]);
-  useEffect(() => { view.setStage(spec); }, [view, spec.stage, spec.yaw, spec.idle]);
+  useEffect(() => { view.setStage(spec); }, [view, spec]);
   useEffect(() => { view.setDimLeft(!!dimLeft); }, [view, dimLeft]);
   useEffect(() => {
     if (!poses) return;

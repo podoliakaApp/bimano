@@ -14,7 +14,18 @@ export type Body = 'female' | 'male';
 export const SKIN_TONES = ['#ecc8b0', '#e0b08e', '#c48f68', '#9c6c4c', '#6f4733', '#4a2f22'] as const;
 const BODY: Record<Body, [number, number, number]> = { female: [0.88, 0.97, 0.88], male: [1.05, 1.02, 1.08] };
 
-export interface StageSpec { stage: Stage; yaw: number; idle: PoseId | null }
+export interface StageSpec {
+  stage: Stage; yaw: number; idle: PoseId | null;
+  /** half the distance between the hands */
+  x: number;
+  /** half the width that must stay visible, whatever the shape of the frame */
+  fit: number;
+  /** appearance preview: raised, one hand palm to the viewer, the other from the back */
+  show?: boolean;
+}
+/** Finger rings outside an exercise (introduction). */
+export const DEMO_STAGE: StageSpec = { stage: 'up', yaw: 0.6, idle: null, x: 0.084, fit: 0.2 };
+export const SHOW_STAGE: StageSpec = { stage: 'up', yaw: 0.25, idle: null, x: 0.097, fit: 0.215, show: true };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const OPEN: HP = { o: 0, f1: 0, f2: 0, ta: 0, ad: 0, c: { I: 0, M: 0, R: 0, P: 0 } };
@@ -174,7 +185,7 @@ export class HandsView {
   private cam = new THREE.PerspectiveCamera(30, 16 / 10, 0.01, 10);
   private H: Partial<Record<Side, Hand>> = {};
   private pending: Partial<Record<Side, PoseId | null>> = {};
-  private spec: StageSpec = { stage: 'up', yaw: 0.6, idle: null };
+  private spec: StageSpec = DEMO_STAGE;
   private table: { grp: THREE.Group; surf: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; shad: THREE.Mesh<THREE.PlaneGeometry, THREE.ShadowMaterial>; k: number } | null = null;
   private host: HTMLElement | null = null;
   private ro: ResizeObserver | null = null;
@@ -335,19 +346,22 @@ export class HandsView {
   private targetPlace(h: Hand, pose: PoseId | null, outQ: THREE.Quaternion, outP: THREE.Vector3) {
     const E = this.spec, s = h.side === 'R' ? 1 : -1;
     if (E.stage === 'up') {
-      outQ.setFromEuler(te.set(0.1, -s * E.yaw, 0));
-      outP.set(s * 0.1, -0.04, 0);
+      const back = E.show && s > 0;
+      outQ.setFromEuler(te.set(back ? -0.1 : 0.1, -s * E.yaw + (back ? Math.PI : 0), 0, 'YXZ'));
+      outP.set(s * E.x, E.show ? 0.018 : -0.04, 0);
       return;
     }
     if (E.stage === 'side') {
       // thumbs-up: turn the hand so the thumb points up and the fingers curl towards the centre
       outQ.setFromEuler(te.set(0.1, -s * E.yaw, s * Math.PI / 2, 'YXZ'));
-      outP.set(s * 0.06, -0.025, 0);
+      outP.set(s * E.x, -0.025, 0);
       return;
     }
     tableQ(h.side, pose, outQ);
     const sc = (h.place.scale.x + h.place.scale.y + h.place.scale.z) / 3;
-    outP.set(s * 0.088, (h.lift[pose ?? 'PALM'] ?? 0.02) * sc, 0).applyQuaternion(QT).add(TABLE_O);
+    // PALM needs the room between the hands for the thumbs; the narrower poses move in
+    const x = E.x - (pose === 'EDGE' ? 0.03 : pose === 'FIST' ? 0.018 : 0);
+    outP.set(s * x, (h.lift[pose ?? 'PALM'] ?? 0.02) * sc, 0).applyQuaternion(QT).add(TABLE_O);
   }
 
   private computeLift(h: Hand, pose: PoseId) {
@@ -405,7 +419,7 @@ export class HandsView {
 
   setStage(spec: StageSpec) {
     this.spec = spec;
-    this.wake();
+    this.frame();
     for (const s of ['L', 'R'] as const) this.setPose(s, null);
   }
 
@@ -479,8 +493,19 @@ export class HandsView {
     const w = this.host.clientWidth || 1, h = this.host.clientHeight || 1;
     this.renderer.setSize(w, h, false);
     this.cam.aspect = w / h;
-    this.cam.fov = w / h < 1.2 ? 40 : 30;
-    this.cam.updateProjectionMatrix();
+    this.frame();
+  }
+
+  /** Aims the camera so that both hands, thumbs included, fit in a frame of any shape. */
+  private frame() {
+    const D = 0.5, { cam, spec } = this;
+    const half = Math.max(D * Math.tan(Math.PI / 12), spec.fit / cam.aspect); // half the visible height
+    cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(half / D));
+    // in tall frames look higher, so that the cut ends of the forearms stay below the edge
+    const floor = spec.show ? -0.14 : spec.stage === 'table' ? -0.116 : -0.2;
+    cam.position.y = Math.max(0.02, floor + half);
+    cam.lookAt(0, cam.position.y, 0);
+    cam.updateProjectionMatrix();
     this.wake();
   }
 

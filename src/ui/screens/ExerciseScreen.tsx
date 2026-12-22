@@ -112,7 +112,7 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
   };
 
   const step = stepAt(ex, mode, player.index);
-  const spec = useMemo(() => ({ stage: ex.stage, yaw: ex.yaw, idle: ex.idle }), [ex]);
+  const spec = useMemo(() => ({ stage: ex.stage, yaw: ex.yaw, idle: ex.idle, x: ex.x, fit: ex.fit }), [ex]);
 
   return (
     <div className="mx-auto flex min-h-full max-w-[1152px] flex-col tab:px-4 tab:pt-2">
@@ -121,7 +121,7 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
       <div className="flex flex-1 flex-col gap-4 px-4 tab:mx-auto tab:w-full tab:max-w-[700px] wide:grid wide:max-w-none wide:grid-cols-[minmax(0,1.35fr)_minmax(320px,1fr)] wide:gap-7">
         {about && <p className="anim-fade rounded-2xl border border-line bg-card p-4 text-[15px] leading-snug text-ink-2 wide:col-span-2">{t(`ex.${id}.desc`)} {t(`ex.${id}.how`)}</p>}
         <div className="flex flex-col gap-4 wide:pb-[calc(var(--sab)+16px)]">
-        <HandsStage spec={spec} poses={playing ? player.poses : undefined} dimLeft={mode === 'one'}
+        <HandsStage spec={spec} poses={player.poses} dimLeft={mode === 'one'}
           className="aspect-[4/3.3] w-full rounded-[26px] tab:aspect-auto tab:h-[46dvh] wide:h-auto wide:min-h-[340px] wide:flex-1 shadow-[0_18px_40px_-26px_rgba(15,76,85,.9)]">
           <div className="absolute left-3 top-3"><Pill tone="dark">{t('exercise.pose', { k: player.index + 1, n })}</Pill></div>
           {!unlocked && <div className="absolute right-3 top-3"><Pill tone="dark" icon="lock">Pro</Pill></div>}

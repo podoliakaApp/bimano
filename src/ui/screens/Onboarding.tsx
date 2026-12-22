@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { SKIN_TONES } from '../../hands3d/HandsView';
+import { useEffect, useState } from 'react';
+import { DEMO_STAGE, SHOW_STAGE, SKIN_TONES } from '../../hands3d/HandsView';
 import type { PoseId } from '../../core/types';
 import { dictValue, useI18n } from '../../i18n';
 import { Button, HandsStage, Segmented, cx } from '../components/ui';
@@ -13,7 +13,6 @@ export function Onboarding() {
   const [page, setPage] = useState(0);
   const [k, setK] = useState(0);
   const tones = dictValue(lang, 'settings').tones;
-  const spec = useMemo(() => ({ stage: 'up' as const, yaw: 0.6, idle: null }), []);
 
   useEffect(() => {
     const h = window.setInterval(() => setK((x) => x + 1), 1100);
@@ -29,7 +28,7 @@ export function Onboarding() {
       <div className="flex justify-end">
         {!last && <button onClick={done} className="px-2 py-2 text-[15px] font-semibold text-ink-2">{t('onboarding.skip')}</button>}
       </div>
-      <HandsStage spec={spec} poses={{ L: page === 2 ? 'OPEN' : pose, R: page === 2 ? 'OPEN' : pose }}
+      <HandsStage spec={last ? SHOW_STAGE : DEMO_STAGE} poses={{ L: page === 2 ? 'OPEN' : pose, R: page === 2 ? 'OPEN' : pose }}
         className="mt-2 aspect-[4/3.4] w-full tab:aspect-auto tab:h-[min(40dvh,400px)] rounded-[28px]" />
       <h1 className="mt-6 text-[30px] font-extrabold leading-tight tracking-tight">{t(`onboarding.t${page + 1}`)}</h1>
       <p className="mt-2 text-[17px] leading-snug text-ink-2">{t(`onboarding.b${page + 1}`)}</p>

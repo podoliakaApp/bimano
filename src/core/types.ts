@@ -32,6 +32,9 @@ export interface Exercise {
   stage: Stage;
   /** Inward yaw of upright hands, radians. */
   yaw: number;
+  /** Half the distance between the hands, and half the width that must fit in the frame (scene units, both measured on the larger hands). */
+  x: number;
+  fit: number;
   /** Hands open again after each touch (rings). */
   release: boolean;
   /** Pose shown when a hand has no step. */

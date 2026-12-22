@@ -171,7 +171,7 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
 
   const want = counter.wanted();
   const s = counter.state;
-  const spec = useMemo(() => ({ stage: ex.stage, yaw: ex.yaw, idle: ex.idle }), [ex]);
+  const spec = useMemo(() => ({ stage: ex.stage, yaw: ex.yaw, idle: ex.idle, x: ex.x, fit: ex.fit }), [ex]);
 
   return (
     <div className="fixed inset-0 z-30 flex flex-col bg-black text-white">

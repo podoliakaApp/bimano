@@ -13,25 +13,32 @@ export interface PlayerState {
 
 /**
  * Plays an exercise in tempo: sets the hand poses for each step, opens the hands between touches
- * in "release" exercises, clicks the metronome and taps the haptics.
+ * in "release" exercises, holds the current pose while paused, clicks the metronome and taps the haptics.
  */
 export function usePlayer(ex: Exercise, mode: Mode, tempo: number, playing: boolean, opts: { metronome: boolean; haptics: boolean; maxSteps?: number; onLimit?: () => void }) {
   const [state, setState] = useState<PlayerState>(() => ({ index: 0, played: 0, poses: stepAt(ex, mode, 0) }));
   const o = useRef(opts);
   o.current = opts;
 
+  /** the step being shown; pausing or changing the tempo keeps it, another mode starts over */
+  const at = useRef({ ex, mode, k: 0 });
+
   useEffect(() => {
-    setState({ index: 0, played: 0, poses: playing ? stepAt(ex, mode, 0) : { L: null, R: null } });
-    if (!playing) return;
-    let k = 0;
+    if (at.current.ex !== ex || at.current.mode !== mode) at.current = { ex, mode, k: 0 };
+    let k = at.current.k;
+    if (!playing) {
+      setState({ index: k % cycleLength(ex, mode), played: k, poses: stepAt(ex, mode, k) });
+      return;
+    }
     let timer = 0;
     let rel = 0;
     const ms = stepMs(tempo);
     const run = () => {
       const { maxSteps, onLimit, metronome, haptics } = o.current;
-      if (maxSteps !== undefined && k >= maxSteps) { onLimit?.(); return; }
+      if (maxSteps !== undefined && k >= maxSteps) { at.current.k = 0; onLimit?.(); return; }
       const n = cycleLength(ex, mode);
       const poses = stepAt(ex, mode, k);
+      at.current.k = k;
       setState({ index: k % n, played: k + 1, poses });
       if (metronome) click(k % n === 0);
       if (haptics) tick();

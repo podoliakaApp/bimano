@@ -1,6 +1,6 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import pkg from '../../../package.json';
-import { SKIN_TONES } from '../../hands3d/HandsView';
+import { SHOW_STAGE, SKIN_TONES } from '../../hands3d/HandsView';
 import { dictValue, LANGS, NATIVE_NAMES, useI18n, type Lang } from '../../i18n';
 import { Icon } from '../components/Icon';
 import { ReminderSettings } from '../components/ReminderSettings';
@@ -24,7 +24,6 @@ export function SettingsScreen() {
   const [msg, setMsg] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const tones = dictValue(lang, 'settings').tones;
-  const spec = useMemo(() => ({ stage: 'up' as const, yaw: 0.6, idle: null }), []);
 
   const restore = async () => {
     const r = await purchases.restore();
@@ -49,7 +48,7 @@ export function SettingsScreen() {
 
       <Card className="mt-4 p-5">
         <h2 className="text-[20px] font-bold">{t('settings.hands')}</h2>
-        <HandsStage spec={spec} poses={{ L: 'OPEN', R: 'OPEN' }} className="mt-3 h-44 rounded-2xl" />
+        <HandsStage spec={SHOW_STAGE} poses={{ L: 'OPEN', R: 'OPEN' }} className="mt-3 h-44 rounded-2xl" />
         <p className="mt-4 text-[15px] font-semibold">{t('settings.demoHands')}</p>
         <div className="mt-2">
           <Segmented value={settings.body} onChange={(b) => update({ body: b })}

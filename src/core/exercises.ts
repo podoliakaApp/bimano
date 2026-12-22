@@ -9,7 +9,7 @@ const same = (R: PoseId[]): Sequence => ({ L: [...R], R: [...R] });
  */
 export const EXERCISES: Exercise[] = [
   {
-    id: 'rings', access: 'free', stage: 'up', yaw: 0.6, release: true, idle: null, check: 'touch', minutes: 2,
+    id: 'rings', access: 'free', stage: 'up', yaw: 0.6, x: 0.084, fit: 0.2, release: true, idle: null, check: 'touch', minutes: 2,
     seq: {
       one: one(['I', 'M', 'R', 'P', 'R', 'M']),
       sync: same(['I', 'M', 'R', 'P', 'R', 'M']),
@@ -17,7 +17,7 @@ export const EXERCISES: Exercise[] = [
     },
   },
   {
-    id: 'fist-edge-palm', access: 'free', stage: 'table', yaw: 0, release: false, idle: 'PALM', check: 'pose', minutes: 3,
+    id: 'fist-edge-palm', access: 'free', stage: 'table', yaw: 0, x: 0.088, fit: 0.195, release: false, idle: 'PALM', check: 'pose', minutes: 3,
     seq: {
       one: one(['FIST', 'EDGE', 'PALM']),
       sync: same(['FIST', 'EDGE', 'PALM']),
@@ -25,7 +25,7 @@ export const EXERCISES: Exercise[] = [
     },
   },
   {
-    id: 'rock-bunny', access: 'pro', stage: 'up', yaw: 0.22, release: false, idle: null, check: 'pose', minutes: 2,
+    id: 'rock-bunny', access: 'pro', stage: 'up', yaw: 0.22, x: 0.08, fit: 0.175, release: false, idle: null, check: 'pose', minutes: 2,
     seq: {
       one: one(['FIST', 'BUNNY']),
       sync: same(['FIST', 'BUNNY']),
@@ -33,7 +33,7 @@ export const EXERCISES: Exercise[] = [
     },
   },
   {
-    id: 'thumb-switch', access: 'pro', stage: 'side', yaw: 0.15, release: false, idle: null, check: 'pose', minutes: 2,
+    id: 'thumb-switch', access: 'pro', stage: 'side', yaw: 0.15, x: 0.06, fit: 0.16, release: false, idle: null, check: 'pose', minutes: 2,
     seq: {
       one: one(['THUMB', 'FIST']),
       sync: same(['THUMB', 'FIST']),
@@ -41,7 +41,7 @@ export const EXERCISES: Exercise[] = [
     },
   },
   {
-    id: 'finger-fan', access: 'pro', stage: 'up', yaw: 0.22, release: false, idle: null, check: 'pose', minutes: 2,
+    id: 'finger-fan', access: 'pro', stage: 'up', yaw: 0.22, x: 0.1, fit: 0.225, release: false, idle: null, check: 'pose', minutes: 2,
     seq: {
       one: one(['SPREAD', 'CLOSED']),
       sync: same(['SPREAD', 'CLOSED']),
@@ -49,7 +49,7 @@ export const EXERCISES: Exercise[] = [
     },
   },
   {
-    id: 'one-two', access: 'pro', stage: 'up', yaw: 0.22, release: false, idle: null, check: 'pose', minutes: 2,
+    id: 'one-two', access: 'pro', stage: 'up', yaw: 0.22, x: 0.08, fit: 0.175, release: false, idle: null, check: 'pose', minutes: 2,
     seq: {
       one: one(['ONE', 'BUNNY']),
       sync: same(['ONE', 'BUNNY']),
