@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 
 /** Set to false to see the free version (locks and the Pro offer) in test builds. */
-const UNLOCK_PRO_WHILE_TESTING = true;
+const UNLOCK_PRO_WHILE_TESTING = false;
 
 /** Pure rule, see the tests: a store build is never debuggable, so Pro stays paid there. */
 export const proUnlockedForTests = (b: { switchOn: boolean; devServer: boolean; debuggable: boolean }) =>
