@@ -78,6 +78,7 @@ const ru: Dict = {
     best: 'Ваш рекорд: {n}',
     streak: 'Серия: {n} дн.',
     tooShort: 'Занятия короче 30 секунд не сохраняются.',
+    noSteps: 'Без верных шагов занятие не сохраняется.',
   },
   progress: {
     title: 'Прогресс',
@@ -93,8 +94,9 @@ const ru: Dict = {
     proHistory: 'Бесплатно видны последние 7 дней. В Pro — вся история.',
     withCamera: 'камера',
     noCamera: 'тренировка',
-    practiceCount: 'Тренировок',
-    checkCount: 'Проверок камерой',
+    practiceCount: 'Всего тренировок',
+    checkCount: 'Из них с камерой',
+    reached: 'До цели: {n}',
     last30: 'За 30 дней',
   },
   settings: {

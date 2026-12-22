@@ -78,6 +78,7 @@ const fr: Dict = {
     best: 'Votre record : {n}',
     streak: 'Série : {n} j',
     tooShort: 'Les séances de moins de 30 secondes ne sont pas enregistrées.',
+    noSteps: 'Une séance sans pas correct n’est pas enregistrée.',
   },
   progress: {
     title: 'Progrès',
@@ -93,8 +94,9 @@ const fr: Dict = {
     proHistory: 'La version gratuite montre les 7 derniers jours. Pro garde tout l’historique.',
     withCamera: 'caméra',
     noCamera: 'entraînement',
-    practiceCount: 'Entraînements',
-    checkCount: 'Vérifications caméra',
+    practiceCount: 'Séances au total',
+    checkCount: 'Dont avec caméra',
+    reached: 'Objectif atteint : {n}',
     last30: '30 derniers jours',
   },
   settings: {

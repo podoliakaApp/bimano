@@ -4,12 +4,11 @@ import { ScreenOrientation } from '@capacitor/screen-orientation';
 /** Android's own line between phones and tablets: 600 dp on the short side. */
 export const isTablet = () => Math.min(window.screen.width, window.screen.height) >= 600;
 
-function lock(orientation: 'portrait' | 'landscape') {
-  if (!Capacitor.isNativePlatform()) return;
-  void ScreenOrientation.lock({ orientation }).catch(() => {});
+function native(action: () => Promise<void>) {
+  if (Capacitor.isNativePlatform()) void action().catch(() => {});
 }
 
-/** Phones are portrait, tablets landscape. (Recent Android lets tablet users rotate anyway: the layout copes.) */
-export const lockApp = () => lock(isTablet() ? 'landscape' : 'portrait');
-/** The camera check is landscape everywhere: two hands fit side by side. */
-export const lockCamera = () => lock('landscape');
+/** Phones are portrait; tablets follow the way they are held, both layouts are supported. */
+export const lockApp = () => native(() => (isTablet() ? ScreenOrientation.unlock() : ScreenOrientation.lock({ orientation: 'portrait' })));
+/** On a phone the camera check is landscape: two hands fit side by side. A tablet is large enough either way. */
+export const lockCamera = () => { if (!isTablet()) native(() => ScreenOrientation.lock({ orientation: 'landscape' })); };

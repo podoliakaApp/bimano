@@ -19,6 +19,8 @@ export class WebHandTracker implements HandTracker {
     this.video.playsInline = true;
     this.video.muted = true;
     this.video.setAttribute('playsinline', '');
+    // without a poster Android's WebView shows its own: a huge play button on black
+    this.video.poster = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   }
 
   async start(onFrame: (f: TrackerFrame) => void, onStatus?: (s: 'camera' | 'model' | 'ready') => void) {

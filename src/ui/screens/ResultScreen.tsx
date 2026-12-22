@@ -52,7 +52,7 @@ export function ResultScreen({ session, prevBest, prevMedal, saved }: { session:
           </span>
         </Card>
       )}
-      {!saved && <p className="mt-3 text-center text-[14px] text-ink-2">{t('result.tooShort')}</p>}
+      {!saved && <p className="mt-3 text-center text-[14px] text-ink-2">{t(session.correct ? 'result.tooShort' : 'result.noSteps')}</p>}
       <div className="mt-auto flex gap-3 pt-8">
         <Button variant="secondary" onClick={() => replace({ name: 'camera', id: session.exerciseId, mode: session.mode, tempo: session.tempo })} className="flex-1">{t('common.again')}</Button>
         <Button onClick={() => setTab('home')} className="flex-1">{t('common.done')}</Button>

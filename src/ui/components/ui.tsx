@@ -15,6 +15,22 @@ export function Logo() {
   );
 }
 
+/** Full-screen wait in the brand's colours: the app icon with rings spreading from it. */
+export function BrandLoader({ text }: { text: string }) {
+  return (
+    <div className="absolute inset-0 grid place-items-center bg-paper text-ink">
+      <div className="flex flex-col items-center px-8 text-center" role="status">
+        <span className="relative grid size-24 place-items-center">
+          <span className="anim anim-ripple absolute inset-0 rounded-[30px] bg-brand" />
+          <span className="anim anim-ripple absolute inset-0 rounded-[30px] bg-brand [animation-delay:.9s]" />
+          <span className="anim anim-breathe relative grid size-24 place-items-center rounded-[30px] bg-brand text-white"><Icon name="hand" size={54} strokeWidth={1.65} /></span>
+        </span>
+        <p className="mt-16 text-[17px] font-semibold">{text}</p>
+      </div>
+    </div>
+  );
+}
+
 export function TopBar({ onInfo }: { onInfo?: () => void }) {
   return (
     <header className="safe-top sticky top-0 z-20 flex items-center justify-between border-b border-line/70 bg-paper px-5 pb-3">

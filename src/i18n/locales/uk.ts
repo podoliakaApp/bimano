@@ -78,6 +78,7 @@ const uk: Dict = {
     best: 'Ваш рекорд: {n}',
     streak: 'Серія: {n} дн.',
     tooShort: 'Заняття, коротші за 30 секунд, не зберігаються.',
+    noSteps: 'Без правильних кроків заняття не зберігається.',
   },
   progress: {
     title: 'Прогрес',
@@ -93,8 +94,9 @@ const uk: Dict = {
     proHistory: 'Безкоштовно видно останні 7 днів. У Pro — уся історія.',
     withCamera: 'камера',
     noCamera: 'тренування',
-    practiceCount: 'Тренувань',
-    checkCount: 'Перевірок камерою',
+    practiceCount: 'Усього тренувань',
+    checkCount: 'З них із камерою',
+    reached: 'До цілі: {n}',
     last30: 'За 30 днів',
   },
   settings: {

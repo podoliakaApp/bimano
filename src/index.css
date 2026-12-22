@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
-/* Tablets. `tab`: enough width for two columns; `wide`: landscape tablet, side menu instead of tabs.
+/* Tablets. `tab`: enough width for two columns; `wide`: landscape tablet, side menu instead of tabs
+   (an upright tablet keeps the tabs at the bottom, however wide it is).
    The height keeps phones on their side (camera check) out. */
 @custom-variant tab (@media (min-width: 700px) and (min-height: 500px));
-@custom-variant wide (@media (min-width: 900px) and (min-height: 500px));
+@custom-variant wide (@media (min-width: 900px) and (min-height: 500px) and (orientation: landscape));
 
 @theme {
   --color-ink: #24201c;
@@ -87,4 +88,8 @@
 .anim-miss { animation: miss .6s ease-out; }
 @keyframes miss-number { 0%, 70% { color: #fff; } }
 .anim-miss > :first-child { animation: miss-number .6s ease-out; }
+@keyframes ripple { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(2.3); opacity: 0; } }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.anim-ripple { animation: ripple 1.8s ease-out infinite; }
+.anim-breathe { animation: breathe 1.8s ease-in-out infinite; }
 .anim-pop { animation: pop .45s ease-out; }

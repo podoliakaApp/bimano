@@ -3,6 +3,7 @@ import { cycleLength, getExercise, stepAt, TEMPO } from '../../core/exercises';
 import type { ExerciseId, Mode } from '../../core/types';
 import { MODES } from '../../core/types';
 import { medalFor, nextRule, type MedalRule } from '../../core/medals';
+import { dayKey } from '../../core/stats';
 import { useI18n } from '../../i18n';
 import { warmUpTracker } from '../../tracking/WebHandTracker';
 import { Icon } from '../components/Icon';
@@ -16,6 +17,10 @@ import { success } from '../../services/feedback';
 /** Practices without the camera after which we suggest checking with it. */
 const NUDGE_AFTER = 3;
 const mmss = (ms: number) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+/** Unfinished practice of today, so leaving the screen or opening the camera does not lose the minutes. */
+const unfinished = new Map<ExerciseId, { day: string; ms: number }>();
+const resumeMs = (id: ExerciseId) => { const u = unfinished.get(id); return u?.day === dayKey(Date.now()) ? u.ms : 0; };
 
 export function ExerciseScreen({ id }: { id: ExerciseId }) {
   const { t } = useI18n();
@@ -45,22 +50,25 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
   // Practice without the camera: counted automatically once the user has followed the hands
   // for the exercise's full length. No "I did it" button, so a practice cannot be faked by a tap.
   const target = ex.minutes * 60_000;
-  const [practiced, setPracticed] = useState(0);
+  const [practiced, setPracticed] = useState(() => resumeMs(id));
   const [done, setDone] = useState(false);
-  const startedAt = useRef(Date.now());
+  const startedAt = useRef(Date.now() - practiced);
   useEffect(() => {
     if (!playing || !unlocked || done) return;
     let last = performance.now();
     const h = window.setInterval(() => {
       const now = performance.now();
-      const dt = now - last; // computed here: the state updater may run after `last` moves on
+      const dt = Math.min(now - last, 1500); // time with the app in the background is not practice
+      // computed here: the state updater may run after `last` moves on
       last = now;
       setPracticed((p) => p + dt);
     }, 500);
     return () => clearInterval(h);
   }, [playing, unlocked, done]);
   useEffect(() => {
-    if (done || practiced < target) return;
+    if (done) return;
+    if (practiced < target) { unfinished.set(id, { day: dayKey(Date.now()), ms: practiced }); return; }
+    unfinished.delete(id);
     setDone(true);
     if (settings.haptics) success();
     void saveSession({ id: crypto.randomUUID(), exerciseId: id, mode, tempo, startedAt: startedAt.current,

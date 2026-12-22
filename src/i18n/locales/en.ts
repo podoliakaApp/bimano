@@ -76,6 +76,7 @@ const en = {
     best: 'Your best: {n}',
     streak: 'Streak: {n} days',
     tooShort: 'Sessions shorter than 30 seconds are not saved.',
+    noSteps: 'A session without correct steps is not saved.',
   },
   progress: {
     title: 'Progress',
@@ -91,8 +92,9 @@ const en = {
     proHistory: 'Free version shows the last 7 days. Pro keeps your whole history.',
     withCamera: 'camera',
     noCamera: 'practice',
-    practiceCount: 'Practice sessions',
-    checkCount: 'Camera checks',
+    practiceCount: 'Total sessions',
+    checkCount: 'With camera',
+    reached: 'Goal reached: {n}',
     last30: 'Last 30 days',
   },
   settings: {

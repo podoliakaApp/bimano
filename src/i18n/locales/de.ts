@@ -78,6 +78,7 @@ const de: Dict = {
     best: 'Dein Bestwert: {n}',
     streak: 'Serie: {n} Tage',
     tooShort: 'Trainings unter 30 Sekunden werden nicht gespeichert.',
+    noSteps: 'Ohne richtige Schritte wird das Training nicht gespeichert.',
   },
   progress: {
     title: 'Fortschritt',
@@ -93,8 +94,9 @@ const de: Dict = {
     proHistory: 'Gratis siehst du die letzten 7 Tage. Mit Pro den gesamten Verlauf.',
     withCamera: 'Kamera',
     noCamera: 'Training',
-    practiceCount: 'Trainings',
-    checkCount: 'Kamera-Checks',
+    practiceCount: 'Trainings gesamt',
+    checkCount: 'Davon mit Kamera',
+    reached: 'Ziel erreicht: {n}',
     last30: 'Letzte 30 Tage',
   },
   settings: {

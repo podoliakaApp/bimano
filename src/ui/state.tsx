@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Medal } from '../core/medals';
 import type { Exercise, ExerciseId, Mode, Session } from '../core/types';
+import { isWorthSaving } from '../core/stats';
 import { getHandsView } from '../hands3d/HandsView';
 import { addSession, clearSessions, loadSessions } from '../services/sessions';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from '../services/settings';
@@ -87,7 +88,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const saveSession = useCallback(async (s: Session) => {
-    if (s.durationSec < 30) return false;
+    if (!isWorthSaving(s)) return false;
     setSessions(await addSession(s));
     return true;
   }, []);

@@ -3,7 +3,7 @@ import { classifyShape, classifyTouch } from '../src/core/classify';
 import { RepCounter, HOLD_MS, WRONG_HOLD_MS } from '../src/core/counter';
 import { medalFor, medalOf, newMedal, nextRule, recommended } from '../src/core/medals';
 import { EXERCISES, getExercise, posesOf, stepAt } from '../src/core/exercises';
-import { best, lastDays, streak } from '../src/core/stats';
+import { best, isTraining, isWorthSaving, lastDays, reachedGoal, streak } from '../src/core/stats';
 import type { Session } from '../src/core/types';
 import { resolveLanguage, systemLanguage } from '../src/i18n/resolve';
 import { reminderPlan } from '../src/services/reminder';
@@ -232,5 +232,22 @@ describe('reminder', () => {
   it('uses one notification per chosen weekday, and none when off', () => {
     expect(reminderPlan({ ...r, reminderDays: [2, 6] }).map((p) => [p.id, p.on.weekday])).toEqual([[1012, 2], [1016, 6]]);
     expect(reminderPlan({ ...r, reminder: false })).toEqual([]);
+  });
+});
+
+describe('what counts as a training', () => {
+  const cam = (correct: number, durationSec: number) => ({ withCamera: true, correct, durationSec });
+  it('keeps a completed camera check however fast it was', () => {
+    expect(isWorthSaving(cam(20, 18))).toBe(true);
+    expect(reachedGoal(cam(20, 18))).toBe(true);
+  });
+  it('drops short unfinished checks and checks without a correct step', () => {
+    expect(isWorthSaving(cam(5, 18))).toBe(false);
+    expect(isWorthSaving(cam(5, 40))).toBe(true);
+    expect(isWorthSaving(cam(0, 90))).toBe(false);
+    expect(isTraining(cam(0, 90))).toBe(false);
+  });
+  it('keeps practice without the camera', () => {
+    expect(isWorthSaving({ withCamera: false, correct: 0, durationSec: 120 })).toBe(true);
   });
 });

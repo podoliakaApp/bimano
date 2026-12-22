@@ -1,4 +1,4 @@
-import { lastDays, streak } from '../../core/stats';
+import { isTraining, lastDays, reachedGoal, streak } from '../../core/stats';
 import { useI18n } from '../../i18n';
 import { Icon } from '../components/Icon';
 import { Button, Card, Pill, cx } from '../components/ui';
@@ -14,7 +14,8 @@ export function ProgressScreen() {
   const days30 = lastDays(sessions, 30, now);
   const days7 = lastDays(sessions, 7, now);
   const max7 = Math.max(1, ...days7.map((d) => d.correct));
-  const month = sessions.filter((s) => now - s.startedAt < MONTH_MS);
+  const month = sessions.filter((s) => now - s.startedAt < MONTH_MS && isTraining(s));
+  const checks = month.filter((s) => s.withCamera);
   const visible = isPro ? sessions : sessions.filter((s) => now - s.startedAt < WEEK_MS);
   const dayFmt = new Intl.DateTimeFormat(lang, { weekday: 'short' });
   const dateFmt = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -28,11 +29,14 @@ export function ProgressScreen() {
       <p className="mt-1 text-[16px] text-ink-2">{t('progress.subtitle')}</p>
 
       <div className="mt-5 grid grid-cols-2 gap-3">
-        {[[month.filter((s) => !s.withCamera).length, t('progress.practiceCount')], [month.filter((s) => s.withCamera).length, t('progress.checkCount')]].map(([v, l]) => (
+        {[
+          [month.length, t('progress.practiceCount'), t('progress.last30')],
+          [checks.length, t('progress.checkCount'), t('progress.reached', { n: checks.filter(reachedGoal).length })],
+        ].map(([v, l, sub]) => (
           <Card key={l} className="p-4">
             <div className="text-[30px] font-extrabold leading-none">{v}</div>
             <div className="mt-1.5 text-[14px] leading-tight">{l}</div>
-            <div className="text-[12px] text-ink-2">{t('progress.last30')}</div>
+            <div className="text-[12px] text-ink-2">{sub}</div>
           </Card>
         ))}
       </div>

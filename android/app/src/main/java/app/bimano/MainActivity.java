@@ -9,9 +9,9 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // tablets start in landscape (the manifest says portrait, for phones)
+        // tablets rotate freely (the manifest says portrait, for phones)
         if (getResources().getConfiguration().smallestScreenWidthDp >= 600) {
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         }
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);

@@ -7,11 +7,11 @@ import { best } from '../../core/stats';
 import type { ExerciseId, Hands, Mode, Session, Side } from '../../core/types';
 import { useI18n } from '../../i18n';
 import { success } from '../../services/feedback';
-import { lockApp, lockCamera } from '../../services/orientation';
+import { isTablet, lockApp, lockCamera } from '../../services/orientation';
 import { TrackerError, type TrackerErrorCode, type TrackerFrame } from '../../tracking/HandTracker';
 import { WebHandTracker } from '../../tracking/WebHandTracker';
 import { Icon } from '../components/Icon';
-import { Button, HandsStage, cx } from '../components/ui';
+import { BrandLoader, Button, HandsStage, cx } from '../components/ui';
 import { useApp } from '../state';
 import { sec, stepPart } from '../text';
 
@@ -194,7 +194,7 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
           ))}
         </div>
         <HandsStage light spec={spec} poses={want} dimLeft={mode === 'one'}
-          className="h-32 w-44 shrink-0 rounded-2xl tab:h-44 tab:w-60 border border-white/20 portrait:!absolute portrait:right-4 portrait:top-full portrait:mt-3" />
+          className="h-32 w-44 shrink-0 rounded-2xl tab:h-60 tab:w-80 wide:h-[clamp(200px,36dvh,340px)] wide:w-[clamp(270px,48dvh,450px)] border border-white/20 portrait:!absolute portrait:right-4 portrait:top-full portrait:mt-3" />
       </div>
 
       {showSpeed && <p ref={speedText} className="absolute left-1/2 top-24 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-[13px] tabular-nums" />}
@@ -209,12 +209,11 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
           <div className="pointer-events-none fixed inset-0 grid place-items-center">
             <div className="text-center">
               <p className="text-[18px] font-semibold opacity-90">{t('camera.getReady')}</p>
-              <p className="mx-auto max-w-xs text-[15px] opacity-85">{t('camera.turn')}</p>
+              {!isTablet() && <p className="mx-auto max-w-xs text-[15px] opacity-85">{t('camera.turn')}</p>}
               <p key={count} className="anim-pop text-[96px] font-extrabold leading-none">{count || ''}</p>
             </div>
           </div>
         )}
-        {phase === 'starting' && <p className="mb-4 rounded-2xl bg-black/50 p-4 text-center text-[16px]">{status}</p>}
         {phase === 'error' && (
           <div className="mb-4 rounded-2xl bg-black/60 p-4 text-[16px]">
             <p className="font-semibold">{error === 'denied' ? t('camera.denied') : error === 'model' ? t('camera.modelMissing') : t('camera.unsupported')}</p>
@@ -247,6 +246,17 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
           <Button onClick={finish} className="portrait:flex-1">{t('camera.finish')}</Button>
         </div>
       </div>
+
+      {phase === 'starting' && (
+        <div className="absolute inset-0 z-10">
+          <BrandLoader text={status} />
+          <div className="safe-top safe-x relative">
+            <button onClick={finish} aria-label={t('common.close')} className="grid size-11 place-items-center rounded-full border border-line bg-card text-ink">
+              <Icon name="x" size={22} />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,7 +1,15 @@
+import { GOAL_STEPS } from './counter';
 import type { ExerciseId, Mode, Session } from './types';
 
-/** A session is saved only if it lasted at least this long. */
+/** Shorter sessions are saved only if the camera goal was reached: a fast 20 of 20 takes under 30 s. */
 export const MIN_SESSION_SEC = 30;
+
+type Outcome = Pick<Session, 'withCamera' | 'correct' | 'durationSec'>;
+/** A camera check that was completed: all the goal's correct steps. */
+export const reachedGoal = (s: Outcome) => s.withCamera && s.correct >= GOAL_STEPS;
+/** Opening the camera without a single correct step is not a training. */
+export const isTraining = (s: Outcome) => !s.withCamera || s.correct > 0;
+export const isWorthSaving = (s: Outcome) => reachedGoal(s) || (isTraining(s) && s.durationSec >= MIN_SESSION_SEC);
 
 /** Local calendar day key, e.g. "2026-12-20". */
 export function dayKey(t: number | Date): string {

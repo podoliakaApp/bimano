@@ -78,6 +78,7 @@ const es: Dict = {
     best: 'Tu récord: {n}',
     streak: 'Racha: {n} días',
     tooShort: 'Las sesiones de menos de 30 segundos no se guardan.',
+    noSteps: 'Una sesión sin pasos correctos no se guarda.',
   },
   progress: {
     title: 'Progreso',
@@ -93,8 +94,9 @@ const es: Dict = {
     proHistory: 'La versión gratuita muestra los últimos 7 días. Pro guarda todo el historial.',
     withCamera: 'cámara',
     noCamera: 'práctica',
-    practiceCount: 'Prácticas',
-    checkCount: 'Comprobaciones con cámara',
+    practiceCount: 'Sesiones en total',
+    checkCount: 'Con cámara',
+    reached: 'Meta alcanzada: {n}',
     last30: 'Últimos 30 días',
   },
   settings: {
