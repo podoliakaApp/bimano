@@ -7,6 +7,7 @@ import { best, isTraining, isWorthSaving, lastDays, reachedGoal, streak } from '
 import type { Session } from '../src/core/types';
 import { resolveLanguage, systemLanguage } from '../src/i18n/resolve';
 import { reminderPlan } from '../src/services/reminder';
+import { proUnlockedForTests } from '../src/services/testing';
 import { assignSides } from '../src/tracking/sides';
 import { hand } from './fixtures';
 
@@ -249,5 +250,14 @@ describe('what counts as a training', () => {
   });
   it('keeps practice without the camera', () => {
     expect(isWorthSaving({ withCamera: false, correct: 0, durationSec: 120 })).toBe(true);
+  });
+});
+
+describe('Pro in test builds', () => {
+  it('is open in test builds only, never in a store build', () => {
+    expect(proUnlockedForTests({ switchOn: true, devServer: false, debuggable: true })).toBe(true);
+    expect(proUnlockedForTests({ switchOn: true, devServer: true, debuggable: false })).toBe(true);
+    expect(proUnlockedForTests({ switchOn: true, devServer: false, debuggable: false })).toBe(false);
+    expect(proUnlockedForTests({ switchOn: false, devServer: true, debuggable: true })).toBe(false);
   });
 });

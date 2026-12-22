@@ -84,3 +84,8 @@ cp .env.example .env   # и впиши публичные ключи RevenueCat
 ## Лицензии ресурсов
 
 3D-модель руки создана в Meshy AI (CC BY 4.0, автор указан в «Благодарностях»). MediaPipe — Apache 2.0. three.js — MIT.
+
+## Pro во время тестирования
+
+В `npm run dev` и в сборках, запущенных из Android Studio или Xcode, Pro открыт. В магазинной (release) сборке — нет.
+Чтобы увидеть бесплатную версию, поставьте `UNLOCK_PRO_WHILE_TESTING = false` в `src/services/testing.ts`.

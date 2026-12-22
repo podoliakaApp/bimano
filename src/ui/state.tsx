@@ -6,6 +6,7 @@ import { getHandsView } from '../hands3d/HandsView';
 import { addSession, clearSessions, loadSessions } from '../services/sessions';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from '../services/settings';
 import { createPurchaseService, FALLBACK_PRICE, type PurchaseService } from '../services/purchases';
+import { TEST_PRO } from '../services/testing';
 import { applyTheme, onSystemThemeChange, systemDark } from '../services/theme';
 
 export type Tab = 'home' | 'progress' | 'settings';
@@ -47,7 +48,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [sessions, setSessions] = useState<Session[]>([]);
-  const [isPro, setPro] = useState(false);
+  const [owned, setPro] = useState(false);
+  const isPro = owned || TEST_PRO;
   const [price, setPrice] = useState(FALLBACK_PRICE);
   const [tab, setTab] = useState<Tab>('home');
   const [stack, setStack] = useState<Screen[]>([]);

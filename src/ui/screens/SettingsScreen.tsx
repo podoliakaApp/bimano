@@ -5,6 +5,7 @@ import { dictValue, LANGS, NATIVE_NAMES, useI18n, type Lang } from '../../i18n';
 import { Icon } from '../components/Icon';
 import { ReminderSettings } from '../components/ReminderSettings';
 import { Card, HandsStage, Segmented, Toggle, cx } from '../components/ui';
+import { TEST_PRO } from '../../services/testing';
 import { useApp } from '../state';
 
 function Row({ children, onClick, right }: { children: ReactNode; onClick?: () => void; right?: ReactNode }) {
@@ -91,7 +92,7 @@ export function SettingsScreen() {
         </Card>
       )}
       {msg && <p className="anim-fade mt-3 text-center text-[14px] text-ink-2">{msg}</p>}
-      <p className="mt-6 text-center text-[13px] text-ink-2">{t('settings.version', { v: pkg.version })}</p>
+      <p className="mt-6 text-center text-[13px] text-ink-2">{t('settings.version', { v: pkg.version })}{TEST_PRO && ' · TEST: Pro'}</p>
     </div>
   );
 }
