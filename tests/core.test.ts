@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { classifyShape, classifyTouch } from '../src/core/classify';
-import { RepCounter, HOLD_MS } from '../src/core/counter';
+import { RepCounter, HOLD_MS, WRONG_HOLD_MS } from '../src/core/counter';
 import { medalFor, medalOf, newMedal, nextRule, recommended } from '../src/core/medals';
 import { EXERCISES, getExercise, posesOf, stepAt } from '../src/core/exercises';
 import { best, lastDays, streak } from '../src/core/stats';
@@ -76,7 +76,7 @@ describe('rep counter', () => {
     c.update({ R: bunny }, 1000);
     c.update({ R: bunny }, 1000 + HOLD_MS);
     expect(c.state.correct).toBe(2);
-    expect(c.pace()).toBeCloseTo((1000 + HOLD_MS - HOLD_MS) / 1000);
+    expect(c.pace()).toBeCloseTo((1000 - HOLD_MS) / 1000);
   });
   it('tells which hand of a step is done', () => {
     const c = new RepCounter(getExercise('rock-bunny'), 'sync');
@@ -91,15 +91,36 @@ describe('rep counter', () => {
   it('counts a wrong steady pose as one error', () => {
     const c = new RepCounter(getExercise('rock-bunny'), 'one');
     const bunny = hand({ ext: { R: false, P: false } });
-    c.update({ R: bunny }, 0);
-    c.update({ R: bunny }, HOLD_MS);
-    c.update({ R: bunny }, HOLD_MS * 5);
+    const show = (from: number, to: number) => { for (let t = from; t <= to; t += 50) c.update({ R: bunny }, t); };
+    show(0, WRONG_HOLD_MS - 50); // passing through another shape is not a mistake
+    expect(c.state.errors).toBe(0);
+    show(WRONG_HOLD_MS, WRONG_HOLD_MS + 200);
     expect(c.state.errors).toBe(1);
     // the hand flickers out of the pose and back: still one error for this step
-    c.update({}, HOLD_MS * 6);
-    c.update({ R: bunny }, HOLD_MS * 7);
-    c.update({ R: bunny }, HOLD_MS * 9);
+    c.update({}, 700);
+    show(750, 750 + WRONG_HOLD_MS * 2);
     expect(c.state.errors).toBe(1);
+  });
+  it('accepts the right pose from a single frame when frames are far apart', () => {
+    const c = new RepCounter(getExercise('rock-bunny'), 'one');
+    c.update({}, 0);
+    c.update({ R: hand({ ext: { I: false, M: false, R: false, P: false } }) }, 120);
+    expect(c.state.correct).toBe(1);
+  });
+  it('does not fine a hand that still holds the pose of the previous step', () => {
+    const c = new RepCounter(getExercise('rock-bunny'), 'one');
+    const fist = hand({ ext: { I: false, M: false, R: false, P: false } });
+    c.update({ R: fist }, 0);
+    c.update({ R: fist }, 60);
+    c.update({}, 100); // tracking lost for a moment
+    for (let t = 150; t <= 1000; t += 50) c.update({ R: fist }, t);
+    expect([c.state.correct, c.state.errors]).toEqual([1, 0]);
+  });
+  it('never asks a hand for the same pose twice in a row', () => {
+    for (const e of EXERCISES) for (const m of ['one', 'sync', 'cross'] as const) for (const side of ['L', 'R'] as const) {
+      const seq = e.seq[m][side];
+      seq.forEach((p, i) => { if (p) expect(`${e.id}/${m}/${p}`).not.toBe(`${e.id}/${m}/${seq[(i + 1) % seq.length]}`); });
+    }
   });
   it('needs both hands in cross mode', () => {
     const c = new RepCounter(getExercise('rings'), 'cross');

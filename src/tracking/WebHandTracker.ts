@@ -3,9 +3,6 @@ import { loadEngine, type Engine } from './engine';
 import { TrackerError, type HandTracker, type TrackerFrame } from './HandTracker';
 import { assignSides } from './sides';
 
-/** At most ~20 analyses per second: enough for 150 ms holds. */
-const MIN_GAP = 48;
-
 /** MediaPipe Hand Landmarker inside the WebView, in a worker where possible. */
 export class WebHandTracker implements HandTracker {
   readonly video: HTMLVideoElement;
@@ -16,7 +13,8 @@ export class WebHandTracker implements HandTracker {
   /** changes on every start and stop, so work left over from an earlier start is dropped */
   private session = 0;
 
-  constructor() {
+  /** `hands`: how many hands the exercise mode uses. */
+  constructor(private readonly hands: 1 | 2 = 2) {
     this.video = document.createElement('video');
     this.video.playsInline = true;
     this.video.muted = true;
@@ -51,19 +49,20 @@ export class WebHandTracker implements HandTracker {
       throw new TrackerError('model');
     }
     if (session !== this.session) return; // closed while loading
+    engine.setHands(this.hands);
     onStatus?.('ready');
     this.running = true;
     this.loop(engine, onFrame);
   }
 
   private loop(engine: Engine, onFrame: (f: TrackerFrame) => void) {
-    let busy = false, next = 0, lastT = -1, frames = 0;
+    let busy = false, lastT = -1, frames = 0, lastDone = 0, ms = 0, gap = 0;
     const tick = () => {
       if (!this.running) return;
       this.raf = requestAnimationFrame(tick);
       const now = performance.now();
       const v = this.video;
-      if (busy || now < next || v.readyState < 2 || !v.videoWidth || v.currentTime === lastT) return;
+      if (busy || v.readyState < 2 || !v.videoWidth || v.currentTime === lastT) return;
       busy = true;
       lastT = v.currentTime;
       // landmarks come as shares of the frame's width and height: bring x to the same unit as y,
@@ -71,17 +70,17 @@ export class WebHandTracker implements HandTracker {
       const k = v.videoWidth / v.videoHeight;
       engine.analyse(v, now, ++frames % 10 === 0).then((r) => {
         if (!this.running) return;
+        const done = performance.now();
+        ms = ms ? ms * 0.9 + (done - now) * 0.1 : done - now;
+        if (lastDone) gap = gap ? gap * 0.9 + (done - lastDone) * 0.1 : done - lastDone;
+        lastDone = done;
         const hands = assignSides(
           r.landmarks.map((pts, i) => ({ image: pts.map((p) => ({ x: p.x * k, y: p.y, z: p.z * k })), world: r.world[i] as Landmark[] | undefined })),
           this.swap,
           k,
         );
-        onFrame({ hands, raw: r.landmarks, now, brightness: r.brightness });
-      }).catch((e) => console.warn('[tracking] frame skipped:', e)).finally(() => {
-        busy = false;
-        // on slow phones leave the GPU at least a third of the time for the preview and the 3D hands
-        next = Math.max(now + MIN_GAP, now + (performance.now() - now) * 1.5);
-      });
+        onFrame({ hands, raw: r.landmarks, now, brightness: r.brightness, speed: { ms, perSecond: gap ? 1000 / gap : 0, delegate: engine.delegate } });
+      }).catch((e) => console.warn('[tracking] frame skipped:', e)).finally(() => { busy = false; });
     };
     tick();
   }

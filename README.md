@@ -56,7 +56,7 @@ npm run sync:android   # только обновить код в android/ пос
 Что уже настроено в нативных проектах:
 - iOS: iPhone, iOS 17+, только портретная ориентация, текст запроса камеры на 6 языках (`ios/App/App/*.lproj/InfoPlist.strings`), `CFBundleLocalizations` — система покажет выбор языка для приложения;
 - Android: разрешения камеры и уведомлений, `locales_config.xml` для выбора языка приложения в Android 13+, портретная ориентация;
-- иконка и заставка сгенерированы из `assets/` (`npx @capacitor/assets generate`).
+- иконка и заставка сделаны из `assets/icon.svg` (значок из дизайна);
 
 Перед первой сборкой в Xcode выбери свою команду в Signing & Capabilities (Bundle ID `app.bimano`) и добавь capability In-App Purchase.
 

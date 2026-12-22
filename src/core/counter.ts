@@ -3,8 +3,12 @@ import { posesOf, stepAt } from './exercises';
 import type { Exercise, Hands, Mode, PoseId, Side, TouchPose } from './types';
 import { isTouchPose } from './types';
 
-/** A pose counts once it has been held this long. */
-export const HOLD_MS = 150;
+/** The wanted pose counts once it has been held this long: short, so the app answers at once. */
+export const HOLD_MS = 60;
+/** A wrong pose must be held this long: fingers pass through other shapes on the way. */
+export const WRONG_HOLD_MS = 400;
+/** Frames this far apart (slow phones) are proof enough on their own: no second frame is needed. */
+const SPARSE_MS = 90;
 /** Camera-check goal: correct steps per session. */
 export const GOAL_STEPS = 20;
 
@@ -30,10 +34,13 @@ export class RepCounter {
   readonly state: CounterState = { step: 0, correct: 0, errors: 0, times: [] };
   private seen: Record<Side, PoseId | null> = { L: null, R: null };
   private since: Record<Side, number> = { L: 0, R: 0 };
+  private lastFrame: number | null = null;
   private counted: Record<Side, boolean> = { L: false, R: false };
   private done: Partial<Record<Side, true>> = {};
   /** wrong poses already counted in the current step, so a flickering hand is not fined twice */
   private fined: Partial<Record<Side, PoseId>> = {};
+  /** the pose each hand was last credited for: still holding it is not a mistake */
+  private last: Partial<Record<Side, PoseId>> = {};
   private readonly candidates: PoseId[];
 
   constructor(private readonly ex: Exercise, private readonly mode: Mode, private readonly goal = GOAL_STEPS) {
@@ -62,6 +69,8 @@ export class RepCounter {
 
   update(input: Hands, now: number): CounterEvent[] {
     const events: CounterEvent[] = [];
+    const sparse = this.lastFrame !== null && now - this.lastFrame >= SPARSE_MS;
+    this.lastFrame = now;
     // "one hand" mode: a single hand in the frame is the working hand, wherever it is
     const only = input.L && !input.R ? input.L : input.R && !input.L ? input.R : null;
     const hands: Hands = this.mode === 'one' && only ? { R: only } : input;
@@ -82,12 +91,18 @@ export class RepCounter {
         this.since[side] = now;
         this.counted[side] = false;
       }
-      if (cur && !this.counted[side] && now - this.since[side] >= HOLD_MS) {
+      const w = want[side];
+      // a hand that is done may already move on to its next pose: leave that for the next step
+      if (!cur || !w || this.counted[side] || this.done[side]) continue;
+      const held = now - this.since[side];
+      if (cur === w) {
+        if (held < HOLD_MS && !sparse) continue;
         this.counted[side] = true;
-        const w = want[side];
-        if (!w) continue;
-        if (cur === w) this.done[side] = true;
-        else if (this.fined[side] !== cur && !this.done[side]) {
+        this.done[side] = true;
+        this.last[side] = cur;
+      } else if (cur !== this.last[side] && held >= WRONG_HOLD_MS) {
+        this.counted[side] = true;
+        if (this.fined[side] !== cur) {
           this.fined[side] = cur;
           this.state.errors++;
           events.push({ type: 'error', side, shown: cur, wanted: w });

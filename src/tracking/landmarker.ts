@@ -7,26 +7,48 @@ export interface Detection {
 }
 
 /**
- * Creates the MediaPipe hand landmarker: GPU first, CPU as a fallback.
+ * MediaPipe sends usage metrics to Google (see its README, "Privacy Notice"). Bimano promises that nothing
+ * leaves the device, so these requests fail inside the app; MediaPipe then stops trying.
+ */
+const METRICS = 'odml.pa.googleapis.com';
+let blocked = false;
+function blockMetrics() {
+  if (blocked) return;
+  blocked = true;
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (input, init) => {
+    const url = input instanceof Request ? input.url : String(input);
+    return url.includes(METRICS) ? Promise.reject(new TypeError('metrics are off')) : realFetch.call(globalThis, input, init);
+  };
+  const realOpen = XMLHttpRequest.prototype.open as (...a: unknown[]) => void;
+  XMLHttpRequest.prototype.open = function (this: XMLHttpRequest, method: string, url: string | URL, ...rest: unknown[]) {
+    if (String(url).includes(METRICS)) throw new TypeError('metrics are off');
+    realOpen.call(this, method, url, ...rest);
+  } as typeof XMLHttpRequest.prototype.open;
+}
+
+export type Delegate = 'GPU' | 'CPU';
+
+/**
+ * Creates the MediaPipe hand landmarker.
  * `inWorker`: module workers cannot load the classic runtime script, so they use the ES module build.
  */
-export async function createLandmarker(wasmBase: string, model: string, inWorker: boolean): Promise<HandLandmarker> {
+export async function createLandmarker(wasmBase: string, model: string, inWorker: boolean, delegate: Delegate): Promise<HandLandmarker> {
+  blockMetrics();
   const { FilesetResolver, HandLandmarker } = await import('@mediapipe/tasks-vision');
   const fs = await FilesetResolver.forVisionTasks(wasmBase, inWorker);
-  const opts = (delegate: 'GPU' | 'CPU') => ({
+  // MediaPipe takes the runtime's factory from the module when it is first evaluated and then drops it;
+  // a different URL per delegate makes the worker evaluate the module again
+  if (inWorker) fs.wasmLoaderPath = `${fs.wasmLoaderPath}?${delegate}`;
+  return HandLandmarker.createFromOptions(fs, {
     baseOptions: { modelAssetPath: model, delegate },
-    runningMode: 'VIDEO' as const,
+    runningMode: 'VIDEO',
     numHands: 2,
     minHandDetectionConfidence: 0.5,
     minHandPresenceConfidence: 0.5,
     minTrackingConfidence: 0.5,
     ...(inWorker ? { canvas: new OffscreenCanvas(1, 1) } : {}),
   });
-  try {
-    return await HandLandmarker.createFromOptions(fs, opts('GPU'));
-  } catch {
-    return await HandLandmarker.createFromOptions(fs, opts('CPU'));
-  }
 }
 
 export function detect(lm: HandLandmarker, frame: TexImageSource, now: number): Detection {

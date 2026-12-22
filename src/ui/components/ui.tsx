@@ -9,7 +9,7 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 export function Logo() {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="grid size-9 place-items-center rounded-[11px] bg-brand text-white shadow-sm"><Icon name="hand" size={20} /></span>
+      <span className="grid size-10 place-items-center rounded-[13px] bg-brand text-white"><Icon name="hand" size={23} strokeWidth={1.65} /></span>
       <span className="text-[22px] font-extrabold tracking-tight">Bimano<span className="text-brand-ink">.</span></span>
     </div>
   );

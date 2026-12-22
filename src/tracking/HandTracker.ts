@@ -6,6 +6,8 @@ export interface TrackerFrame {
   /** Raw image landmarks of every detected hand, for drawing the overlay. */
   raw: Landmark[][];
   now: number;
+  /** Speed of recognition, for diagnostics. */
+  speed: { ms: number; perSecond: number; delegate: string };
   /** Mean frame brightness 0..1, measured about twice a second. */
   brightness?: number;
 }

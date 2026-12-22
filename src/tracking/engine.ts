@@ -1,4 +1,4 @@
-import { createLandmarker, detect, type Detection } from './landmarker';
+import { createLandmarker, detect, type Delegate, type Detection } from './landmarker';
 
 const at = (path: string) => new URL(path, document.baseURI).href;
 const WASM = () => at('mediapipe/wasm');
@@ -8,6 +8,9 @@ const MODEL_REMOTE = 'https://storage.googleapis.com/mediapipe-models/hand_landm
 
 export interface Analysis extends Detection { brightness?: number }
 export interface Engine {
+  readonly delegate: Delegate;
+  /** How many hands to look for. */
+  setHands(count: 1 | 2): void;
   /** Analyses the current video frame. Call again only after the previous call has settled. */
   analyse(video: HTMLVideoElement, now: number, probe: boolean): Promise<Analysis>;
 }
@@ -33,32 +36,38 @@ function workerEngine(model: string): Promise<Engine> {
       settle?.fail(e);
       reject(e);
     };
-    const timer = window.setTimeout(() => fail('worker start timed out'), 25_000);
+    const timer = window.setTimeout(() => fail('worker start timed out'), 30_000);
     w.onerror = (e) => fail(e.message || 'worker error');
     w.onmessage = ({ data }) => {
       if (data.type === 'failed') fail(data.message);
       else if (data.type === 'ready') {
         clearTimeout(timer);
         resolve({
-          analyse: async (video, now, probe) => {
+          delegate: data.delegate,
+          setHands: (count) => w.postMessage({ type: 'hands', count }),
+          analyse: async (video, _now, probe) => {
             const frame = await createImageBitmap(video);
             return new Promise((ok, no) => {
               settle = { ok, fail: no };
-              w.postMessage({ type: 'frame', frame, now, probe }, [frame]);
+              w.postMessage({ type: 'frame', frame, probe }, [frame]);
             });
           },
         });
       } else if (data.error) settle?.fail(new Error(data.error));
       else settle?.ok({ ...data.result, brightness: data.brightness });
     };
-    w.postMessage({ type: 'init', wasm: WASM(), model, now: performance.now() });
+    w.postMessage({ type: 'init', wasm: WASM(), model, sample: at('art/finger-fan.webp') });
   });
 }
 
 /** For WebViews that cannot run the model in a worker. */
 async function mainThreadEngine(model: string): Promise<Engine> {
-  const lm = await createLandmarker(WASM(), model, false);
-  return { analyse: async (video, now) => detect(lm, video, now) };
+  let delegate: Delegate = 'GPU';
+  const lm = await createLandmarker(WASM(), model, false, 'GPU').catch(() => {
+    delegate = 'CPU';
+    return createLandmarker(WASM(), model, false, 'CPU');
+  });
+  return { delegate, setHands: (numHands) => void lm.setOptions({ numHands }), analyse: async (video, now) => detect(lm, video, now) };
 }
 
 let engineP: Promise<Engine> | null = null;

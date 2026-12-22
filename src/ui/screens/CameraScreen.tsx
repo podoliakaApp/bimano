@@ -65,7 +65,7 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
   const { t, lang } = useI18n();
   const { settings, sessions, saveSession, replace, pop } = useApp();
   const ex = getExercise(id);
-  const tracker = useMemo(() => new WebHandTracker(), []);
+  const tracker = useMemo(() => new WebHandTracker(mode === 'one' ? 1 : 2), []);
   const counter = useMemo(() => new RepCounter(ex, mode), [ex, mode]);
   const videoBox = useRef<HTMLDivElement>(null);
   const overlay = useRef<HTMLCanvasElement>(null);
@@ -78,6 +78,9 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
   const [flash, setFlash] = useState(0);
   const [miss, setMiss] = useState(0);
   const [swap, setSwap] = useState(false);
+  /** tapping the pace tile shows how fast recognition runs on this phone */
+  const [showSpeed, setShowSpeed] = useState(false);
+  const speedText = useRef<HTMLParagraphElement>(null);
   const [dbg, setDbg] = useState('');
   const started = useRef(0);
   const finished = useRef(false);
@@ -122,6 +125,7 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
       if (f.brightness !== undefined) dark = f.brightness < 0.16 ? dark + 1 : 0;
       lost = f.raw.length ? 0 : lost + 1;
       setHint(lost > 60 ? t('camera.noHands') : dark >= 3 ? t('camera.lowLight') : null);
+      if (speedText.current) speedText.current.textContent = `${f.speed.delegate} · ${Math.round(f.speed.ms)} ms · ${f.speed.perSecond.toFixed(0)}/s`;
       if (DEBUG) setDbg(debugText(f.hands, ex.check, posesOf(ex)));
       if (phaseRef.current === 'running') countFrame(f);
       if (c && settings.dots) drawTips(c, f.hands, (side) => markOf(side, f.hands));
@@ -182,7 +186,7 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
         </button>
         <div className="grid flex-1 grid-cols-3 gap-2 landscape:max-w-sm">
           {[[s.correct, t('camera.correct')], [s.errors, t('camera.errors')], [sec(counter.pace(), lang), t('camera.secPerStep')]].map(([v, l], i) => (
-            <div key={i === 0 ? `c${flash}` : i === 1 ? `e${miss}` : i}
+            <div key={i === 0 ? `c${flash}` : i === 1 ? `e${miss}` : i} onClick={i === 2 ? () => setShowSpeed((x) => !x) : undefined}
               className={cx('rounded-2xl bg-black/40 px-2 py-2 text-center', i === 0 && flash > 0 && 'anim-pop', i === 1 && miss > 0 && 'anim-miss')}>
               <div className={cx('text-[26px] font-extrabold leading-none', i === 0 && 'text-[#5fe0a5]', i === 1 && s.errors > 0 && 'text-[#ff9aa8]')}>{v}</div>
               <div className="mt-1 text-[12px] opacity-80">{l}</div>
@@ -192,6 +196,8 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
         <HandsStage light spec={spec} poses={want} dimLeft={mode === 'one'}
           className="h-32 w-44 shrink-0 rounded-2xl border border-white/20 portrait:!absolute portrait:right-4 portrait:top-full portrait:mt-3" />
       </div>
+
+      {showSpeed && <p ref={speedText} className="absolute left-1/2 top-24 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-[13px] tabular-nums" />}
 
       {DEBUG && dbg && (
         <pre className="relative mx-4 mt-2 whitespace-pre-wrap rounded-xl bg-black/60 p-2 font-mono text-[11px] leading-snug">{dbg}</pre>
