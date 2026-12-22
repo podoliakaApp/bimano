@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Tablets. `tab`: enough width for two columns; `wide`: landscape tablet, side menu instead of tabs.
+   The height keeps phones on their side (camera check) out. */
+@custom-variant tab (@media (min-width: 700px) and (min-height: 500px));
+@custom-variant wide (@media (min-width: 900px) and (min-height: 500px));
+
 @theme {
   --color-ink: #24201c;
   --color-ink-2: #6b645b;

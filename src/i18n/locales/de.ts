@@ -6,6 +6,7 @@ const de: Dict = {
     min: '{n} Min.', best: 'Bestwert: {n}', bestNone: 'Bestwert: —', free: 'Gratis', pro: 'Pro',
   },
   tabs: { exercises: 'Übungen', progress: 'Fortschritt', settings: 'Einstellungen' },
+  menu: { tagline: 'Koordination beider Hände', section: 'Training', hide: 'Menü ausblenden', show: 'Menü anzeigen' },
   home: {
     kicker: 'Tägliches Training',
     title: 'Übungen',
@@ -110,6 +111,7 @@ const de: Dict = {
     haptics: 'Vibration',
     dots: 'Punkte auf den Fingerspitzen',
     dark: 'Dunkles Design',
+    light: 'Helles Design',
     reminder: 'Erinnerung',
     reminderOff: 'Aus',
     reminderTime: 'Uhrzeit',

@@ -2,9 +2,10 @@ import { App as CapApp } from '@capacitor/app';
 import { useEffect, useRef, useState } from 'react';
 import { I18nProvider, useI18n } from '../i18n';
 import { preferredLanguages } from '../services/language';
-import { lockOrientation } from '../services/orientation';
+import { lockApp } from '../services/orientation';
 import { syncReminder } from '../services/reminder';
-import { Icon, type IconName } from './components/Icon';
+import { Icon } from './components/Icon';
+import { MenuBar, SideMenu } from './components/SideMenu';
 import { TopBar, cx } from './components/ui';
 import { CameraScreen } from './screens/CameraScreen';
 import { ExerciseScreen } from './screens/ExerciseScreen';
@@ -15,13 +16,8 @@ import { ProgressScreen } from './screens/ProgressScreen';
 import { ResultScreen } from './screens/ResultScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { TextScreen } from './screens/TextScreen';
-import { AppStateProvider, useApp, type Screen, type Tab } from './state';
-
-const TABS: { id: Tab; icon: IconName; label: string }[] = [
-  { id: 'home', icon: 'grid', label: 'tabs.exercises' },
-  { id: 'progress', icon: 'chart', label: 'tabs.progress' },
-  { id: 'settings', icon: 'sliders', label: 'tabs.settings' },
-];
+import { AppStateProvider, useApp, type Screen } from './state';
+import { TABS } from './tabs';
 
 function StackScreen({ s }: { s: Screen }) {
   switch (s.name) {
@@ -41,7 +37,7 @@ function Shell() {
   const scroller = useRef<HTMLElement>(null);
 
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
-  useEffect(() => { lockOrientation('portrait'); }, []);
+  useEffect(() => { lockApp(); }, []);
   // keeps the scheduled notification in the app's current language
   const { settings } = app;
   useEffect(() => { if (ready && settings.reminder) void syncReminder(settings, t('settings.reminderText')); }, [ready, lang]);
@@ -61,35 +57,42 @@ function Shell() {
     return () => { void h.then((x) => x.remove()); };
   }, []);
 
+  // the camera and the introduction take the whole screen
+  const fullScreen = top?.name === 'camera' || top?.name === 'onboarding';
+
   if (!ready) return <div className="h-full bg-paper" />;
 
   return (
-    <div className="mx-auto flex h-full max-w-[560px] flex-col bg-paper">
-      {top ? (
-        <main className="flex-1 overflow-y-auto">
-          <StackScreen s={top} />
-        </main>
-      ) : (
-        <>
-          <TopBar onInfo={() => push({ name: 'onboarding' })} />
-          <main ref={scroller} className="flex-1 overflow-y-auto">
-            {tab === 'home' && <HomeScreen />}
-            {tab === 'progress' && <ProgressScreen />}
-            {tab === 'settings' && <SettingsScreen />}
+    <div className="flex h-full bg-paper">
+      {!fullScreen && !settings.menuHidden && <SideMenu />}
+      <div className="mx-auto flex h-full min-w-0 max-w-[560px] flex-1 flex-col tab:max-w-none">
+        {top ? (
+          <main className="flex-1 overflow-y-auto">
+            <StackScreen s={top} />
           </main>
-          <nav className="safe-bottom border-t border-line bg-paper px-3 pt-2">
-            <div className="flex gap-2">
-              {TABS.map((x) => (
-                <button key={x.id} onClick={() => setTab(x.id)} aria-current={tab === x.id ? 'page' : undefined}
-                  className={cx('flex flex-1 flex-col items-center gap-1 rounded-2xl py-2 text-[13px] font-semibold',
-                    tab === x.id ? 'bg-brand-soft text-brand-ink' : 'text-ink-2')}>
-                  <Icon name={x.icon} size={20} />{t(x.label)}
-                </button>
-              ))}
-            </div>
-          </nav>
-        </>
-      )}
+        ) : (
+          <>
+            <div className="wide:hidden"><TopBar onInfo={() => push({ name: 'onboarding' })} /></div>
+            {settings.menuHidden && <MenuBar />}
+            <main ref={scroller} className="flex-1 overflow-y-auto wide:pb-[var(--sab)] wide:pr-[var(--sar)]">
+              {tab === 'home' && <HomeScreen />}
+              {tab === 'progress' && <ProgressScreen />}
+              {tab === 'settings' && <SettingsScreen />}
+            </main>
+            <nav className="safe-bottom border-t border-line bg-paper px-3 pt-2 wide:hidden">
+              <div className="mx-auto flex max-w-[560px] gap-2">
+                {TABS.map((x) => (
+                  <button key={x.id} onClick={() => setTab(x.id)} aria-current={tab === x.id ? 'page' : undefined}
+                    className={cx('flex flex-1 flex-col items-center gap-1 rounded-2xl py-2 text-[13px] font-semibold',
+                      tab === x.id ? 'bg-brand-soft text-brand-ink' : 'text-ink-2')}>
+                    <Icon name={x.icon} size={20} />{t(x.label)}
+                  </button>
+                ))}
+              </div>
+            </nav>
+          </>
+        )}
+      </div>
       {paywall && <Paywall />}
     </div>
   );

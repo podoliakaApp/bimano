@@ -19,6 +19,8 @@ export interface Settings {
   /** 1 = Sunday … 7 = Saturday, as in the notifications plugin */
   reminderDays: number[];
   onboardingDone: boolean;
+  /** tablets: the side menu is folded away */
+  menuHidden: boolean;
   lastMode: Partial<Record<ExerciseId, Mode>>;
   lastTempo: Partial<Record<ExerciseId, number>>;
 }
@@ -35,6 +37,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reminderTime: '19:00',
   reminderDays: [1, 2, 3, 4, 5, 6, 7],
   onboardingDone: false,
+  menuHidden: false,
   lastMode: {},
   lastTempo: {},
 };

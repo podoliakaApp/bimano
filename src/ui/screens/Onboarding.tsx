@@ -25,12 +25,12 @@ export function Onboarding() {
   const pose = DEMO[k % DEMO.length];
 
   return (
-    <div className="safe-top flex min-h-full flex-col safe-page bg-paper px-5">
+    <div className="safe-top mx-auto flex min-h-full max-w-[560px] flex-col safe-page bg-paper px-5">
       <div className="flex justify-end">
         {!last && <button onClick={done} className="px-2 py-2 text-[15px] font-semibold text-ink-2">{t('onboarding.skip')}</button>}
       </div>
       <HandsStage spec={spec} poses={{ L: page === 2 ? 'OPEN' : pose, R: page === 2 ? 'OPEN' : pose }}
-        className="mt-2 aspect-[4/3.4] w-full rounded-[28px]" />
+        className="mt-2 aspect-[4/3.4] w-full tab:aspect-auto tab:h-[min(40dvh,400px)] rounded-[28px]" />
       <h1 className="mt-6 text-[30px] font-extrabold leading-tight tracking-tight">{t(`onboarding.t${page + 1}`)}</h1>
       <p className="mt-2 text-[17px] leading-snug text-ink-2">{t(`onboarding.b${page + 1}`)}</p>
       {last && (

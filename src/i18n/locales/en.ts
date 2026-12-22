@@ -4,6 +4,7 @@ const en = {
     min: '{n} min', best: 'Best: {n}', bestNone: 'Best: —', free: 'Free', pro: 'Pro',
   },
   tabs: { exercises: 'Exercises', progress: 'Progress', settings: 'Settings' },
+  menu: { tagline: 'Bimanual coordination', section: 'Practice space', hide: 'Hide menu', show: 'Show menu' },
   home: {
     kicker: 'Daily practice',
     title: 'Exercises',
@@ -108,6 +109,7 @@ const en = {
     haptics: 'Haptics',
     dots: 'Fingertip dots in camera',
     dark: 'Dark appearance',
+    light: 'Light appearance',
     reminder: 'Reminder',
     reminderOff: 'Off',
     reminderTime: 'Time',

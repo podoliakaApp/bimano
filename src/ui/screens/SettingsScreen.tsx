@@ -32,8 +32,8 @@ export function SettingsScreen() {
   };
 
   return (
-    <div className="px-5 pb-6 pt-5">
-      <h1 className="text-[34px] font-extrabold tracking-tight">{t('settings.title')}</h1>
+    <div className="mx-auto max-w-[700px] px-5 pb-6 pt-5 tab:pb-10 tab:pt-9">
+      <h1 className="text-[34px] font-extrabold tracking-tight tab:text-[52px] tab:leading-none">{t('settings.title')}</h1>
       <p className="mt-1 text-[16px] text-ink-2">{t('settings.subtitle')}</p>
 
       <Card className="mt-5">

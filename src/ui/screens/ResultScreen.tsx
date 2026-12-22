@@ -21,7 +21,7 @@ export function ResultScreen({ session, prevBest, prevMedal, saved }: { session:
     [sec(session.avgStepSec, lang), t('result.pace')],
   ];
   return (
-    <div className="safe-top safe-page flex min-h-full flex-col px-5">
+    <div className="safe-top safe-page mx-auto flex min-h-full max-w-[560px] flex-col px-5">
       <div className="mt-10 flex flex-col items-center text-center">
         {earned
           ? <span className="anim-pop"><MedalIcon medal={earned} size={88} label={t(`medal.${earned}`)} /></span>

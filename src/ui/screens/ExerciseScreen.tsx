@@ -107,13 +107,14 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
   const spec = useMemo(() => ({ stage: ex.stage, yaw: ex.yaw, idle: ex.idle }), [ex]);
 
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="mx-auto flex min-h-full max-w-[1152px] flex-col tab:px-4 tab:pt-2">
       <BackBar title={t(`ex.${id}.name`)} onBack={pop}
         right={<button onClick={() => setAbout((a) => !a)} aria-label={t('exercise.about')} className="grid size-10 place-items-center rounded-full border border-line bg-card"><Icon name="info" /></button>} />
-      <div className="flex flex-1 flex-col gap-4 px-4">
-        {about && <p className="anim-fade rounded-2xl border border-line bg-card p-4 text-[15px] leading-snug text-ink-2">{t(`ex.${id}.desc`)} {t(`ex.${id}.how`)}</p>}
+      <div className="flex flex-1 flex-col gap-4 px-4 tab:mx-auto tab:w-full tab:max-w-[700px] wide:grid wide:max-w-none wide:grid-cols-[minmax(0,1.35fr)_minmax(320px,1fr)] wide:gap-7">
+        {about && <p className="anim-fade rounded-2xl border border-line bg-card p-4 text-[15px] leading-snug text-ink-2 wide:col-span-2">{t(`ex.${id}.desc`)} {t(`ex.${id}.how`)}</p>}
+        <div className="flex flex-col gap-4 wide:pb-[calc(var(--sab)+16px)]">
         <HandsStage spec={spec} poses={playing ? player.poses : undefined} dimLeft={mode === 'one'}
-          className="aspect-[4/3.3] w-full rounded-[26px] shadow-[0_18px_40px_-26px_rgba(15,76,85,.9)]">
+          className="aspect-[4/3.3] w-full rounded-[26px] tab:aspect-auto tab:h-[46dvh] wide:h-auto wide:min-h-[340px] wide:flex-1 shadow-[0_18px_40px_-26px_rgba(15,76,85,.9)]">
           <div className="absolute left-3 top-3"><Pill tone="dark">{t('exercise.pose', { k: player.index + 1, n })}</Pill></div>
           {!unlocked && <div className="absolute right-3 top-3"><Pill tone="dark" icon="lock">Pro</Pill></div>}
         </HandsStage>
@@ -127,6 +128,9 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
           </div>
         </div>
 
+        </div>
+
+        <div className="flex flex-1 flex-col gap-4 wide:gap-6">
         <Segmented<Mode> value={mode} onChange={chooseMode}
           options={MODES.map((m) => ({ value: m, label: t(`exercise.modes.${m}`), locked: m === 'cross' && !isPro }))} />
 
@@ -146,7 +150,7 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
               {done
                 ? <span className="flex items-center gap-1.5 text-ok"><Icon name="check" size={17} />{t('exercise.practiceDone')}</span>
                 : <span className="text-ink-2">{t('exercise.practice')}</span>}
-              {!done && <span className="tabular-nums text-ink-2">{mmss(practiced)} / {mmss(target)}</span>}
+              {!done && <span className="shrink-0 whitespace-nowrap pl-2 tabular-nums text-ink-2">{mmss(practiced)} / {mmss(target)}</span>}
             </div>
             {!done && (
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-chip">
@@ -177,11 +181,12 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
         {note && <p className="anim-fade rounded-2xl bg-brand-soft px-4 py-3 text-[14px] text-brand-ink">{note}</p>}
 
 
-        <div className="safe-page sticky bottom-0 z-10 -mx-4 mt-auto flex gap-3 border-t border-line bg-paper px-4 pt-3">
+        <div className="safe-page sticky bottom-0 z-10 -mx-4 mt-auto flex gap-3 border-t border-line bg-paper px-4 pt-3 wide:mx-0 wide:border-0 wide:px-0">
           <Button variant="secondary" icon={playing ? 'pause' : 'play'} onClick={() => { setNote(null); setPlaying((p) => !p); }} className="min-w-[112px]">
             {playing ? t('exercise.pause') : t('exercise.play')}
           </Button>
           <Button icon={unlocked ? 'video' : 'lock'} onClick={startCamera} className="flex-1">{t('exercise.check')}</Button>
+        </div>
         </div>
       </div>
     </div>

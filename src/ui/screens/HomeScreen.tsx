@@ -31,34 +31,34 @@ export function HomeScreen() {
   };
 
   return (
-    <div className="px-5 pb-6 pt-5">
+    <div className="mx-auto max-w-[1152px] px-5 pb-6 pt-5 tab:px-10 tab:pb-10 tab:pt-9">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[.14em] text-brand-ink">
             <span className="size-1.5 rounded-full bg-brand" />{t('home.kicker')}
           </p>
-          <h1 className="mt-1 text-[34px] font-extrabold leading-tight tracking-tight">{t('home.title')}</h1>
+          <h1 className="mt-1 text-[34px] font-extrabold leading-tight tracking-tight tab:text-[52px] tab:leading-none tab:mt-2">{t('home.title')}</h1>
         </div>
-        <div className="mt-6"><Pill icon="flame">{t('home.streak', { n: days })}</Pill></div>
+        <div className="mt-6 shrink-0 whitespace-nowrap"><Pill icon="flame">{t('home.streak', { n: days })}</Pill></div>
       </div>
       <p className="mt-1 text-[16px] text-ink-2">{t('home.subtitle')}</p>
 
       <button onClick={() => push({ name: 'exercise', id: hero.id })}
         className="stage-bg relative mt-5 block w-full overflow-hidden rounded-[26px] text-left text-white shadow-[0_18px_40px_-22px_rgba(15,76,85,.9)]">
-        <img src={thumb(hero.id)} alt="" className="absolute inset-0 size-full object-cover object-[70%_42%]"
+        <img src={thumb(hero.id)} alt="" className="absolute inset-0 size-full object-cover object-[70%_42%] tab:left-auto tab:w-[81%]"
           onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-        <div className="absolute inset-0 bg-gradient-to-r from-teal/90 via-teal/45 to-transparent" />
-        <div className="relative flex min-h-[260px] flex-col justify-end p-5">
+        <div className="absolute inset-0 bg-gradient-to-r from-teal/90 via-teal/45 to-transparent tab:bg-[linear-gradient(90deg,#103e46_5%,#103e46_21%,#103e46e8_35%,transparent_67%)]" />
+        <div className="relative flex min-h-[260px] flex-col justify-end p-5 tab:min-h-[340px] tab:justify-center tab:p-9">
           <div className="flex items-center gap-2 text-[12px] font-bold tracking-wider">
             <span className="rounded-full bg-white px-2.5 py-1 uppercase text-teal">{t('common.free')}</span>
             <span className="uppercase opacity-90">{t('home.foundation')}</span>
             {rec === hero.id && sessions.length > 0 && <span className="rounded-full bg-brand px-2.5 py-1 uppercase">{t('medal.recommended')}</span>}
           </div>
-          <h2 className="mt-2 flex items-center gap-2 text-[30px] font-extrabold leading-tight">
+          <h2 className="mt-2 flex items-center gap-2 text-[30px] font-extrabold leading-tight tab:text-[46px]">
             {t(`ex.${hero.id}.name`)}
             {medalFor(sessions, hero.id) && <MedalIcon medal={medalFor(sessions, hero.id)!} size={28} label={t(`medal.${medalFor(sessions, hero.id)}`)} />}
           </h2>
-          <p className="mt-1 max-w-[62%] text-[15px] leading-snug opacity-90">{t(`ex.${hero.id}.desc`)}</p>
+          <p className="mt-1 max-w-[62%] text-[15px] tab:max-w-[320px] leading-snug opacity-90">{t(`ex.${hero.id}.desc`)}</p>
           <p className="mt-3 flex items-center gap-2 text-[14px] opacity-90"><Icon name="clock" size={15} />{t('common.min', { n: hero.minutes })} · {bestText(hero)}</p>
           <span className="mt-4 inline-flex w-fit items-center gap-2 rounded-2xl bg-brand px-5 py-3 text-[16px] font-semibold">
             {t('home.startExercise')} <Icon name="arrow" size={18} />
@@ -74,14 +74,14 @@ export function HomeScreen() {
         {!isPro && <Button variant="secondary" icon="sparkle" onClick={openPaywall} className="min-h-10 shrink-0 whitespace-nowrap px-4 text-[14px] text-brand-ink">Pro</Button>}
       </div>
 
-      <ul className="mt-4 space-y-3">
+      <ul className="mt-4 grid gap-3 tab:grid-cols-2 tab:gap-4">
         {rest.map((ex) => {
           const unlocked = ex.access === 'free' || isPro;
           const medal = medalFor(sessions, ex.id);
           return (
             <li key={ex.id}>
               <button onClick={() => push({ name: 'exercise', id: ex.id })}
-                className="flex w-full items-stretch overflow-hidden rounded-[22px] border border-line bg-card text-left active:scale-[.99]">
+                className="flex h-full w-full items-stretch overflow-hidden rounded-[22px] border border-line bg-card text-left active:scale-[.99]">
                 <div className="relative w-[37%] shrink-0 bg-chip">
                   <img src={thumb(ex.id)} alt="" className={cx('absolute inset-0 size-full object-cover', !unlocked && 'opacity-85')}
                     onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />

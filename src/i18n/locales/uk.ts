@@ -6,6 +6,7 @@ const uk: Dict = {
     min: '{n} хв', best: 'Рекорд: {n}', bestNone: 'Рекорд: —', free: 'Безкоштовно', pro: 'Pro',
   },
   tabs: { exercises: 'Вправи', progress: 'Прогрес', settings: 'Налаштування' },
+  menu: { tagline: 'Координація двох рук', section: 'Практика', hide: 'Сховати меню', show: 'Показати меню' },
   home: {
     kicker: 'Щоденна практика',
     title: 'Вправи',
@@ -110,6 +111,7 @@ const uk: Dict = {
     haptics: 'Вібрація',
     dots: 'Точки на пальцях у камері',
     dark: 'Темна тема',
+    light: 'Світла тема',
     reminder: 'Нагадування',
     reminderOff: 'Вимкнено',
     reminderTime: 'Час',

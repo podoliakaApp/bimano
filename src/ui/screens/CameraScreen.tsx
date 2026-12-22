@@ -7,7 +7,7 @@ import { best } from '../../core/stats';
 import type { ExerciseId, Hands, Mode, Session, Side } from '../../core/types';
 import { useI18n } from '../../i18n';
 import { success } from '../../services/feedback';
-import { lockOrientation } from '../../services/orientation';
+import { lockApp, lockCamera } from '../../services/orientation';
 import { TrackerError, type TrackerErrorCode, type TrackerFrame } from '../../tracking/HandTracker';
 import { WebHandTracker } from '../../tracking/WebHandTracker';
 import { Icon } from '../components/Icon';
@@ -89,8 +89,8 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
   const missUntil = useRef<Record<Side, number>>({ L: 0, R: 0 });
 
   useEffect(() => {
-    lockOrientation('landscape');
-    return () => lockOrientation('portrait');
+    lockCamera();
+    return lockApp;
   }, []);
 
   function countFrame(f: TrackerFrame) {
@@ -194,7 +194,7 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
           ))}
         </div>
         <HandsStage light spec={spec} poses={want} dimLeft={mode === 'one'}
-          className="h-32 w-44 shrink-0 rounded-2xl border border-white/20 portrait:!absolute portrait:right-4 portrait:top-full portrait:mt-3" />
+          className="h-32 w-44 shrink-0 rounded-2xl tab:h-44 tab:w-60 border border-white/20 portrait:!absolute portrait:right-4 portrait:top-full portrait:mt-3" />
       </div>
 
       {showSpeed && <p ref={speedText} className="absolute left-1/2 top-24 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-[13px] tabular-nums" />}
@@ -227,7 +227,7 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
             {ex.id === 'fist-edge-palm' && !hint && s.correct === 0 && <p className="mb-3 rounded-2xl bg-black/50 px-4 py-2.5 text-[14px]">{t(`ex.${id}.how`)}</p>}
             <div className="rounded-2xl bg-black/45 portrait:mb-3 px-4 py-3">
               <p className="text-[13px] uppercase tracking-wider opacity-75">{t('camera.now')}</p>
-              <div className="text-[18px] font-bold leading-snug" aria-live="polite">
+              <div className="text-[18px] font-bold leading-snug tab:text-[28px]" aria-live="polite">
                 {(['L', 'R'] as const).filter((x) => want[x]).map((x) => (
                   <p key={x} className={cx('flex items-center gap-1.5', counter.isDone(x) && 'text-[#5fe0a5]')}>
                     {stepPart(t, x, want[x])}{counter.isDone(x) && <Icon name="check" size={18} />}

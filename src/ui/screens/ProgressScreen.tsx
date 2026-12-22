@@ -20,9 +20,9 @@ export function ProgressScreen() {
   const dateFmt = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
   return (
-    <div className="px-5 pb-6 pt-5">
+    <div className="mx-auto max-w-[970px] px-5 pb-6 pt-5 tab:px-10 tab:pb-10 tab:pt-9">
       <div className="flex items-start justify-between gap-3">
-        <h1 className="text-[34px] font-extrabold tracking-tight">{t('progress.title')}</h1>
+        <h1 className="text-[34px] font-extrabold tracking-tight tab:text-[52px] tab:leading-none">{t('progress.title')}</h1>
         <div className="mt-2"><Pill icon="flame">{t('home.streak', { n: streak(sessions, now) })}</Pill></div>
       </div>
       <p className="mt-1 text-[16px] text-ink-2">{t('progress.subtitle')}</p>
@@ -37,6 +37,7 @@ export function ProgressScreen() {
         ))}
       </div>
 
+      <div className="tab:grid tab:grid-cols-2 tab:gap-4">
       <Card className="mt-4 p-5">
         <h2 className="text-[20px] font-bold">{t('progress.days30')}</h2>
         <p className="text-[14px] text-ink-2">{t('progress.days30Sub')}</p>
@@ -63,6 +64,8 @@ export function ProgressScreen() {
           ))}
         </div>
       </Card>
+
+      </div>
 
       <Card className="mt-4 p-5">
         <h2 className="text-[20px] font-bold">{t('progress.recent')}</h2>
