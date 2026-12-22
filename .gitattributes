@@ -1,0 +1,5 @@
+# Rewritten by "cap sync" with LF on every system; without this Windows shows them as changed
+android/capacitor.settings.gradle text eol=lf
+android/app/capacitor.build.gradle text eol=lf
+ios/App/CapApp-SPM/Package.swift text eol=lf
+package-lock.json text eol=lf

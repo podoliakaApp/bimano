@@ -37,7 +37,7 @@ public/art/    картинки упражнений из дизайна Bimano 
 Нужен Node.js 24 или новее.
 
 ```bash
-npm install            # заодно копирует WASM MediaPipe в public/mediapipe/wasm
+npm ci            # заодно копирует WASM MediaPipe в public/mediapipe/wasm
 npm run fetch-model    # скачивает модель распознавания рук (≈7,5 МБ) в public/mediapipe
 npm run dev            # http://localhost:5173 — приложение в браузере, камера ноутбука работает
 npm test               # тесты ядра
