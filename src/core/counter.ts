@@ -1,7 +1,6 @@
-import { classifyShape, classifyTouch } from './classify';
+import { classify } from './classify';
 import { posesOf, stepAt } from './exercises';
-import type { Exercise, Hands, Mode, PoseId, Side, TouchPose } from './types';
-import { isTouchPose } from './types';
+import type { Exercise, Hands, Mode, PoseId, Side } from './types';
 
 /** The wanted pose counts once it has been held this long: short, so the app answers at once. */
 export const HOLD_MS = 60;
@@ -77,15 +76,7 @@ export class RepCounter {
     const want = this.wanted();
     for (const side of ['L', 'R'] as const) {
       const h = hands[side];
-      let cur: PoseId | null = null;
-      if (h) {
-        if (this.ex.check === 'touch') {
-          const prev = isTouchPose(this.seen[side]) ? (this.seen[side] as TouchPose) : null;
-          cur = classifyTouch(h, prev);
-        } else {
-          cur = classifyShape(h, this.candidates);
-        }
-      }
+      const cur = h ? classify(h, this.ex.check, this.candidates, this.seen[side]) : null;
       if (cur !== this.seen[side]) {
         this.seen[side] = cur;
         this.since[side] = now;
@@ -100,7 +91,8 @@ export class RepCounter {
         this.counted[side] = true;
         this.done[side] = true;
         this.last[side] = cur;
-      } else if (cur !== this.last[side] && held >= WRONG_HOLD_MS) {
+      } else if (this.state.correct > 0 && cur !== this.last[side] && held >= WRONG_HOLD_MS) {
+        // before the first correct step the user is still getting into position: no mistakes yet
         this.counted[side] = true;
         if (this.fined[side] !== cur) {
           this.fined[side] = cur;

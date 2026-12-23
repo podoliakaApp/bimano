@@ -3,6 +3,9 @@ import type { Exercise, ExerciseId, Mode, PoseId, Sequence, Side } from './types
 const one = (R: (PoseId | null)[]): Sequence => ({ L: R.map(() => null), R });
 const same = (R: PoseId[]): Sequence => ({ L: [...R], R: [...R] });
 
+/** A routine: both parts are fixed, whatever the mode. */
+const duet = (L: PoseId[], R: PoseId[]): Record<Mode, Sequence> => ({ one: { L, R }, sync: { L, R }, cross: { L, R } });
+
 /**
  * MVP 1 exercises. Order = order on the home screen.
  * Exercises are data: a new one built from existing poses needs no code.
@@ -55,6 +58,19 @@ export const EXERCISES: Exercise[] = [
       sync: same(['ONE', 'BUNNY']),
       cross: { L: ['BUNNY', 'ONE'], R: ['ONE', 'BUNNY'] },
     },
+  },
+  // Two-hand routines. Neighbouring steps of one hand must differ, or the counter cannot tell them apart.
+  {
+    id: 'fist-fan', access: 'free', stage: 'up', yaw: 0.22, x: 0.1, fit: 0.225, release: false, idle: null, check: 'pose', minutes: 2,
+    routine: true, seq: duet(['SPREAD', 'FIST'], ['FIST', 'SPREAD']),
+  },
+  {
+    id: 'ring-relay', access: 'pro', stage: 'up', yaw: 0.35, x: 0.1, fit: 0.2, release: false, idle: null, check: 'mixed', minutes: 2,
+    routine: true, seq: duet(['I', 'PALM', 'R', 'PALM'], ['PALM', 'M', 'PALM', 'P']),
+  },
+  {
+    id: 'two-rhythms', access: 'pro', stage: 'up', yaw: 0.22, x: 0.1, fit: 0.225, release: false, idle: null, check: 'pose', minutes: 3,
+    routine: true, seq: duet(['EDGE', 'CLOSED', 'SPREAD', 'FIST'], ['THUMB', 'ONE', 'FIST', 'BUNNY']),
   },
 ];
 

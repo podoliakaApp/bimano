@@ -346,7 +346,7 @@ export class HandsView {
     const E = this.spec, s = h.side === 'R' ? 1 : -1;
     let yaw = E.yaw, roll = 0, pitch = 0.1;
     if (pose === 'EDGE') yaw = 1.4; // the little-finger side comes to the front, the palm turns inwards
-    if (E.stage === 'tilt') roll = 0.42; // leaning outwards points the thumb straight up
+    if (E.stage === 'tilt' || pose === 'THUMB') roll = 0.42; // leaning outwards points the thumb straight up
     if (E.show && s > 0) { yaw += Math.PI; pitch = -pitch; }
     outQ.setFromEuler(te.set(pitch, -s * yaw, -s * roll, 'ZXY'));
     outP.set(s * E.x, E.show ? 0.018 : -0.04, 0);

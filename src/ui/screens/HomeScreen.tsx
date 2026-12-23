@@ -23,12 +23,48 @@ export function HomeScreen() {
   const { t } = useI18n();
   const { sessions, push, isPro, openPaywall } = useApp();
   const [hero, ...rest] = EXERCISES;
+  const basics = rest.filter((e) => !e.routine), routines = rest.filter((e) => e.routine);
   const days = streak(sessions);
   const rec = recommended(EXERCISES.map((e) => ({ id: e.id, open: e.access === 'free' || isPro })), sessions);
   const bestText = (ex: Exercise) => {
     const b = best(sessions, ex.id);
     return b === null ? t('common.bestNone') : t('common.best', { n: b });
   };
+
+  const list = (items: Exercise[]) => (
+      <ul className="mt-4 grid gap-3 tab:grid-cols-2 tab:gap-4">
+        {items.map((ex) => {
+          const unlocked = ex.access === 'free' || isPro;
+          const medal = medalFor(sessions, ex.id);
+          return (
+            <li key={ex.id}>
+              <button onClick={() => push({ name: 'exercise', id: ex.id })}
+                className="flex h-full w-full items-stretch overflow-hidden rounded-[22px] border border-line bg-card text-left active:scale-[.99]">
+                <div className="relative w-[37%] shrink-0 bg-chip">
+                  <img src={thumb(ex.id)} alt="" className={cx('absolute inset-0 size-full object-cover', !unlocked && 'opacity-85')}
+                    onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+                </div>
+                <div className="flex min-h-[132px] flex-1 items-center gap-2 p-4">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <AccessLabel ex={ex} unlocked={unlocked} />
+                      {rec === ex.id && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-brand-ink">{t('medal.recommended')}</span>}
+                    </div>
+                    <h3 className="mt-0.5 flex items-center gap-1.5 text-[19px] font-bold leading-tight">
+                      {t(`ex.${ex.id}.name`)}
+                      {medal && <MedalIcon medal={medal} size={20} label={t(`medal.${medal}`)} />}
+                    </h3>
+                    <p className="mt-0.5 text-[14px] leading-snug text-ink-2">{t(`ex.${ex.id}.short`)}</p>
+                    <p className="mt-1.5 text-[13px] text-ink-2">{t('common.min', { n: ex.minutes })} · {bestText(ex)}</p>
+                  </div>
+                  <Icon name="chevron" size={20} className="shrink-0 text-ink-2" />
+                </div>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+  );
 
   return (
     <div className="mx-auto max-w-[1152px] px-5 pb-6 pt-5 tab:px-10 tab:pb-10 tab:pt-9">
@@ -74,38 +110,11 @@ export function HomeScreen() {
         {!isPro && <Button variant="secondary" icon="sparkle" onClick={openPaywall} className="min-h-10 shrink-0 whitespace-nowrap px-4 text-[14px] text-brand-ink">Pro</Button>}
       </div>
 
-      <ul className="mt-4 grid gap-3 tab:grid-cols-2 tab:gap-4">
-        {rest.map((ex) => {
-          const unlocked = ex.access === 'free' || isPro;
-          const medal = medalFor(sessions, ex.id);
-          return (
-            <li key={ex.id}>
-              <button onClick={() => push({ name: 'exercise', id: ex.id })}
-                className="flex h-full w-full items-stretch overflow-hidden rounded-[22px] border border-line bg-card text-left active:scale-[.99]">
-                <div className="relative w-[37%] shrink-0 bg-chip">
-                  <img src={thumb(ex.id)} alt="" className={cx('absolute inset-0 size-full object-cover', !unlocked && 'opacity-85')}
-                    onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-                </div>
-                <div className="flex min-h-[132px] flex-1 items-center gap-2 p-4">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <AccessLabel ex={ex} unlocked={unlocked} />
-                      {rec === ex.id && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-brand-ink">{t('medal.recommended')}</span>}
-                    </div>
-                    <h3 className="mt-0.5 flex items-center gap-1.5 text-[19px] font-bold leading-tight">
-                      {t(`ex.${ex.id}.name`)}
-                      {medal && <MedalIcon medal={medal} size={20} label={t(`medal.${medal}`)} />}
-                    </h3>
-                    <p className="mt-0.5 text-[14px] leading-snug text-ink-2">{t(`ex.${ex.id}.short`)}</p>
-                    <p className="mt-1.5 text-[13px] text-ink-2">{t('common.min', { n: ex.minutes })} · {bestText(ex)}</p>
-                  </div>
-                  <Icon name="chevron" size={20} className="shrink-0 text-ink-2" />
-                </div>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      {list(basics)}
+
+      <h2 className="mt-8 text-[24px] font-extrabold tracking-tight">{t('home.routines')}</h2>
+      <p className="text-[15px] text-ink-2">{t('home.routinesSub')}</p>
+      {list(routines)}
     </div>
   );
 }

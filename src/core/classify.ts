@@ -1,4 +1,4 @@
-import type { HandObservation, Landmark, PoseId, TouchPose } from './types';
+import { TOUCH_POSES, isTouchPose, type CheckKind, type HandObservation, type Landmark, type PoseId, type TouchPose } from './types';
 
 /**
  * Pose recognition from the 21 MediaPipe hand landmarks.
@@ -6,8 +6,9 @@ import type { HandObservation, Landmark, PoseId, TouchPose } from './types';
  * Thresholds are starting values from the MVP 1 spec; calibrate them on real recordings.
  */
 export const THRESHOLDS = {
-  touch: 0.25,
-  release: 0.35,
+  /** thumb tip to a fingertip, in hand lengths: rings up to 0.27, open hands from 0.43 */
+  touch: 0.3,
+  release: 0.4,
   /** fingertip-to-wrist over middle-joint-to-wrist: straight fingers measure 1.25-1.55, curled ones 0.6-1.0 */
   straight: 1.15,
   bent: 1.08,
@@ -108,26 +109,43 @@ export function classifyShape(h: HandObservation, candidates: readonly PoseId[])
   // Fingers of a hand on its edge hide each other, so three straight ones are enough for a flat hand.
   if (nExt >= 3 && (pick('PALM') || pick('EDGE'))) {
     if (knuckleAngle >= T.edgeAngle || turn >= T.edgeTurn) return pick('EDGE');
-    return turn <= T.palmTurn ? pick('PALM') : null;
+    if (pick('PALM')) return turn <= T.palmTurn ? 'PALM' : null;
   }
   if (nExt === 4) return gap >= T.spread ? pick('SPREAD') : gap <= T.closed ? pick('CLOSED') : null;
   return null;
 }
 
 /**
- * Thumb-to-fingertip contact with hysteresis: a touch starts below `touch`
- * and holds until the distance grows past `release`.
+ * Thumb tip to each fingertip, in hand lengths. The image alone misses rings turned to the camera, the 3D points
+ * alone are noisy: a touch is a touch when either of them says so.
+ */
+function touchDistances(h: HandObservation): Record<TouchPose, number> {
+  const P = h.image, W = h.world && h.world.length === 21 ? h.world : null;
+  const S = handScale(P), SW = W ? d3(W[0], W[9]) || 1 : 1;
+  const r = {} as Record<TouchPose, number>;
+  for (const f of TOUCH_POSES) {
+    const flat = d2(P[4], P[TIP[f]]) / S;
+    r[f] = W ? Math.min(flat, d3(W[4], W[TIP[f]]) / SW) : flat;
+  }
+  return r;
+}
+
+/**
+ * Thumb-to-fingertip contact with hysteresis: a touch starts below `touch` and holds until the distance
+ * grows past `release` or the thumb reaches another finger.
  */
 export function classifyTouch(h: HandObservation, prev: TouchPose | null): TouchPose | null {
-  const P = h.image;
-  const S = handScale(P);
-  const r = (f: TouchPose) => d2(P[4], P[TIP[f]]) / S;
-  if (prev && r(prev) < THRESHOLDS.release) return prev;
-  let best: TouchPose | null = null;
-  let bd = Infinity;
-  for (const f of ['I', 'M', 'R', 'P'] as const) {
-    const v = r(f);
-    if (v < bd) { bd = v; best = f; }
-  }
-  return bd < THRESHOLDS.touch ? best : null;
+  const r = touchDistances(h);
+  const best = TOUCH_POSES.reduce((a, b) => (r[b] < r[a] ? b : a));
+  if (r[best] < THRESHOLDS.touch) return best;
+  return prev && r[prev] < THRESHOLDS.release ? prev : null;
+}
+
+/** What the hand shows, for the exercise's kind of check. */
+export function classify(h: HandObservation, check: CheckKind, candidates: readonly PoseId[], prev: PoseId | null): PoseId | null {
+  if (check === 'pose') return classifyShape(h, candidates);
+  const touch = classifyTouch(h, isTouchPose(prev) ? prev : null);
+  if (touch || check === 'touch') return touch;
+  // a ring that is only half open is not an open palm yet
+  return Math.min(...Object.values(touchDistances(h))) < THRESHOLDS.release ? null : classifyShape(h, candidates);
 }

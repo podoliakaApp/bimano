@@ -10,7 +10,7 @@ import { Icon } from '../components/Icon';
 import { MedalIcon } from '../components/MedalIcon';
 import { BackBar, Button, HandsStage, Pill, Segmented, cx } from '../components/ui';
 import { useApp } from '../state';
-import { stepLabel } from '../text';
+import { stepLabel, medalReq } from '../text';
 import { usePlayer } from '../usePlayer';
 import { success } from '../../services/feedback';
 
@@ -28,6 +28,7 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
   const ex = getExercise(id);
   const unlocked = canUse(ex);
   const [mode, setMode] = useState<Mode>(() => {
+    if (ex.routine) return 'cross';
     const m = settings.lastMode[id] ?? 'sync';
     return m === 'cross' && !isPro ? 'sync' : m;
   });
@@ -89,11 +90,9 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
 
   const medal = medalFor(sessions, id);
   const goal = nextRule(medal);
-  const reqText = (r: MedalRule) => t('medal.req', {
-    mode: r.modes.map((m) => t(`exercise.modes.${m}`)).join(' / '),
-    tempo: r.minTempo, acc: Math.round(r.minAccuracy * 100), n: r.minCorrect,
-  });
-  const goalNeedsPro = !!goal && !isPro && !goal.modes.some((m) => m !== 'cross');
+  const reqText = (r: MedalRule) => medalReq(t, r, ex);
+  // free: the default tempo only, and the alternating mode only in routines
+  const goalNeedsPro = !!goal && !isPro && (goal.minTempo > TEMPO.default || (!ex.routine && goal.modes.every((m) => m === 'cross')));
 
   const chooseMode = (m: Mode) => {
     if (m === 'cross' && !isPro) { setNote(t('exercise.proMode')); openPaywall(); return; }
@@ -139,8 +138,8 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
         </div>
 
         <div className="flex flex-1 flex-col gap-4 wide:gap-6">
-        <Segmented<Mode> value={mode} onChange={chooseMode}
-          options={MODES.map((m) => ({ value: m, label: t(`exercise.modes.${m}`), locked: m === 'cross' && !isPro }))} />
+        {!ex.routine && <Segmented<Mode> value={mode} onChange={chooseMode}
+          options={MODES.map((m) => ({ value: m, label: t(`exercise.modes.${m}`), locked: m === 'cross' && !isPro }))} />}
 
         <div onClick={() => { if (!isPro) setNote(t('exercise.proTempo')); }}>
           <div className="flex items-center justify-between text-[15px] font-semibold">
@@ -179,7 +178,7 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
               <span className="block text-[13px] leading-snug text-ink-2">
                 {nudge && !goalNeedsPro
                   ? (done ? t('exercise.nudgeDone') : t('exercise.nudge', { n: practicesSinceCheck }))
-                  : goal ? (goalNeedsPro ? t('medal.proHint') : reqText(goal)) : null}
+                  : goal ? (goalNeedsPro ? t(ex.routine ? 'exercise.proTempo' : 'medal.proHint') : reqText(goal)) : null}
               </span>
             </span>
             <Icon name={goalNeedsPro ? 'lock' : 'chevron'} size={18} className="shrink-0 text-ink-2" />

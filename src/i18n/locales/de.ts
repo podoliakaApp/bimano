@@ -16,6 +16,8 @@ const de: Dict = {
     startExercise: 'Übung starten',
     more: 'Weitere Übungen',
     moreSub: 'Neue Figuren für deine Hände.',
+    routines: 'Zwei Hände, zwei Rollen',
+    routinesSub: 'Jede Hand folgt ihrer eigenen Abfolge.',
   },
   ex: {
     rings: { name: 'Fingerringe', short: 'Der Daumen berührt nacheinander jede Fingerspitze', desc: 'Geschickte Finger im einfachen Rhythmus: Der Daumen tippt die Finger nacheinander an.', how: 'Die Kamera zählt eine Berührung, wenn die Daumenspitze die richtige Fingerspitze trifft.' },
@@ -24,10 +26,13 @@ const de: Dict = {
     'thumb-switch': { name: 'Daumenwechsel', short: 'Daumen hoch, dann eine Faust', desc: 'Den Daumen aus der Faust heben und wieder einklappen.', how: 'Halte die Fäuste mit den Fingern zur Kamera und strecke den Daumen nach oben.' },
     'finger-fan': { name: 'Fingerfächer', short: 'Finger spreizen, dann schließen', desc: 'Die Finger wie einen Fächer öffnen und dann eng zusammenlegen.', how: 'Halte die Handflächen zur Kamera.' },
     'one-two': { name: 'Eins–Zwei', short: 'Zwischen einem und zwei Fingern wechseln', desc: 'Zeigefinger hoch, dann Zeige- und Mittelfinger.', how: 'Die übrigen Finger hält der Daumen gefaltet.' },
+    'fist-fan': { name: 'Faust & Fächer', short: 'Die Hände wechseln: eine offen, eine geschlossen', desc: 'Eine Hand ist gefächert, die andere eine Faust. Bei jedem Schritt wird getauscht.', how: 'Halte die Handflächen zur Kamera.' },
+    'ring-relay': { name: 'Ringstaffel', short: 'Der Ring wandert von Hand zu Hand', desc: 'Eine Hand formt einen Ring, die andere bleibt offen. Bei jedem Schritt wandert der Ring zur anderen Hand und zum nächsten Finger.', how: 'Die Kamera zählt die Daumenberührung und die offene Handfläche der anderen Hand.' },
+    'two-rhythms': { name: 'Zwei Rhythmen', short: 'Zwei verschiedene Abfolgen gleichzeitig', desc: 'Links: Kante, flache Hand, Fächer, Faust. Rechts: Daumen hoch, ein Finger, Faust, Hase.', how: 'Beginne langsam: Jede Hand hat ihre eigene Abfolge.' },
   },
   pose: {
     I: 'Zeigefinger', M: 'Mittelfinger', R: 'Ringfinger', P: 'kleiner Finger', OPEN: 'offen', FIST: 'Faust', EDGE: 'Kante', PALM: 'Handfläche',
-    BUNNY: 'Häschen', THUMB: 'Daumen hoch', SPREAD: 'Fächer', CLOSED: 'geschlossen', ONE: 'ein Finger',
+    BUNNY: 'Häschen', THUMB: 'Daumen hoch', SPREAD: 'Fächer', CLOSED: 'Finger zusammen', ONE: 'ein Finger',
   },
   step: { left: 'Links', right: 'Rechts', touch: 'Daumen + {f}' },
   exercise: {
@@ -136,7 +141,7 @@ const de: Dict = {
     silver: 'Silber',
     gold: 'Gold',
     next: 'Nächste Medaille: {medal}',
-    req: '{mode} · ab {tempo} / Min. · {acc} % Genauigkeit · {n} richtige Schritte',
+    req: 'ab {tempo} / Min. · {acc} % Genauigkeit · {n} richtige Schritte',
     all: 'Alle Medaillen gesammelt',
     new: 'Neue Medaille: {medal}!',
     proHint: 'Silber und Gold gibt es im Modus „Abwechselnd“ – Teil von Pro.',
@@ -145,7 +150,7 @@ const de: Dict = {
   pro: {
     title: 'Bimano Pro',
     subtitle: 'Mehr Trainingsmöglichkeiten mit einem Kauf.',
-    f1: 'Alle 6 Übungen und neue in Updates',
+    f1: 'Alle 9 Übungen und neue in Updates',
     f2: 'Modus „Abwechselnd“ und Tempo 20–90 / Min.',
     f3: 'Kamera-Check in jeder Übung, ganzer Verlauf',
     f4: 'Einmalkauf · kein Abo',

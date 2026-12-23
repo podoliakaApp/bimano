@@ -15,13 +15,14 @@ export const isTouchPose = (p: PoseId | null | undefined): p is TouchPose =>
 export type Mode = 'one' | 'sync' | 'cross';
 export const MODES: Mode[] = ['one', 'sync', 'cross'];
 
-export type ExerciseId = 'rings' | 'fist-edge-palm' | 'rock-bunny' | 'thumb-switch' | 'finger-fan' | 'one-two';
+export type ExerciseId = 'rings' | 'fist-edge-palm' | 'rock-bunny' | 'thumb-switch' | 'finger-fan' | 'one-two'
+  | 'fist-fan' | 'ring-relay' | 'two-rhythms';
 
-/** Where the 3D hands live: upright in the air, lying on a table, or turned sideways (thumbs up). */
+/** Where the 3D hands live: upright, or leaning outwards (thumbs up). */
 export type Stage = 'up' | 'tilt';
 
-/** touch = thumb-to-fingertip contact, pose = whole-hand shape / orientation. */
-export type CheckKind = 'touch' | 'pose';
+/** touch = thumb-to-fingertip contact, pose = whole-hand shape / orientation, mixed = both in one exercise. */
+export type CheckKind = 'touch' | 'pose' | 'mixed';
 
 export type Track = (PoseId | null)[];
 export interface Sequence { L: Track; R: Track }
@@ -43,6 +44,8 @@ export interface Exercise {
   /** Typical session length shown on the card, minutes. */
   minutes: number;
   seq: Record<Mode, Sequence>;
+  /** Two-hand routine: each hand always has its own part, so there is no mode to choose. */
+  routine?: true;
 }
 
 export interface Landmark { x: number; y: number; z?: number }

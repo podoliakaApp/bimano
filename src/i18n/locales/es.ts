@@ -16,6 +16,8 @@ const es: Dict = {
     startExercise: 'Empezar ejercicio',
     more: 'Más ejercicios',
     moreSub: 'Nuevas figuras para tus manos.',
+    routines: 'Dos manos, dos papeles',
+    routinesSub: 'Cada mano sigue su propia secuencia.',
   },
   ex: {
     rings: { name: 'Anillos', short: 'El pulgar toca cada yema por turnos', desc: 'Destreza con un ritmo sencillo: el pulgar toca los demás dedos uno a uno.', how: 'La cámara cuenta un toque cuando la punta del pulgar llega a la yema correcta.' },
@@ -24,10 +26,13 @@ const es: Dict = {
     'thumb-switch': { name: 'Pulgar arriba', short: 'Pulgar arriba y luego puño cerrado', desc: 'Saca el pulgar del puño y vuelve a guardarlo.', how: 'Mantén los puños con los dedos hacia la cámara y levanta el pulgar.' },
     'finger-fan': { name: 'Abanico', short: 'Separa los dedos y luego júntalos', desc: 'Abre los dedos en abanico y luego júntalos bien.', how: 'Mantén las palmas hacia la cámara.' },
     'one-two': { name: 'Uno–dos', short: 'Alterna entre uno y dos dedos', desc: 'Índice arriba, luego índice y corazón arriba.', how: 'El pulgar sujeta los demás dedos doblados.' },
+    'fist-fan': { name: 'Puño y abanico', short: 'Las manos se turnan: una abierta, otra cerrada', desc: 'Una mano se abre en abanico y la otra forma un puño. Cambian en cada paso.', how: 'Mantén las palmas hacia la cámara.' },
+    'ring-relay': { name: 'Relevo de anillos', short: 'El anillo pasa de una mano a otra', desc: 'Una mano forma un anillo y la otra queda abierta. En cada paso el anillo cambia de mano y pasa al dedo siguiente.', how: 'La cámara cuenta el toque del pulgar y la palma abierta de la otra mano.' },
+    'two-rhythms': { name: 'Ritmos opuestos', short: 'Dos secuencias distintas a la vez', desc: 'Izquierda: canto, mano plana, abanico, puño. Derecha: pulgar arriba, un dedo, puño, conejo.', how: 'Empieza despacio: cada mano tiene su propia secuencia.' },
   },
   pose: {
     I: 'índice', M: 'corazón', R: 'anular', P: 'meñique', OPEN: 'abierta', FIST: 'puño', EDGE: 'canto', PALM: 'palma',
-    BUNNY: 'conejo', THUMB: 'pulgar arriba', SPREAD: 'abanico', CLOSED: 'juntos', ONE: 'un dedo',
+    BUNNY: 'conejo', THUMB: 'pulgar arriba', SPREAD: 'abanico', CLOSED: 'dedos juntos', ONE: 'un dedo',
   },
   step: { left: 'Izquierda', right: 'Derecha', touch: 'pulgar + {f}' },
   exercise: {
@@ -136,7 +141,7 @@ const es: Dict = {
     silver: 'Plata',
     gold: 'Oro',
     next: 'Próxima medalla: {medal}',
-    req: '{mode} · desde {tempo} / min · precisión {acc} % · {n} pasos correctos',
+    req: 'desde {tempo} / min · precisión {acc} % · {n} pasos correctos',
     all: 'Todas las medallas conseguidas',
     new: '¡Nueva medalla: {medal}!',
     proHint: 'La plata y el oro se ganan en modo «Alternadas», incluido en Pro.',
@@ -145,7 +150,7 @@ const es: Dict = {
   pro: {
     title: 'Bimano Pro',
     subtitle: 'Más formas de practicar con una sola compra.',
-    f1: 'Los 6 ejercicios y los nuevos en actualizaciones',
+    f1: 'Los 9 ejercicios y los nuevos en actualizaciones',
     f2: 'Modo «Alternadas» y ritmo de 20 a 90 / min',
     f3: 'Cámara en todos los ejercicios, historial completo',
     f4: 'Pago único · sin suscripción',

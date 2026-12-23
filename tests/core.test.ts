@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import photoHands from './photo-hands.json';
 import type { ExerciseId } from '../src/core/types';
-import { classifyShape, classifyTouch } from '../src/core/classify';
+import { classify, classifyShape, classifyTouch } from '../src/core/classify';
 import { RepCounter, HOLD_MS, WRONG_HOLD_MS } from '../src/core/counter';
 import { medalFor, medalOf, newMedal, nextRule, recommended } from '../src/core/medals';
 import { EXERCISES, getExercise, posesOf, stepAt } from '../src/core/exercises';
@@ -16,15 +16,16 @@ import { hand } from './fixtures';
 const ALL = ['FIST', 'BUNNY', 'ONE', 'THUMB', 'SPREAD', 'CLOSED'] as const;
 
 describe('exercises', () => {
-  it('has six exercises, two free', () => {
-    expect(EXERCISES).toHaveLength(6);
-    expect(EXERCISES.filter((e) => e.access === 'free').map((e) => e.id)).toEqual(['rings', 'fist-edge-palm']);
+  it('has six exercises and three routines, three of them free', () => {
+    expect(EXERCISES.filter((e) => !e.routine)).toHaveLength(6);
+    expect(EXERCISES.filter((e) => e.routine)).toHaveLength(3);
+    expect(EXERCISES.filter((e) => e.access === 'free').map((e) => e.id)).toEqual(['rings', 'fist-edge-palm', 'fist-fan']);
   });
   it('tracks of both hands have equal length in every mode', () => {
     for (const e of EXERCISES) for (const s of Object.values(e.seq)) expect(s.L.length).toBe(s.R.length);
   });
   it('"one" mode leaves the left hand idle', () => {
-    for (const e of EXERCISES) expect(e.seq.one.L.every((p) => p === null)).toBe(true);
+    for (const e of EXERCISES) if (!e.routine) expect(e.seq.one.L.every((p) => p === null)).toBe(true);
   });
   it('cycles steps', () => {
     const e = getExercise('fist-edge-palm');
@@ -65,6 +66,12 @@ describe('classifier', () => {
     expect(classifyShape(fistThumbOut, ['FIST', 'BUNNY'])).toBe('FIST');
     expect(classifyShape(hand({ ext: { M: false, R: false, P: false } }), ['FIST', 'BUNNY'])).toBeNull();
   });
+  it('sees both rings and open palms in a mixed exercise', () => {
+    const c = posesOf(getExercise('ring-relay'));
+    expect(classify(hand({ touch: 'M' }), 'mixed', c, null)).toBe('M');
+    expect(classify(hand(), 'mixed', c, 'M')).toBe('PALM');
+    expect(classify(hand({ touch: 'M' }), 'pose', c, null)).not.toBe('M');
+  });
   it('detects touches with hysteresis', () => {
     expect(classifyTouch(hand({ touch: 'R' }), null)).toBe('R');
     expect(classifyTouch(hand(), null)).toBeNull();
@@ -98,17 +105,35 @@ describe('rep counter', () => {
     c.update({ L: fist, R: fist }, 1000 + HOLD_MS); // both done: the next step starts clean
     expect([c.state.correct, c.isDone('L')]).toEqual([1, false]);
   });
-  it('counts a wrong steady pose as one error', () => {
-    const c = new RepCounter(getExercise('rock-bunny'), 'one');
+  it('counts a wrong steady pose as one error, but only after the first correct step', () => {
+    const c = new RepCounter(getExercise('one-two'), 'one'); // ONE, BUNNY
+    const fist = hand({ ext: { I: false, M: false, R: false, P: false } });
+    const oneFinger = hand({ ext: { M: false, R: false, P: false } });
     const bunny = hand({ ext: { R: false, P: false } });
-    const show = (from: number, to: number) => { for (let t = from; t <= to; t += 50) c.update({ R: bunny }, t); };
-    show(0, WRONG_HOLD_MS - 50); // passing through another shape is not a mistake
+    const show = (h: typeof fist, from: number, to: number) => { for (let t = from; t <= to; t += 50) c.update({ R: h }, t); };
+    show(bunny, 0, 1000); // getting into position
     expect(c.state.errors).toBe(0);
-    show(WRONG_HOLD_MS, WRONG_HOLD_MS + 200);
+    show(oneFinger, 1050, 1200);
+    show(bunny, 1250, 1400);
+    expect(c.state.correct).toBe(2);
+    // the next step wants ONE; still holding BUNNY is fine, a new wrong shape is not
+    c.update({}, 1450);
+    const three = hand({ ext: { P: false } });
+    show(three, 1500, 2500); // not a shape of this exercise
+    expect(c.state.errors).toBe(0);
+  });
+  it('fines a wrong pose once per step', () => {
+    const c = new RepCounter(getExercise('fist-edge-palm'), 'one'); // FIST, EDGE, PALM
+    const fist = hand({ ext: { I: false, M: false, R: false, P: false } });
+    const show = (h: typeof fist, from: number, to: number) => { for (let t = from; t <= to; t += 50) c.update({ R: h }, t); };
+    show(fist, 0, 100);
+    expect(c.state.correct).toBe(1);
+    show(hand(), 150, 150 + WRONG_HOLD_MS - 50); // passing through the palm is not a mistake
+    expect(c.state.errors).toBe(0);
+    show(hand(), 150 + WRONG_HOLD_MS, 900);
     expect(c.state.errors).toBe(1);
-    // the hand flickers out of the pose and back: still one error for this step
-    c.update({}, 700);
-    show(750, 750 + WRONG_HOLD_MS * 2);
+    c.update({}, 950); // the hand flickers out and back: still one error for this step
+    show(hand(), 1000, 2000);
     expect(c.state.errors).toBe(1);
   });
   it('accepts the right pose from a single frame when frames are far apart', () => {

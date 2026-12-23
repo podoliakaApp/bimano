@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { classifyShape, classifyTouch, features } from '../../core/classify';
+import { classify, features } from '../../core/classify';
 import { RepCounter, GOAL_STEPS } from '../../core/counter';
 import { getExercise, posesOf } from '../../core/exercises';
 import { medalFor } from '../../core/medals';
 import { best } from '../../core/stats';
-import type { ExerciseId, Hands, Mode, Session, Side } from '../../core/types';
+import type { CheckKind, ExerciseId, Hands, Mode, Session, Side } from '../../core/types';
 import { useI18n } from '../../i18n';
 import { success } from '../../services/feedback';
 import { isTablet, lockApp, lockCamera } from '../../services/orientation';
@@ -23,12 +23,12 @@ type Phase = 'starting' | 'countdown' | 'running' | 'error';
 /** Debug panel for calibrating thresholds: only with ?debug in the address. */
 const DEBUG = new URLSearchParams(location.search).has('debug');
 
-function debugText(hands: Hands, check: 'touch' | 'pose', candidates: ReturnType<typeof posesOf>) {
+function debugText(hands: Hands, check: CheckKind, candidates: ReturnType<typeof posesOf>) {
   return (['L', 'R'] as const).map((side) => {
     const h = hands[side];
     if (!h) return `${side}: —`;
     const f = features(h);
-    const pose = check === 'touch' ? classifyTouch(h, null) : classifyShape(h, candidates);
+    const pose = classify(h, check, candidates, null);
     const reach = (['I', 'M', 'R', 'P'] as const).map((k) => f.reach[k].toFixed(2)).join(' ');
     return `${side}: ${pose ?? '?'} | reach ${reach} | turn ${f.turn.toFixed(2)} | knuckles ${f.knuckleAngle.toFixed(0)}° | gap ${f.gap.toFixed(2)} | thumb ${f.thumb.toFixed(2)}`;
   }).join('\n');

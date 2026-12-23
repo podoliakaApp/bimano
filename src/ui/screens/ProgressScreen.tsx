@@ -1,3 +1,4 @@
+import { getExercise } from '../../core/exercises';
 import { isTraining, lastDays, reachedGoal, streak } from '../../core/stats';
 import { useI18n } from '../../i18n';
 import { Icon } from '../components/Icon';
@@ -85,7 +86,7 @@ export function ProgressScreen() {
               <li key={s.id} className="flex items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
                   <p className="truncate text-[16px] font-semibold">{t(`ex.${s.exerciseId}.name`)}</p>
-                  <p className="text-[13px] text-ink-2">{dateFmt.format(s.startedAt)} · {t(`exercise.modes.${s.mode}`)} · {s.withCamera ? t('progress.withCamera') : `${t('progress.noCamera')} · ${t('common.min', { n: Math.max(1, Math.round(s.durationSec / 60)) })}`}</p>
+                  <p className="text-[13px] text-ink-2">{dateFmt.format(s.startedAt)} {getExercise(s.exerciseId).routine ? '' : ` · ${t(`exercise.modes.${s.mode}`)}`} · {s.withCamera ? t('progress.withCamera') : `${t('progress.noCamera')} · ${t('common.min', { n: Math.max(1, Math.round(s.durationSec / 60)) })}`}</p>
                 </div>
                 {s.withCamera
                   ? <span className="shrink-0 text-[18px] font-bold text-ok">{s.correct}</span>

@@ -16,6 +16,8 @@ const fr: Dict = {
     startExercise: 'Commencer l’exercice',
     more: 'Autres exercices',
     moreSub: 'De nouvelles figures pour vos mains.',
+    routines: 'Deux mains, deux rôles',
+    routinesSub: 'Chaque main suit sa propre séquence.',
   },
   ex: {
     rings: { name: 'Anneaux', short: 'Le pouce touche chaque bout de doigt à tour de rôle', desc: 'De l’agilité sur un rythme simple : le pouce touche les autres doigts un par un.', how: 'La caméra compte un contact quand le bout du pouce rejoint le bon doigt.' },
@@ -24,10 +26,13 @@ const fr: Dict = {
     'thumb-switch': { name: 'Pouce levé', short: 'Pouce en l’air, puis poing fermé', desc: 'Levez le pouce hors du poing, puis rentrez-le.', how: 'Tenez les poings, doigts vers la caméra, et levez le pouce.' },
     'finger-fan': { name: 'Éventail', short: 'Écartez les doigts, puis serrez-les', desc: 'Ouvrez les doigts en éventail, puis serrez-les bien.', how: 'Gardez les paumes face à la caméra.' },
     'one-two': { name: 'Un–deux', short: 'Passez d’un doigt à deux', desc: 'Index levé, puis index et majeur levés.', how: 'Le pouce tient les autres doigts repliés.' },
+    'fist-fan': { name: 'Poing et éventail', short: 'Les mains alternent : une ouverte, une fermée', desc: 'Une main s’ouvre en éventail, l’autre forme un poing. Elles échangent à chaque pas.', how: 'Gardez les paumes face à la caméra.' },
+    'ring-relay': { name: 'Relais d’anneaux', short: 'L’anneau passe d’une main à l’autre', desc: 'Une main forme un anneau, l’autre reste ouverte. À chaque pas, l’anneau change de main et passe au doigt suivant.', how: 'La caméra compte le contact du pouce et la paume ouverte de l’autre main.' },
+    'two-rhythms': { name: 'Rythmes opposés', short: 'Deux séquences différentes à la fois', desc: 'Gauche : tranche, main plate, éventail, poing. Droite : pouce levé, un doigt, poing, lapin.', how: 'Commencez lentement : chaque main a sa propre séquence.' },
   },
   pose: {
     I: 'index', M: 'majeur', R: 'annulaire', P: 'auriculaire', OPEN: 'ouverte', FIST: 'poing', EDGE: 'tranche', PALM: 'paume',
-    BUNNY: 'lapin', THUMB: 'pouce levé', SPREAD: 'éventail', CLOSED: 'serrés', ONE: 'un doigt',
+    BUNNY: 'lapin', THUMB: 'pouce levé', SPREAD: 'éventail', CLOSED: 'doigts serrés', ONE: 'un doigt',
   },
   step: { left: 'Gauche', right: 'Droite', touch: 'pouce + {f}' },
   exercise: {
@@ -136,7 +141,7 @@ const fr: Dict = {
     silver: 'Argent',
     gold: 'Or',
     next: 'Prochaine médaille : {medal}',
-    req: '{mode} · dès {tempo} / min · précision {acc} % · {n} étapes réussies',
+    req: 'dès {tempo} / min · précision {acc} % · {n} étapes réussies',
     all: 'Toutes les médailles obtenues',
     new: 'Nouvelle médaille : {medal} !',
     proHint: 'L’argent et l’or se gagnent en mode « En alternance », inclus dans Pro.',
@@ -145,7 +150,7 @@ const fr: Dict = {
   pro: {
     title: 'Bimano Pro',
     subtitle: 'Plus de façons de s’entraîner, en un seul achat.',
-    f1: 'Les 6 exercices et les nouveaux à venir',
+    f1: 'Les 9 exercices et les nouveaux à venir',
     f2: 'Mode « En alternance » et tempo de 20 à 90 / min',
     f3: 'Vérification caméra partout, historique complet',
     f4: 'Achat unique · sans abonnement',

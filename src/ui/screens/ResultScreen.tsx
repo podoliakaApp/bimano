@@ -1,4 +1,5 @@
 import { newMedal, nextRule, type Medal } from '../../core/medals';
+import { getExercise } from '../../core/exercises';
 import { accuracy, streak } from '../../core/stats';
 import type { Session } from '../../core/types';
 import { useI18n } from '../../i18n';
@@ -6,7 +7,7 @@ import { Icon } from '../components/Icon';
 import { MedalIcon } from '../components/MedalIcon';
 import { Button, Card } from '../components/ui';
 import { useApp } from '../state';
-import { pct, sec } from '../text';
+import { pct, sec, medalReq } from '../text';
 
 export function ResultScreen({ session, prevBest, prevMedal, saved }: { session: Session; prevBest: number | null; prevMedal: Medal | null; saved: boolean }) {
   const { t, lang } = useI18n();
@@ -27,7 +28,7 @@ export function ResultScreen({ session, prevBest, prevMedal, saved }: { session:
           ? <span className="anim-pop"><MedalIcon medal={earned} size={88} label={t(`medal.${earned}`)} /></span>
           : <span className="anim-pop grid size-16 place-items-center rounded-full bg-brand-soft text-brand-ink"><Icon name="check" size={32} /></span>}
         <h1 className="mt-4 text-[30px] font-extrabold tracking-tight">{earned ? t('medal.new', { medal: t(`medal.${earned}`) }) : t('result.title')}</h1>
-        <p className="mt-1 text-[16px] text-ink-2">{t(`ex.${session.exerciseId}.name`)} · {t(`exercise.modes.${session.mode}`)} · {t('exercise.perMin', { n: session.tempo })}</p>
+        <p className="mt-1 text-[16px] text-ink-2">{t(`ex.${session.exerciseId}.name`)} {getExercise(session.exerciseId).routine ? '' : ` · ${t(`exercise.modes.${session.mode}`)}`} · {t('exercise.perMin', { n: session.tempo })}</p>
       </div>
       <div className="mt-8 grid grid-cols-2 gap-3">
         {tiles.map(([v, l]) => (
@@ -48,7 +49,7 @@ export function ResultScreen({ session, prevBest, prevMedal, saved }: { session:
           <MedalIcon medal={goal.medal} size={26} empty />
           <span className="text-[14px] leading-snug">
             <span className="block font-semibold">{t('medal.next', { medal: t(`medal.${goal.medal}`) })}</span>
-            <span className="text-ink-2">{t('medal.req', { mode: goal.modes.map((m) => t(`exercise.modes.${m}`)).join(' / '), tempo: goal.minTempo, acc: Math.round(goal.minAccuracy * 100), n: goal.minCorrect })}</span>
+            <span className="text-ink-2">{medalReq(t, goal, getExercise(session.exerciseId))}</span>
           </span>
         </Card>
       )}

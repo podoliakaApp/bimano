@@ -14,6 +14,8 @@ const en = {
     startExercise: 'Start exercise',
     more: 'Explore more',
     moreSub: 'New patterns to challenge your hands.',
+    routines: 'Two hands, two parts',
+    routinesSub: 'Each hand follows its own sequence.',
   },
   ex: {
     rings: { name: 'Finger Rings', short: 'Thumb touches each fingertip in turn', desc: 'Build dexterity with a simple thumb-to-finger rhythm.', how: 'The camera counts a touch when your thumb tip meets the right fingertip.' },
@@ -22,10 +24,13 @@ const en = {
     'thumb-switch': { name: 'Thumb Switch', short: 'Thumbs up, then a closed fist', desc: 'Raise the thumb from a fist, then tuck it back.', how: 'Hold your fists with the fingers facing the camera and lift the thumb up.' },
     'finger-fan': { name: 'Finger Fan', short: 'Spread your fingers, then close the gaps', desc: 'Open the fingers like a fan, then press them together.', how: 'Keep your palms towards the camera.' },
     'one-two': { name: 'One–Two', short: 'Switch between one and two fingers', desc: 'Index finger up, then index and middle finger up.', how: 'Keep the other fingers folded under the thumb.' },
+    'fist-fan': { name: 'Fist & Fan', short: 'Hands trade places: one open, one closed', desc: 'One hand is spread like a fan, the other is a fist. They swap on every step.', how: 'Keep your palms facing the camera.' },
+    'ring-relay': { name: 'Ring Relay', short: 'Pass a fingertip ring from hand to hand', desc: 'One hand makes a ring while the other stays open. On every step the ring moves to the other hand and the next finger.', how: 'The camera counts the thumb touch and the open palm of the other hand.' },
+    'two-rhythms': { name: 'Opposite Rhythms', short: 'Two different sequences at once', desc: 'Left: edge, flat hand, fan, fist. Right: thumb up, one finger, fist, bunny.', how: 'Start slowly: each hand has its own sequence.' },
   },
   pose: {
     I: 'index', M: 'middle', R: 'ring', P: 'pinky', OPEN: 'open', FIST: 'fist', EDGE: 'edge', PALM: 'palm',
-    BUNNY: 'bunny', THUMB: 'thumb up', SPREAD: 'fan', CLOSED: 'together', ONE: 'one finger',
+    BUNNY: 'bunny', THUMB: 'thumb up', SPREAD: 'fan', CLOSED: 'fingers together', ONE: 'one finger',
   },
   step: { left: 'Left', right: 'Right', touch: 'thumb + {f}' },
   exercise: {
@@ -134,7 +139,7 @@ const en = {
     silver: 'Silver',
     gold: 'Gold',
     next: 'Next medal: {medal}',
-    req: '{mode} · from {tempo} / min · {acc}% accuracy · {n} correct steps',
+    req: 'from {tempo} / min · {acc}% accuracy · {n} correct steps',
     all: 'All medals collected',
     new: 'New medal: {medal}!',
     proHint: 'Silver and gold need Alternating mode, part of Pro.',
@@ -143,7 +148,7 @@ const en = {
   pro: {
     title: 'Bimano Pro',
     subtitle: 'More ways to practice, with one purchase.',
-    f1: 'All 6 exercises and new ones in updates',
+    f1: 'All 9 exercises and new ones in updates',
     f2: 'Alternating mode and tempo 20–90 / min',
     f3: 'Camera check in every exercise, full history',
     f4: 'One-time purchase · no subscription',
