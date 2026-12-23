@@ -44,9 +44,9 @@ export async function createLandmarker(wasmBase: string, model: string, inWorker
     baseOptions: { modelAssetPath: model, delegate },
     runningMode: 'VIDEO',
     numHands: 2,
-    minHandDetectionConfidence: 0.5,
-    minHandPresenceConfidence: 0.5,
-    minTrackingConfidence: 0.5,
+    minHandDetectionConfidence: 0.35,
+    minHandPresenceConfidence: 0.35,
+    minTrackingConfidence: 0.4,
     ...(inWorker ? { canvas: new OffscreenCanvas(1, 1) } : {}),
   });
 }

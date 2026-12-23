@@ -29,8 +29,8 @@ function debugText(hands: Hands, check: 'touch' | 'pose', candidates: ReturnType
     if (!h) return `${side}: —`;
     const f = features(h);
     const pose = check === 'touch' ? classifyTouch(h, null) : classifyShape(h, candidates);
-    const st = (['I', 'M', 'R', 'P'] as const).map((k) => f.st[k].toFixed(2)).join(' ');
-    return `${side}: ${pose ?? '?'} | straight ${st} | open ${f.open} | knuckles ${f.knuckleAngle.toFixed(0)}° | side ${f.sideways === null ? '—' : f.sideways.toFixed(2)} | gap ${f.gap.toFixed(2)} | thumb ${f.thumbOut ? 'out' : 'in'}`;
+    const reach = (['I', 'M', 'R', 'P'] as const).map((k) => f.reach[k].toFixed(2)).join(' ');
+    return `${side}: ${pose ?? '?'} | reach ${reach} | turn ${f.turn.toFixed(2)} | knuckles ${f.knuckleAngle.toFixed(0)}° | gap ${f.gap.toFixed(2)} | thumb ${f.thumb.toFixed(2)}`;
   }).join('\n');
 }
 const FINGER_TIPS = [4, 8, 12, 16, 20];

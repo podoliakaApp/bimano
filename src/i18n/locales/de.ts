@@ -19,9 +19,9 @@ const de: Dict = {
   },
   ex: {
     rings: { name: 'Fingerringe', short: 'Der Daumen berührt nacheinander jede Fingerspitze', desc: 'Geschickte Finger im einfachen Rhythmus: Der Daumen tippt die Finger nacheinander an.', how: 'Die Kamera zählt eine Berührung, wenn die Daumenspitze die richtige Fingerspitze trifft.' },
-    'fist-edge-palm': { name: 'Faust-Kante-Handfläche', short: 'Drei Formen, ein Rhythmus', desc: 'Hand auf dem Tisch: Faust, Handkante, flache Hand – immer im Kreis.', how: 'Stell das Handy vor deinen Händen auf den Tisch, die Kamera zu ihnen gerichtet, sodass beide Hände im Bild sind.' },
+    'fist-edge-palm': { name: 'Faust-Kante-Handfläche', short: 'Drei Formen, ein Rhythmus', desc: 'Beide Hände oben, Handflächen zum Bildschirm: Faust, Handkante, offene Hand – immer im Kreis.', how: 'Halte beide Hände im Bild. Bei der Kante zeigen die Handflächen zueinander, die kleinen Finger zur Kamera.' },
     'rock-bunny': { name: 'Faust & Häschen', short: 'Verschiedene Formen mit beiden Händen', desc: 'Eine Faust, dann das Häschen: Zeige- und Mittelfinger nach oben.', how: 'Die Kamera prüft, welche Finger gestreckt und welche gebeugt sind.' },
-    'thumb-switch': { name: 'Daumenwechsel', short: 'Daumen hoch, dann eine Faust', desc: 'Den Daumen aus der Faust heben und wieder einklappen.', how: 'Dreh die Hände seitlich, damit die Kamera den Daumen sieht.' },
+    'thumb-switch': { name: 'Daumenwechsel', short: 'Daumen hoch, dann eine Faust', desc: 'Den Daumen aus der Faust heben und wieder einklappen.', how: 'Halte die Fäuste mit den Fingern zur Kamera und strecke den Daumen nach oben.' },
     'finger-fan': { name: 'Fingerfächer', short: 'Finger spreizen, dann schließen', desc: 'Die Finger wie einen Fächer öffnen und dann eng zusammenlegen.', how: 'Halte die Handflächen zur Kamera.' },
     'one-two': { name: 'Eins–Zwei', short: 'Zwischen einem und zwei Fingern wechseln', desc: 'Zeigefinger hoch, dann Zeige- und Mittelfinger.', how: 'Die übrigen Finger hält der Daumen gefaltet.' },
   },

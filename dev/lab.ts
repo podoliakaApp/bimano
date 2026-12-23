@@ -7,7 +7,7 @@ v.mount(document.getElementById('s')!);
 (window as any).lab = {
   ready: v.ready.then(() => true),
   show(stage: Stage, yaw: number, L: PoseId | null, R: PoseId | null) {
-    v.setStage({ stage, yaw, idle: null, x: stage === 'side' ? 0.06 : 0.088, fit: 0.21 });
+    v.setStage({ stage, yaw, idle: null, x: 0.1, fit: 0.21 });
     v.setPose('L', L);
     v.setPose('R', R);
   },

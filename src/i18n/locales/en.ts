@@ -17,9 +17,9 @@ const en = {
   },
   ex: {
     rings: { name: 'Finger Rings', short: 'Thumb touches each fingertip in turn', desc: 'Build dexterity with a simple thumb-to-finger rhythm.', how: 'The camera counts a touch when your thumb tip meets the right fingertip.' },
-    'fist-edge-palm': { name: 'Fist-Edge-Palm', short: 'Three shapes, one rhythm', desc: 'Hand on the table: fist, edge of the palm, flat palm — round and round.', how: 'Stand the phone on the table in front of your hands, camera facing them, so both hands are in the frame.' },
+    'fist-edge-palm': { name: 'Fist-Edge-Palm', short: 'Three shapes, one rhythm', desc: 'Hands up, palms to the screen: fist, edge of the hand, open palm — round and round.', how: 'Keep both hands in the frame. For the edge, turn your palms towards each other, little fingers to the camera.' },
     'rock-bunny': { name: 'Rock & Bunny', short: 'Opposite shapes, both hands', desc: 'A fist, then the bunny: index and middle finger up.', how: 'The camera checks which fingers are straight and which are bent.' },
-    'thumb-switch': { name: 'Thumb Switch', short: 'Thumbs up, then a closed fist', desc: 'Raise the thumb from a fist, then tuck it back.', how: 'Turn your hands sideways so the camera sees the thumb.' },
+    'thumb-switch': { name: 'Thumb Switch', short: 'Thumbs up, then a closed fist', desc: 'Raise the thumb from a fist, then tuck it back.', how: 'Hold your fists with the fingers facing the camera and lift the thumb up.' },
     'finger-fan': { name: 'Finger Fan', short: 'Spread your fingers, then close the gaps', desc: 'Open the fingers like a fan, then press them together.', how: 'Keep your palms towards the camera.' },
     'one-two': { name: 'One–Two', short: 'Switch between one and two fingers', desc: 'Index finger up, then index and middle finger up.', how: 'Keep the other fingers folded under the thumb.' },
   },

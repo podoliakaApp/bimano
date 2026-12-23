@@ -19,9 +19,9 @@ const fr: Dict = {
   },
   ex: {
     rings: { name: 'Anneaux', short: 'Le pouce touche chaque bout de doigt à tour de rôle', desc: 'De l’agilité sur un rythme simple : le pouce touche les autres doigts un par un.', how: 'La caméra compte un contact quand le bout du pouce rejoint le bon doigt.' },
-    'fist-edge-palm': { name: 'Poing-tranche-paume', short: 'Trois formes, un rythme', desc: 'Main sur la table : poing, tranche de la main, paume à plat — en boucle.', how: 'Posez le téléphone sur la table devant vos mains, caméra tournée vers elles, pour que les deux mains soient dans le cadre.' },
+    'fist-edge-palm': { name: 'Poing-tranche-paume', short: 'Trois formes, un rythme', desc: 'Les deux mains levées, paumes vers l’écran : poing, tranche de la main, paume ouverte — en boucle.', how: 'Gardez les deux mains dans le cadre. Pour la tranche, tournez les paumes l’une vers l’autre, auriculaires vers la caméra.' },
     'rock-bunny': { name: 'Poing et lapin', short: 'Des formes opposées, à deux mains', desc: 'Un poing, puis le lapin : index et majeur levés.', how: 'La caméra regarde quels doigts sont tendus et lesquels sont pliés.' },
-    'thumb-switch': { name: 'Pouce levé', short: 'Pouce en l’air, puis poing fermé', desc: 'Levez le pouce hors du poing, puis rentrez-le.', how: 'Tournez les mains de profil pour que la caméra voie le pouce.' },
+    'thumb-switch': { name: 'Pouce levé', short: 'Pouce en l’air, puis poing fermé', desc: 'Levez le pouce hors du poing, puis rentrez-le.', how: 'Tenez les poings, doigts vers la caméra, et levez le pouce.' },
     'finger-fan': { name: 'Éventail', short: 'Écartez les doigts, puis serrez-les', desc: 'Ouvrez les doigts en éventail, puis serrez-les bien.', how: 'Gardez les paumes face à la caméra.' },
     'one-two': { name: 'Un–deux', short: 'Passez d’un doigt à deux', desc: 'Index levé, puis index et majeur levés.', how: 'Le pouce tient les autres doigts repliés.' },
   },

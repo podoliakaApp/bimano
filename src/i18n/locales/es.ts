@@ -19,9 +19,9 @@ const es: Dict = {
   },
   ex: {
     rings: { name: 'Anillos', short: 'El pulgar toca cada yema por turnos', desc: 'Destreza con un ritmo sencillo: el pulgar toca los demás dedos uno a uno.', how: 'La cámara cuenta un toque cuando la punta del pulgar llega a la yema correcta.' },
-    'fist-edge-palm': { name: 'Puño-canto-palma', short: 'Tres formas, un ritmo', desc: 'Mano sobre la mesa: puño, canto de la mano, palma plana — en círculo.', how: 'Coloca el teléfono en la mesa frente a tus manos, con la cámara hacia ellas, para que ambas salgan en la imagen.' },
+    'fist-edge-palm': { name: 'Puño-canto-palma', short: 'Tres formas, un ritmo', desc: 'Las dos manos en alto, palmas hacia la pantalla: puño, canto de la mano, palma abierta — en círculo.', how: 'Mantén las dos manos en la imagen. En el canto, gira las palmas una hacia la otra, con los meñiques hacia la cámara.' },
     'rock-bunny': { name: 'Puño y conejo', short: 'Formas opuestas con las dos manos', desc: 'Un puño y luego el conejo: índice y corazón arriba.', how: 'La cámara mira qué dedos están estirados y cuáles doblados.' },
-    'thumb-switch': { name: 'Pulgar arriba', short: 'Pulgar arriba y luego puño cerrado', desc: 'Saca el pulgar del puño y vuelve a guardarlo.', how: 'Gira las manos de lado para que la cámara vea el pulgar.' },
+    'thumb-switch': { name: 'Pulgar arriba', short: 'Pulgar arriba y luego puño cerrado', desc: 'Saca el pulgar del puño y vuelve a guardarlo.', how: 'Mantén los puños con los dedos hacia la cámara y levanta el pulgar.' },
     'finger-fan': { name: 'Abanico', short: 'Separa los dedos y luego júntalos', desc: 'Abre los dedos en abanico y luego júntalos bien.', how: 'Mantén las palmas hacia la cámara.' },
     'one-two': { name: 'Uno–dos', short: 'Alterna entre uno y dos dedos', desc: 'Índice arriba, luego índice y corazón arriba.', how: 'El pulgar sujeta los demás dedos doblados.' },
   },

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import photoHands from './photo-hands.json';
+import type { ExerciseId } from '../src/core/types';
 import { classifyShape, classifyTouch } from '../src/core/classify';
 import { RepCounter, HOLD_MS, WRONG_HOLD_MS } from '../src/core/counter';
 import { medalFor, medalOf, newMedal, nextRule, recommended } from '../src/core/medals';
@@ -32,6 +34,13 @@ describe('exercises', () => {
 });
 
 describe('classifier', () => {
+  it('recognises real hands: landmarks MediaPipe found in the photos of the exercises', () => {
+    const pts = (a: number[][]) => a.map(([x, y, z]) => ({ x, y, z }));
+    for (const p of photoHands) {
+      const seen = classifyShape({ image: pts(p.image), world: pts(p.world) }, posesOf(getExercise(p.exercise as ExerciseId)));
+      expect(`${p.exercise}: ${seen}`).toBe(`${p.exercise}: ${p.pose}`);
+    }
+  });
   it('recognises shapes', () => {
     expect(classifyShape(hand({ ext: { I: false, M: false, R: false, P: false } }), ALL)).toBe('FIST');
     expect(classifyShape(hand({ ext: { I: false, M: false, R: false, P: false }, thumbOut: true }), ALL)).toBe('THUMB');
@@ -48,8 +57,8 @@ describe('classifier', () => {
     expect(classifyShape(hand({ rotate: -Math.PI / 2, width: 0.5 }), c)).toBe('EDGE');
     // fingers of an edge-on hand hide each other: one finger looking bent must not block it
     expect(classifyShape(hand({ rotate: Math.PI / 2, ext: { P: false } }), c)).toBe('EDGE');
-    // halfway: not counted either way without 3D data
-    expect(classifyShape(hand({ rotate: Math.PI / 4 }), c)).toBeNull();
+    // a palm that is merely tilted is still a palm
+    expect(classifyShape(hand({ rotate: Math.PI / 5 }), c)).toBe('PALM');
   });
   it('only answers with candidate poses', () => {
     const fistThumbOut = hand({ ext: { I: false, M: false, R: false, P: false }, thumbOut: true });

@@ -8,76 +8,80 @@ import type { HandObservation, Landmark, PoseId, TouchPose } from './types';
 export const THRESHOLDS = {
   touch: 0.25,
   release: 0.35,
-  straight: 0.84,
-  bent: 0.62,
-  thumbStraight: 0.8,
-  thumbOut: 0.55,
-  spread: 0.35,
-  closed: 0.2,
-  /** a finger counts as roughly open for flat-hand poses */
-  open: 0.75,
-  /** angle of the knuckle line (index base → pinky base) on the image, degrees from horizontal */
+  /** fingertip-to-wrist over middle-joint-to-wrist: straight fingers measure 1.25-1.55, curled ones 0.6-1.0 */
+  straight: 1.15,
+  bent: 1.08,
+  /** thumb tip to the base of the little finger, in palm widths: raised thumb 1.7-2.2, tucked 0.7-1.25 */
+  thumbOut: 1.5,
+  thumbIn: 1.4,
+  /** mean distance between neighbouring fingertips, in hand lengths: fan 0.46-0.64, closed 0.24-0.36 */
+  spread: 0.42,
+  closed: 0.37,
+  /** how far the palm is turned away from the camera: edge above 0.1, palm below -0.15 */
+  edgeTurn: 0,
+  palmTurn: -0.12,
+  /** a hand lying on its edge: angle of the knuckle line on the image, degrees from horizontal */
   edgeAngle: 55,
-  palmAngle: 35,
 };
 
 export const TIP: Record<TouchPose, number> = { I: 8, M: 12, R: 16, P: 20 };
-const CHAIN = { T: [1, 2, 3, 4], I: [5, 6, 7, 8], M: [9, 10, 11, 12], R: [13, 14, 15, 16], P: [17, 18, 19, 20] } as const;
-type Finger = keyof typeof CHAIN;
+const JOINTS = { I: [6, 8], M: [10, 12], R: [14, 16], P: [18, 20] } as const;
+type Finger = keyof typeof JOINTS;
+const FINGERS = ['I', 'M', 'R', 'P'] as const;
 
 const d3 = (a: Landmark, b: Landmark) => Math.hypot(a.x - b.x, a.y - b.y, (a.z ?? 0) - (b.z ?? 0));
 const d2 = (a: Landmark, b: Landmark) => Math.hypot(a.x - b.x, a.y - b.y);
 
-/** 1 = straight finger, ~0.4 = fully curled. Base-to-tip distance over the sum of segment lengths. */
-export function straightness(P: Landmark[], f: Finger): number {
-  const [a, b, c, t] = CHAIN[f].map((i) => P[i]);
-  const len = d3(a, b) + d3(b, c) + d3(c, t);
-  return len > 0 ? d3(a, t) / len : 0;
+/**
+ * How far a finger reaches: fingertip-to-wrist over middle-joint-to-wrist. Above 1 the finger is straight.
+ * Unlike the bend along the finger, it holds when a fist faces the camera and the curl points at the lens.
+ */
+export function reach(P: Landmark[], f: Finger): number {
+  const [mid, tip] = JOINTS[f];
+  return d3(P[tip], P[0]) / (d3(P[mid], P[0]) || 1);
 }
 
 /** Hand scale on the image: wrist to the base of the middle finger. */
 export const handScale = (P: Landmark[]) => d2(P[0], P[9]) || 1;
 
 export interface Features {
-  st: Record<'I' | 'M' | 'R' | 'P', number>;
-  ext: Record<'I' | 'M' | 'R' | 'P', boolean>;
-  bent: Record<'I' | 'M' | 'R' | 'P', boolean>;
-  /** fingers that are at least roughly straight */
-  open: number;
-  thumbOut: boolean;
+  reach: Record<Finger, number>;
+  ext: Record<Finger, boolean>;
+  bent: Record<Finger, boolean>;
+  thumb: number;
   gap: number;
-  /** knuckle line angle on the image: 0 = horizontal (palm flat on the table), 90 = vertical (hand on its edge) */
+  /** knuckle line angle on the image: 0 = horizontal, 90 = vertical */
   knuckleAngle: number;
-  /** palm normal from 3D landmarks, |x| share: near 1 = palm faces sideways (edge) */
-  sideways: number | null;
+  /** > 0 = the hand is seen edge-on, < 0 = the palm (or the back) faces the camera */
+  turn: number;
 }
 
 export function features(h: HandObservation): Features {
-  const P3 = h.world && h.world.length === 21 ? h.world : h.image;
+  const W = h.world && h.world.length === 21 ? h.world : h.image; // metric 3D points when the tracker gives them
   const P = h.image;
   const S = handScale(P);
-  const st = { I: straightness(P3, 'I'), M: straightness(P3, 'M'), R: straightness(P3, 'R'), P: straightness(P3, 'P') };
   const T = THRESHOLDS;
-  const ext = { I: st.I > T.straight, M: st.M > T.straight, R: st.R > T.straight, P: st.P > T.straight };
-  const bent = { I: st.I < T.bent, M: st.M < T.bent, R: st.R < T.bent, P: st.P < T.bent };
-  const thumbOut = straightness(P3, 'T') > T.thumbStraight && d2(P[4], P[5]) / S > T.thumbOut;
+  const r = {} as Features['reach'], ext = {} as Features['ext'], bent = {} as Features['bent'];
+  for (const f of FINGERS) {
+    r[f] = reach(W, f);
+    ext[f] = r[f] > T.straight;
+    bent[f] = r[f] < T.bent;
+  }
   const gap = (d2(P[8], P[12]) + d2(P[12], P[16]) + d2(P[16], P[20])) / 3 / S;
-  const open = (['I', 'M', 'R', 'P'] as const).filter((k) => st[k] > T.open).length;
   const knuckleAngle = (Math.atan2(Math.abs(P[17].y - P[5].y), Math.abs(P[17].x - P[5].x)) * 180) / Math.PI;
-  return { st, ext, bent, open, thumbOut, gap, knuckleAngle, sideways: palmSideways(h.world) };
+  return {
+    reach: r, ext, bent, gap, knuckleAngle,
+    thumb: d3(W[4], W[17]) / (d3(W[5], W[17]) || 1),
+    turn: palmSideways(W) - d2(P[5], P[17]) / S,
+  };
 }
 
-/**
- * Share of the palm normal that points left/right, from world landmarks (metres, camera axes).
- * The normal is the cross product of wrist→index base and wrist→pinky base.
- */
-function palmSideways(W: Landmark[] | undefined): number | null {
-  if (!W || W.length !== 21) return null;
-  const a = [W[5].x - W[0].x, W[5].y - W[0].y, (W[5].z ?? 0) - (W[0].z ?? 0)];
-  const b = [W[17].x - W[0].x, W[17].y - W[0].y, (W[17].z ?? 0) - (W[0].z ?? 0)];
+/** Share of the palm normal that points left/right: near 1 = the palm faces sideways. */
+function palmSideways(W: Landmark[]): number {
+  const v = (i: number) => [W[i].x - W[0].x, W[i].y - W[0].y, (W[i].z ?? 0) - (W[0].z ?? 0)];
+  const a = v(5), b = v(17);
   const n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  const len = Math.hypot(n[0], n[1], n[2]);
-  return len > 0 ? Math.abs(n[0]) / len : null;
+  return Math.abs(n[0]) / (Math.hypot(n[0], n[1], n[2]) || 1);
 }
 
 /**
@@ -86,37 +90,27 @@ function palmSideways(W: Landmark[] | undefined): number | null {
  * in an exercise that never asks for THUMB, and so on.
  */
 export function classifyShape(h: HandObservation, candidates: readonly PoseId[]): PoseId | null {
-  const f = features(h);
-  const has = (p: PoseId) => candidates.includes(p);
-  const { ext, bent } = f;
-  const allBent = bent.I && bent.M && bent.R && bent.P;
-  const allExt = ext.I && ext.M && ext.R && ext.P;
+  const T = THRESHOLDS;
+  const { ext, bent, gap, thumb, turn, knuckleAngle } = features(h);
+  const pick = (p: PoseId) => (candidates.includes(p) ? p : null);
+  const nExt = FINGERS.filter((f) => ext[f]).length;
+  const nBent = FINGERS.filter((f) => bent[f]).length;
 
-  if (allBent) {
-    if (has('THUMB') && f.thumbOut) return 'THUMB';
-    return has('FIST') ? 'FIST' : null;
+  if (nExt === 0 && nBent >= 3) {
+    if (!pick('THUMB')) return pick('FIST');
+    return thumb >= T.thumbOut ? 'THUMB' : thumb <= T.thumbIn ? pick('FIST') : null;
   }
-  if (has('BUNNY') && ext.I && ext.M && bent.R && bent.P) return 'BUNNY';
-  if (has('ONE') && ext.I && bent.M && bent.R && bent.P) return 'ONE';
-  if (allExt && (has('SPREAD') || has('CLOSED'))) {
-    if (f.gap >= THRESHOLDS.spread) return has('SPREAD') ? 'SPREAD' : null;
-    if (f.gap <= THRESHOLDS.closed) return has('CLOSED') ? 'CLOSED' : null;
-    return null;
+  // the ring and little fingers hide behind the thumb here: one of them clearly bent is enough
+  const outerDown = !ext.R && !ext.P && (bent.R || bent.P);
+  if (ext.I && ext.M && outerDown) return pick('BUNNY');
+  if (ext.I && bent.M && outerDown) return pick('ONE');
+
+  // Fingers of a hand on its edge hide each other, so three straight ones are enough for a flat hand.
+  if (nExt >= 3 && (pick('PALM') || pick('EDGE'))) {
+    if (knuckleAngle >= T.edgeAngle || turn >= T.edgeTurn) return pick('EDGE');
+    return turn <= T.palmTurn ? pick('PALM') : null;
   }
-  // Flat hand on the table. Seen by a phone standing in front, the knuckle line lies flat for the palm
-  // and stands up for the edge; its length barely changes, so the angle is what tells them apart.
-  // Fingers of a hand on its edge hide each other, so "roughly open" is enough here.
-  if ((has('PALM') || has('EDGE')) && f.open >= 3) {
-    const T = THRESHOLDS;
-    if (f.knuckleAngle >= T.edgeAngle) return has('EDGE') ? 'EDGE' : null;
-    if (f.knuckleAngle <= T.palmAngle) return has('PALM') ? 'PALM' : null;
-    // in between: let the 3D palm normal decide, when the tracker gives one
-    if (f.sideways !== null) {
-      if (f.sideways > 0.7) return has('EDGE') ? 'EDGE' : null;
-      if (f.sideways < 0.4) return has('PALM') ? 'PALM' : null;
-    }
-    return null;
-  }
+  if (nExt === 4) return gap >= T.spread ? pick('SPREAD') : gap <= T.closed ? pick('CLOSED') : null;
   return null;
 }
 

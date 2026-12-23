@@ -24,7 +24,7 @@ export interface StageSpec {
   show?: boolean;
 }
 /** Finger rings outside an exercise (introduction). */
-export const DEMO_STAGE: StageSpec = { stage: 'up', yaw: 0.6, idle: null, x: 0.084, fit: 0.2 };
+export const DEMO_STAGE: StageSpec = { stage: 'up', yaw: 0.45, idle: null, x: 0.1, fit: 0.19 };
 export const SHOW_STAGE: StageSpec = { stage: 'up', yaw: 0.25, idle: null, x: 0.097, fit: 0.215, show: true };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -34,7 +34,10 @@ const ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2);
 
 interface Chain { b: THREE.Object3D; flex: THREE.Vector3 | null }
 interface Hand {
+  /** which of the user's hands it stands for */
   side: Side;
+  /** which model it is: the hands are shown as a mirror image, so the user's right is played by the left model */
+  model: Side;
   arm: THREE.Object3D;
   place: THREE.Group;
   mat: THREE.MeshPhysicalMaterial;
@@ -47,7 +50,6 @@ interface Hand {
   palm0: THREE.Vector3;
   adAng: Record<Fk, number>;
   taAng: number;
-  lift: Partial<Record<PoseId, number>>;
   poses: Partial<Record<PoseId, HP>>;
   cur: HP;
   from: HP | null;
@@ -57,6 +59,9 @@ interface Hand {
   ring: THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial>;
   snap: boolean;
 }
+
+/** The scanned thumb droops at both joints, like a beak; these turns (radians, towards the fingers) make it straight. */
+export const THUMB_STRAIGHT = [0.15, 0.45];
 
 const rq = new THREE.Quaternion(), acc = new THREE.Quaternion(), tv = V(), tv2 = V();
 
@@ -78,8 +83,12 @@ function chainRot(ch: Chain[], ops: [number, THREE.Vector3 | null, number][]) {
 
 function apply(h: Hand, p: HP, noUpdate = false) {
   for (const [b, r] of h.rest) { b.position.copy(r.p); b.quaternion.copy(r.q); }
-  const s = h.side === 'R' ? 1 : -1;
-  chainRot(h.chains.T, [[0, h.palmL, (p.ta || 0) * h.taAng], [0, h.upL, p.o * s], [0, null, p.f1], [1, null, p.f2], [2, null, p.f2 * 0.9]]);
+  const s = h.model === 'R' ? 1 : -1;
+  chainRot(h.chains.T, [
+    [0, h.palmL, (p.ta || 0) * h.taAng], [0, h.upL, p.o * s], [0, null, p.f1],
+    [1, h.palmL, THUMB_STRAIGHT[0] * s], [1, null, p.f2],
+    [2, h.palmL, THUMB_STRAIGHT[1] * s], [2, null, p.f2 * 0.9],
+  ]);
   for (const k of FK) {
     const c = p.c[k] || 0, a = (p.ad || 0) * h.adAng[k];
     if (c || a) chainRot(h.chains[k], [[1, h.palmL, a], [1, null, c * 0.72], [2, null, c], [3, null, c * 0.62]]);
@@ -158,15 +167,7 @@ const lerpPose = (a: HP, b: HP, t: number): HP => {
   return r;
 };
 
-/* where each hand lives: upright in the air, lying on a table seen from above-front, or turned sideways */
-const QFLAT = new THREE.Quaternion().setFromAxisAngle(V(0, 1, -1).normalize(), Math.PI);
-const TILT = 0.72, QT = new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), TILT), TN = V(0, 1, 0).applyQuaternion(QT), TABLE_O = V(0, -0.045, 0);
-const tq = new THREE.Quaternion(), tq2 = new THREE.Quaternion(), te = new THREE.Euler(), tp = V();
-function tableQ(side: Side, pose: PoseId | null, out: THREE.Quaternion) {
-  const s = side === 'R' ? 1 : -1;
-  tq2.setFromAxisAngle(V(0, 0, 1), pose === 'EDGE' ? -s * Math.PI / 2 : 0);
-  return out.copy(QT).multiply(tq2).multiply(QFLAT);
-}
+const tq = new THREE.Quaternion(), te = new THREE.Euler(), tp = V();
 
 export interface AssetUrls { right: string; left: string; skinA: string; skinB: string }
 export const DEFAULT_ASSETS: AssetUrls = {
@@ -186,7 +187,6 @@ export class HandsView {
   private H: Partial<Record<Side, Hand>> = {};
   private pending: Partial<Record<Side, PoseId | null>> = {};
   private spec: StageSpec = DEMO_STAGE;
-  private table: { grp: THREE.Group; surf: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; shad: THREE.Mesh<THREE.PlaneGeometry, THREE.ShadowMaterial>; k: number } | null = null;
   private host: HTMLElement | null = null;
   private ro: ResizeObserver | null = null;
   private raf = 0;
@@ -255,32 +255,30 @@ export class HandsView {
       return t;
     });
     const [r, l, ta, tb] = await Promise.all([loader.loadAsync(a.right), loader.loadAsync(a.left), tex(a.skinA), tex(a.skinB)]);
-    for (const [g, s] of [[r, 'R'], [l, 'L']] as const) {
-      const h = this.buildHand(g.scene, s, ta, tb);
+    for (const [g, s] of [[l, 'R'], [r, 'L']] as const) {
+      const h = this.buildHand(g.scene, s, s === 'R' ? 'L' : 'R', ta, tb);
       this.H[s] = h;
       for (const k of FK) h.poses[k] = solveTouch(h, k);
       const CU = 1.72, CB = 1.62;
       h.poses.OPEN = clone(OPEN);
       h.poses.FIST = solveHold(h, { I: CU, M: CU, R: CU, P: CU }, 0.6, ['I', 'M'], 0.5);
-      h.poses.EDGE = { o: 0, f1: -0.3, f2: 0.05, ta: 1, ad: 1, c: { I: 0.04, M: 0.04, R: 0.05, P: 0.06 } };
-      h.poses.PALM = { o: -0.1, f1: -0.05, f2: 0.05, ta: 0.35, ad: 0.85, c: { I: 0.04, M: 0.04, R: 0.05, P: 0.06 } };
+      h.poses.EDGE = { o: 0, f1: 0, f2: 0.05, ta: 0.7, ad: 1, c: { I: 0.04, M: 0.04, R: 0.05, P: 0.06 } };
+      h.poses.PALM = { o: -0.1, f1: -0.05, f2: 0.05, ta: 0.25, ad: 0.8, c: { I: 0.04, M: 0.04, R: 0.05, P: 0.06 } };
       h.poses.BUNNY = solveHold(h, { I: 0, M: 0, R: CB, P: CB }, -0.1, ['R', 'P'], 0.9);
       h.poses.ONE = solveHold(h, { I: 0, M: CB, R: CB, P: CB }, 0.1, ['M', 'R'], 0.9);
-      h.poses.THUMB = { o: -0.25, f1: -0.35, f2: -0.15, ta: 0, ad: 0.6, c: { I: CU, M: CU, R: CU, P: CU } };
+      h.poses.THUMB = { o: -0.1, f1: -0.1, f2: -0.05, ta: 0, ad: 0.6, c: { I: CU, M: CU, R: CU, P: CU } };
       h.poses.SPREAD = { o: -0.35, f1: -0.25, f2: 0, ta: 0, ad: -0.9, c: { I: 0, M: 0, R: 0, P: 0 } };
-      h.poses.CLOSED = { o: -0.1, f1: -0.05, f2: 0.05, ta: 0.6, ad: 1, c: { I: 0.03, M: 0.03, R: 0.04, P: 0.05 } };
-      for (const k of ['FIST', 'EDGE', 'PALM'] as const) this.computeLift(h, k);
+      h.poses.CLOSED = { o: -0.1, f1: -0.05, f2: 0.05, ta: 0.6, ad: 1.25, c: { I: 0.03, M: 0.03, R: 0.04, P: 0.05 } };
       apply(h, OPEN);
       h.snap = true;
     }
-    this.table = this.makeTable();
     this.applyBody();
     this.paintTone();
     this.applyDim();
     for (const s of ['L', 'R'] as const) if (s in this.pending) this.setPose(s, this.pending[s] ?? null);
   }
 
-  private buildHand(model: THREE.Object3D, side: Side, ta: THREE.Texture, tb: THREE.Texture): Hand {
+  private buildHand(model: THREE.Object3D, side: Side, modelSide: Side, ta: THREE.Texture, tb: THREE.Texture): Hand {
     const bones: Record<string, THREE.Object3D> = {};
     let mesh: THREE.SkinnedMesh | null = null;
     model.traverse((o) => {
@@ -299,7 +297,7 @@ export class HandsView {
     const wp = (n: string) => bones[n].getWorldPosition(V());
     const W = wp('wrist'), M = wp('middle-finger-phalanx-proximal'), I = wp('index-finger-phalanx-proximal'), P = wp('pinky-finger-phalanx-proximal');
     const u = M.clone().sub(W).normalize(), t0 = I.clone().sub(P), t = t0.sub(u.clone().multiplyScalar(t0.dot(u))).normalize();
-    const ts = V(side === 'R' ? 1 : -1, 0, 0), up = V(0, 1, 0);
+    const ts = V(modelSide === 'R' ? 1 : -1, 0, 0), up = V(0, 1, 0);
     const mb = new THREE.Matrix4().makeBasis(t, u, t.clone().cross(u)), wb = new THREE.Matrix4().makeBasis(ts, up, ts.clone().cross(up));
     orient.quaternion.setFromRotationMatrix(wb.multiply(mb.clone().transpose()));
     orient.updateMatrixWorld(true);
@@ -338,70 +336,20 @@ export class HandsView {
     ring.renderOrder = 5;
     this.scene.add(ring);
     return {
-      side, arm, place, mat, rest, chains, tips, bones, palmL, upL, palm0, adAng, taAng,
-      lift: {}, poses: {}, cur: clone(OPEN), from: null, to: null, t0: 0, pose: null, ring, snap: false,
+      side, model: modelSide, arm, place, mat, rest, chains, tips, bones, palmL, upL, palm0, adAng, taAng,
+      poses: {}, cur: clone(OPEN), from: null, to: null, t0: 0, pose: null, ring, snap: false,
     };
   }
 
+  /** Hands stand upright, palms to the viewer and thumbs to each other: what the user sees in a mirror (and in the camera). */
   private targetPlace(h: Hand, pose: PoseId | null, outQ: THREE.Quaternion, outP: THREE.Vector3) {
     const E = this.spec, s = h.side === 'R' ? 1 : -1;
-    if (E.stage === 'up') {
-      const back = E.show && s > 0;
-      outQ.setFromEuler(te.set(back ? -0.1 : 0.1, -s * E.yaw + (back ? Math.PI : 0), 0, 'YXZ'));
-      outP.set(s * E.x, E.show ? 0.018 : -0.04, 0);
-      return;
-    }
-    if (E.stage === 'side') {
-      // thumbs-up: turn the hand so the thumb points up and the fingers curl towards the centre
-      outQ.setFromEuler(te.set(0.1, -s * E.yaw, s * Math.PI / 2, 'YXZ'));
-      outP.set(s * E.x, -0.025, 0);
-      return;
-    }
-    tableQ(h.side, pose, outQ);
-    const sc = (h.place.scale.x + h.place.scale.y + h.place.scale.z) / 3;
-    // PALM needs the room between the hands for the thumbs; the narrower poses move in
-    const x = E.x - (pose === 'EDGE' ? 0.03 : pose === 'FIST' ? 0.018 : 0);
-    outP.set(s * x, (h.lift[pose ?? 'PALM'] ?? 0.02) * sc, 0).applyQuaternion(QT).add(TABLE_O);
-  }
-
-  private computeLift(h: Hand, pose: PoseId) {
-    apply(h, h.poses[pose]!);
-    const sv = h.place.scale.clone(), qv = h.place.quaternion.clone(), pv = h.place.position.clone();
-    h.place.scale.set(1, 1, 1);
-    tableQ(h.side, pose, h.place.quaternion);
-    h.place.position.set(0, 0, 0);
-    h.place.updateMatrixWorld(true);
-    let mn = 1e9;
-    for (const b of h.rest.keys()) mn = Math.min(mn, b.getWorldPosition(V()).dot(TN));
-    h.place.scale.copy(sv); h.place.quaternion.copy(qv); h.place.position.copy(pv);
-    h.place.updateMatrixWorld(true);
-    h.lift[pose] = -mn + (pose === 'FIST' ? 0.012 : 0.0095);
-  }
-
-  private makeTable() {
-    const grp = new THREE.Group();
-    grp.quaternion.copy(QT);
-    grp.position.copy(TABLE_O);
-    this.scene.add(grp);
-    const c = document.createElement('canvas');
-    c.width = 512; c.height = 352;
-    const g = c.getContext('2d')!;
-    g.filter = 'blur(10px)';
-    g.fillStyle = '#fff';
-    g.beginPath();
-    g.roundRect(26, 26, 460, 300, 40);
-    g.fill();
-    const surf = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.34),
-      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0, depthWrite: false, color: 0xd6f3f5 }));
-    surf.rotation.x = -Math.PI / 2;
-    grp.add(surf);
-    const shad = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.34), new THREE.ShadowMaterial({ opacity: 0, color: 0x062a30 }));
-    shad.rotation.x = -Math.PI / 2;
-    shad.position.y = 0.0005;
-    shad.receiveShadow = true;
-    grp.add(shad);
-    grp.visible = false;
-    return { grp, surf, shad, k: 0 };
+    let yaw = E.yaw, roll = 0, pitch = 0.1;
+    if (pose === 'EDGE') yaw = 1.4; // the little-finger side comes to the front, the palm turns inwards
+    if (E.stage === 'tilt') roll = 0.42; // leaning outwards points the thumb straight up
+    if (E.show && s > 0) { yaw += Math.PI; pitch = -pitch; }
+    outQ.setFromEuler(te.set(pitch, -s * yaw, -s * roll, 'ZXY'));
+    outP.set(s * E.x, E.show ? 0.018 : -0.04, 0);
   }
 
   /* ---------- public API ---------- */
@@ -419,6 +367,7 @@ export class HandsView {
 
   setStage(spec: StageSpec) {
     this.spec = spec;
+    this.applyBody();
     this.frame();
     for (const s of ['L', 'R'] as const) this.setPose(s, null);
   }
@@ -435,6 +384,21 @@ export class HandsView {
     this.wake();
   }
 
+  /** Finishes every transition at once and draws a single frame (pose lab, tests). */
+  still() {
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    const now = performance.now() + 1000;
+    for (const h of Object.values(this.H)) h!.snap = true;
+    this.until = now + 5000;
+    this.last = 0;
+    for (const h of Object.values(this.H)) h!.ring.material.opacity = 0;
+    this.loop(now);
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    this.until = 0;
+  }
+
   /** Light mode: lower resolution and no soft shadows, for the small stage over the camera. */
   setLight(on: boolean) {
     if (!this.renderer || this.light === on) return;
@@ -448,7 +412,14 @@ export class HandsView {
   /** In "one hand" mode the left hand is shown faded. */
   setDimLeft(on: boolean) { this.dimLeft = on; this.applyDim(); }
 
-  private applyBody() { for (const h of Object.values(this.H)) h!.place.scale.set(...BODY[this.body]); this.wake(); }
+  private applyBody() {
+    for (const h of Object.values(this.H)) {
+      h!.place.scale.set(...BODY[this.body]);
+      // the hand shown from the back is mirrored, so that its thumb points inwards too
+      if (this.spec.show && h!.side === 'R') h!.place.scale.x *= -1;
+    }
+    this.wake();
+  }
   private applyDim() { if (this.H.L) this.H.L.mat.opacity = this.dimLeft ? 0.35 : 1; this.wake(); }
   private paintTone() {
     for (const h of Object.values(this.H)) {
@@ -502,8 +473,8 @@ export class HandsView {
     const half = Math.max(D * Math.tan(Math.PI / 12), spec.fit / cam.aspect); // half the visible height
     cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(half / D));
     // in tall frames look higher, so that the cut ends of the forearms stay below the edge
-    const floor = spec.show ? -0.14 : spec.stage === 'table' ? -0.116 : -0.2;
-    cam.position.y = Math.max(0.02, floor + half);
+    const floor = spec.show ? -0.14 : spec.stage === 'tilt' ? -0.125 : -0.18;
+    cam.position.y = Math.max(spec.show ? 0.02 : -0.03, floor + half);
     cam.lookAt(0, cam.position.y, 0);
     cam.updateProjectionMatrix();
     this.wake();
@@ -521,14 +492,6 @@ export class HandsView {
       this.targetPlace(h, h.pose, tq, tp);
       if (h.snap) { h.place.quaternion.copy(tq); h.place.position.copy(tp); h.snap = false; }
       else { h.place.quaternion.slerp(tq, kq); h.place.position.lerp(tp, kq); }
-    }
-    const t = this.table;
-    if (t) {
-      const want = this.spec.stage === 'table' ? 1 : 0;
-      t.k += (want - t.k) * kq;
-      t.surf.material.opacity = 0.2 * t.k;
-      t.shad.material.opacity = 0.38 * t.k;
-      t.grp.visible = t.k > 0.01;
     }
     for (const s of ['L', 'R'] as const) {
       const h = this.H[s];
