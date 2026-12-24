@@ -13,6 +13,7 @@ import { useApp } from '../state';
 import { stepLabel, medalReq } from '../text';
 import { usePlayer } from '../usePlayer';
 import { success } from '../../services/feedback';
+import { useKeepAwake } from '../../services/keepAwake';
 
 /** Practices without the camera after which we suggest checking with it. */
 const NUDGE_AFTER = 3;
@@ -45,6 +46,8 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
     maxSteps: unlocked ? undefined : n,
     onLimit: () => { setPlaying(false); setNote(t('exercise.previewEnd')); openPaywall(); },
   });
+
+  useKeepAwake(playing); // on pause the phone may sleep as usual
 
   useEffect(() => { warmUpTracker(); }, []);
 

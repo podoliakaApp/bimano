@@ -7,6 +7,7 @@ import { best } from '../../core/stats';
 import type { CheckKind, ExerciseId, Hands, Mode, Session, Side } from '../../core/types';
 import { useI18n } from '../../i18n';
 import { success } from '../../services/feedback';
+import { useKeepAwake } from '../../services/keepAwake';
 import { isTablet, lockApp, lockCamera } from '../../services/orientation';
 import { TrackerError, type TrackerErrorCode, type TrackerFrame } from '../../tracking/HandTracker';
 import { WebHandTracker } from '../../tracking/WebHandTracker';
@@ -87,6 +88,8 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
   const shown = useRef('');
   const okUntil = useRef(0);
   const missUntil = useRef<Record<Side, number>>({ L: 0, R: 0 });
+
+  useKeepAwake(phase !== 'error');
 
   useEffect(() => {
     lockCamera();
