@@ -21,6 +21,8 @@ export interface Settings {
   onboardingDone: boolean;
   /** tablets: the side menu is folded away */
   menuHidden: boolean;
+  /** local day (see dayKey) when the result screen last offered Pro */
+  proOfferDay: string | null;
   lastMode: Partial<Record<ExerciseId, Mode>>;
   lastTempo: Partial<Record<ExerciseId, number>>;
 }
@@ -38,6 +40,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reminderDays: [1, 2, 3, 4, 5, 6, 7],
   onboardingDone: false,
   menuHidden: false,
+  proOfferDay: null,
   lastMode: {},
   lastTempo: {},
 };

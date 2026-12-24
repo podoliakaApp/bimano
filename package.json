@@ -13,9 +13,9 @@
     "assets": "node scripts/copy-mediapipe.mjs",
     "fetch-model": "node scripts/fetch-model.mjs",
     "postinstall": "node scripts/copy-mediapipe.mjs",
-    "sync": "npm run build && cap sync",
-    "ios": "npm run build && cap sync ios && cap open ios",
-    "sync:android": "npm run build && cap sync android",
+    "sync": "npm run fetch-model && npm run build && cap sync",
+    "ios": "npm run fetch-model && npm run build && cap sync ios && cap open ios",
+    "sync:android": "npm run fetch-model && npm run build && cap sync android",
     "android": "npm run sync:android && cap open android"
   },
   "dependencies": {

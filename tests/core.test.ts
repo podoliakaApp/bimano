@@ -5,7 +5,7 @@ import { classify, classifyShape, classifyTouch } from '../src/core/classify';
 import { RepCounter, HOLD_MS, WRONG_HOLD_MS } from '../src/core/counter';
 import { medalFor, medalOf, newMedal, nextRule, recommended } from '../src/core/medals';
 import { EXERCISES, getExercise, posesOf, stepAt } from '../src/core/exercises';
-import { best, isTraining, isWorthSaving, lastDays, reachedGoal, streak } from '../src/core/stats';
+import { best, isTraining, isWorthSaving, lastDays, offerProAfter, reachedGoal, streak } from '../src/core/stats';
 import type { Session } from '../src/core/types';
 import { resolveLanguage, systemLanguage } from '../src/i18n/resolve';
 import { reminderPlan } from '../src/services/reminder';
@@ -293,5 +293,19 @@ describe('Pro in test builds', () => {
     expect(proUnlockedForTests({ switchOn: true, devServer: true, debuggable: false })).toBe(true);
     expect(proUnlockedForTests({ switchOn: true, devServer: false, debuggable: false })).toBe(false);
     expect(proUnlockedForTests({ switchOn: false, devServer: true, debuggable: true })).toBe(false);
+  });
+});
+
+describe('Pro offer on the result screen', () => {
+  const base = { isPro: false, saved: true, sessions: 3, lastShown: null, today: '2026-12-24' };
+  it('starts with the third saved session', () => {
+    expect(offerProAfter({ ...base, sessions: 2 })).toBe(false);
+    expect(offerProAfter(base)).toBe(true);
+    expect(offerProAfter({ ...base, saved: false })).toBe(false);
+  });
+  it('shows at most once a day and never to Pro users', () => {
+    expect(offerProAfter({ ...base, lastShown: '2026-12-24' })).toBe(false);
+    expect(offerProAfter({ ...base, lastShown: '2026-12-23' })).toBe(true);
+    expect(offerProAfter({ ...base, isPro: true })).toBe(false);
   });
 });

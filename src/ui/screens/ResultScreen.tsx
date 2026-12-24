@@ -1,6 +1,7 @@
+import { useEffect, useState } from 'react';
 import { newMedal, nextRule, type Medal } from '../../core/medals';
 import { getExercise } from '../../core/exercises';
-import { accuracy, streak } from '../../core/stats';
+import { accuracy, dayKey, offerProAfter, streak } from '../../core/stats';
 import type { Session } from '../../core/types';
 import { useI18n } from '../../i18n';
 import { Icon } from '../components/Icon';
@@ -11,7 +12,10 @@ import { pct, sec, medalReq } from '../text';
 
 export function ResultScreen({ session, prevBest, prevMedal, saved }: { session: Session; prevBest: number | null; prevMedal: Medal | null; saved: boolean }) {
   const { t, lang } = useI18n();
-  const { sessions, replace, setTab } = useApp();
+  const { sessions, replace, setTab, isPro, openPaywall, settings, update } = useApp();
+  // decided once, so the card does not vanish when the day is marked as used
+  const [offer] = useState(() => offerProAfter({ isPro, saved, sessions: sessions.length, lastShown: settings.proOfferDay, today: dayKey(Date.now()) }));
+  useEffect(() => { if (offer) update({ proOfferDay: dayKey(Date.now()) }); }, [offer, update]);
   const earned = saved ? newMedal(prevMedal, session) : null;
   const goal = nextRule(earned ?? prevMedal);
   const newBest = saved && session.correct > 0 && (prevBest === null || session.correct > prevBest);
@@ -52,6 +56,16 @@ export function ResultScreen({ session, prevBest, prevMedal, saved }: { session:
             <span className="text-ink-2">{medalReq(t, goal, getExercise(session.exerciseId))}</span>
           </span>
         </Card>
+      )}
+      {offer && !isPro && (
+        <button onClick={openPaywall} className="mt-3 flex items-center gap-3 rounded-[22px] bg-brand-soft p-4 text-left text-brand-ink">
+          <Icon name="sparkle" size={24} className="shrink-0" />
+          <span className="min-w-0 flex-1 text-[14px] leading-snug">
+            <span className="block font-semibold">{t('pro.title')}</span>
+            <span>{t('pro.subtitle')}</span>
+          </span>
+          <Icon name="chevron" size={18} className="shrink-0" />
+        </button>
       )}
       {!saved && <p className="mt-3 text-center text-[14px] text-ink-2">{t(session.correct ? 'result.tooShort' : 'result.noSteps')}</p>}
       <div className="mt-auto flex gap-3 pt-8">

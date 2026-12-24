@@ -7,7 +7,7 @@ dist/
 # generated at install time from node_modules/@mediapipe/tasks-vision
 public/mediapipe/wasm/
 # downloaded by `npm run fetch-model` (Apache-2.0, Google)
-public/mediapipe/hand_landmarker.task
+public/mediapipe/hand_landmarker.task*
 # native build outputs
 ios/App/build/
 ios/DerivedData/

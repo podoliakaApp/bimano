@@ -11,6 +11,10 @@ export const reachedGoal = (s: Outcome) => s.withCamera && s.correct >= GOAL_STE
 export const isTraining = (s: Outcome) => !s.withCamera || s.correct > 0;
 export const isWorthSaving = (s: Outcome) => reachedGoal(s) || (isTraining(s) && s.durationSec >= MIN_SESSION_SEC);
 
+/** The Pro offer on the result screen: from the third saved session on, at most once a day. */
+export const offerProAfter = (o: { isPro: boolean; saved: boolean; sessions: number; lastShown: string | null; today: string }) =>
+  !o.isPro && o.saved && o.sessions >= 3 && o.lastShown !== o.today;
+
 /** Local calendar day key, e.g. "2026-12-20". */
 export function dayKey(t: number | Date): string {
   const d = new Date(t);
