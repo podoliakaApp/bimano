@@ -70,6 +70,7 @@ const de: Dict = {
     goal: 'Ziel: {n} richtige Schritte',
     finish: 'Beenden',
     swap: 'Hände tauschen',
+    zoom: 'Kamerazoom',
     getReady: 'Mach dich bereit',
     turn: 'Drehe das Telefon quer und stelle es auf',
   },

@@ -13,6 +13,8 @@ export interface Settings {
   haptics: boolean;
   /** fingertip dots over the camera picture */
   dots: boolean;
+  /** camera check: show the whole camera frame instead of filling the screen */
+  cameraWide: boolean;
   reminder: boolean;
   /** local time, HH:MM */
   reminderTime: string;
@@ -35,6 +37,7 @@ export const DEFAULT_SETTINGS: Settings = {
   metronome: true,
   haptics: true,
   dots: true,
+  cameraWide: false,
   reminder: false,
   reminderTime: '19:00',
   reminderDays: [1, 2, 3, 4, 5, 6, 7],

@@ -68,6 +68,7 @@ const en = {
     goal: 'Goal: {n} correct steps',
     finish: 'Finish',
     swap: 'Swap hands',
+    zoom: 'Camera zoom',
     getReady: 'Get ready',
     turn: 'Turn your phone sideways and prop it up',
   },

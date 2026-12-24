@@ -5,6 +5,7 @@ import { classify, classifyShape, classifyTouch } from '../src/core/classify';
 import { RepCounter, HOLD_MS, WRONG_HOLD_MS } from '../src/core/counter';
 import { medalFor, medalOf, newMedal, nextRule, recommended } from '../src/core/medals';
 import { EXERCISES, getExercise, posesOf, stepAt } from '../src/core/exercises';
+import { wideFactor } from '../src/core/framing';
 import { best, isTraining, isWorthSaving, lastDays, offerProAfter, reachedGoal, streak } from '../src/core/stats';
 import type { Session } from '../src/core/types';
 import { resolveLanguage, systemLanguage } from '../src/i18n/resolve';
@@ -307,5 +308,16 @@ describe('Pro offer on the result screen', () => {
     expect(offerProAfter({ ...base, lastShown: '2026-12-24' })).toBe(false);
     expect(offerProAfter({ ...base, lastShown: '2026-12-23' })).toBe(true);
     expect(offerProAfter({ ...base, isPro: true })).toBe(false);
+  });
+});
+
+describe('camera zoom', () => {
+  it('tells how much smaller the whole frame is shown', () => {
+    expect(wideFactor(20 / 9, 4 / 3)).toBeCloseTo(0.6); // phone on its side
+    expect(wideFactor(9 / 20, 3 / 4)).toBeCloseTo(0.6); // the same upright
+  });
+  it('offers nothing when the frame already fits', () => {
+    expect(wideFactor(4 / 3, 4 / 3)).toBeNull();
+    expect(wideFactor(NaN, 4 / 3)).toBeNull();
   });
 });

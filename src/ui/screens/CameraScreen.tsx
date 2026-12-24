@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { classify, features } from '../../core/classify';
 import { RepCounter, GOAL_STEPS } from '../../core/counter';
 import { getExercise, posesOf } from '../../core/exercises';
+import { wideFactor } from '../../core/framing';
 import { medalFor } from '../../core/medals';
 import { best } from '../../core/stats';
 import type { CheckKind, ExerciseId, Hands, Mode, Session, Side } from '../../core/types';
@@ -64,7 +65,7 @@ function drawTips(c: HTMLCanvasElement, hands: Hands, mark: (side: Side) => Mark
 
 export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; tempo: number }) {
   const { t, lang } = useI18n();
-  const { settings, sessions, saveSession, replace, pop } = useApp();
+  const { settings, update, sessions, saveSession, replace, pop } = useApp();
   const ex = getExercise(id);
   const tracker = useMemo(() => new WebHandTracker(mode === 'one' ? 1 : 2), []);
   const counter = useMemo(() => new RepCounter(ex, mode), [ex, mode]);
@@ -79,6 +80,9 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
   const [flash, setFlash] = useState(0);
   const [miss, setMiss] = useState(0);
   const [swap, setSwap] = useState(false);
+  /** how much smaller the picture gets when the whole camera frame is shown; null = nothing is hidden */
+  const [factor, setFactor] = useState<number | null>(null);
+  const wide = settings.cameraWide && factor !== null;
   /** tapping the pace tile shows how fast recognition runs on this phone */
   const [showSpeed, setShowSpeed] = useState(false);
   const speedText = useRef<HTMLParagraphElement>(null);
@@ -119,7 +123,6 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
 
   useEffect(() => {
     const v = tracker.video;
-    v.className = 'absolute inset-0 size-full object-cover -scale-x-100';
     videoBox.current?.prepend(v);
     let lost = 0, dark = 0, live = true;
     tracker.start((f) => {
@@ -156,6 +159,22 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
 
   useEffect(() => { tracker.swap = swap; }, [tracker, swap]);
 
+  useEffect(() => {
+    tracker.video.className = cx('absolute inset-0 size-full -scale-x-100', wide ? 'object-contain' : 'object-cover');
+  }, [tracker, wide]);
+
+  // the frame's shape is known once the camera runs, and both shapes change when the device is turned
+  useEffect(() => {
+    const v = tracker.video, box = videoBox.current;
+    if (!box) return;
+    const measure = () => setFactor(v.videoWidth ? wideFactor(box.clientWidth / box.clientHeight, v.videoWidth / v.videoHeight) : null);
+    const seen = new ResizeObserver(measure);
+    seen.observe(box);
+    v.addEventListener('resize', measure);
+    v.addEventListener('loadedmetadata', measure);
+    return () => { seen.disconnect(); v.removeEventListener('resize', measure); v.removeEventListener('loadedmetadata', measure); };
+  }, [tracker]);
+
   function finish() {
     if (finished.current) return;
     finished.current = true;
@@ -179,7 +198,7 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
   return (
     <div className="fixed inset-0 z-30 flex flex-col bg-black text-white">
       <div ref={videoBox} className="absolute inset-0">
-        <canvas ref={overlay} className="pointer-events-none absolute inset-0 size-full object-cover -scale-x-100" />
+        <canvas ref={overlay} className={cx('pointer-events-none absolute inset-0 size-full -scale-x-100', wide ? 'object-contain' : 'object-cover')} />
       </div>
       <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/70" />
 
@@ -244,9 +263,21 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
           </>
         )}
         </div>
-        <div className="flex shrink-0 gap-3">
+        <div className="flex shrink-0 flex-col items-center gap-3">
+        {factor !== null && phase !== 'error' && (
+          <div role="radiogroup" aria-label={t('camera.zoom')} className="flex rounded-full bg-black/45 p-1">
+            {[true, false].map((w) => (
+              <button key={String(w)} role="radio" aria-checked={wide === w} onClick={() => update({ cameraWide: w })}
+                className={cx('min-h-11 min-w-14 rounded-full px-3 text-[15px] font-bold tabular-nums', wide === w ? 'bg-white text-ink' : 'text-white')}>
+                {(w ? factor : 1).toLocaleString(lang, { maximumFractionDigits: 1 })}×
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="flex w-full gap-3">
           <Button variant="secondary" icon="swap" onClick={() => setSwap((x) => !x)} className="border-white/20 bg-white/15 text-white">{t('camera.swap')}</Button>
           <Button onClick={finish} className="portrait:flex-1">{t('camera.finish')}</Button>
+        </div>
         </div>
       </div>
 
