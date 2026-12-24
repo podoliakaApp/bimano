@@ -13,6 +13,7 @@ public class MainActivity extends BridgeActivity {
         if (getResources().getConfiguration().smallestScreenWidthDp >= 600) {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         }
+        registerPlugin(AppSettingsPlugin.class); // before super, which starts the bridge
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

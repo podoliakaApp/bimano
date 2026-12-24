@@ -7,6 +7,7 @@ import { medalFor } from '../../core/medals';
 import { best } from '../../core/stats';
 import type { CheckKind, ExerciseId, Hands, Mode, Session, Side } from '../../core/types';
 import { useI18n } from '../../i18n';
+import { canOpenAppSettings, openAppSettings } from '../../services/appSettings';
 import { success } from '../../services/feedback';
 import { useKeepAwake } from '../../services/keepAwake';
 import { isTablet, lockApp, lockCamera } from '../../services/orientation';
@@ -77,6 +78,9 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
   const [status, setStatus] = useState(t('camera.requesting'));
   const [error, setError] = useState<TrackerErrorCode | null>(null);
   const [count, setCount] = useState(COUNTDOWN);
+  /** grows when the camera is started again after a visit to the system settings */
+  const [attempt, setAttempt] = useState(0);
+  const inSettings = useRef(false);
   const [, redraw] = useState(0);
   const [hint, setHint] = useState<string | null>(null);
   const [flash, setFlash] = useState(0);
@@ -149,6 +153,20 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
       setPhase('error');
     });
     return () => { live = false; tracker.stop(); v.remove(); };
+  }, [attempt]);
+
+  // Back from the settings: try the camera again. Only after our button: the system's permission dialog
+  // may hide the page too, and trying again then would ask in a circle.
+  useEffect(() => {
+    const back = () => {
+      if (document.visibilityState !== 'visible' || !inSettings.current) return;
+      inSettings.current = false;
+      setError(null);
+      setPhase('starting');
+      setAttempt((n) => n + 1);
+    };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
   }, []);
 
   const wideRef = useRef(wide);
@@ -247,25 +265,29 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
           <div className="mb-4 rounded-2xl bg-black/60 p-4 text-[16px]">
             <p className="font-semibold">{error === 'denied' ? t('camera.denied') : error === 'model' ? t('camera.modelMissing') : t('camera.unsupported')}</p>
             {error === 'denied' && <p className="mt-1 text-[14px] opacity-85">{t('camera.deniedHint')}</p>}
+            {error === 'denied' && canOpenAppSettings() && (
+              <Button onClick={() => { inSettings.current = true; openAppSettings(); }} className="mt-3 w-full">{t('camera.openSettings')}</Button>
+            )}
           </div>
         )}
         {(phase === 'running' || phase === 'countdown') && (
           <>
             {hint && <p className="mb-3 rounded-2xl bg-[#fff3b0] px-4 py-2.5 text-[15px] font-semibold text-[#24201c]">{hint}</p>}
             {ex.id === 'fist-edge-palm' && !hint && s.correct === 0 && <p className="mb-3 rounded-2xl bg-black/50 px-4 py-2.5 text-[14px]">{t(`ex.${id}.how`)}</p>}
-            <div className="rounded-2xl bg-black/45 portrait:mb-3 px-4 py-3">
-              <p className="text-[13px] uppercase tracking-wider opacity-75">{t('camera.now')}</p>
-              <div className="text-[18px] font-bold leading-snug tab:text-[28px]" aria-live="polite">
+            <div role="group" aria-label={t('camera.now')} className="rounded-2xl bg-black/45 px-3 py-2 portrait:mb-3 landscape:w-fit landscape:min-w-44">
+              <div className="text-[16px] font-bold leading-snug tab:text-[22px]" aria-live="polite">
                 {(['L', 'R'] as const).filter((x) => want[x]).map((x) => (
                   <p key={x} className={cx('flex items-center gap-1.5', counter.isDone(x) && 'text-[#5fe0a5]')}>
-                    {stepPart(t, x, want[x])}{counter.isDone(x) && <Icon name="check" size={18} />}
+                    {stepPart(t, x, want[x])}{counter.isDone(x) && <Icon name="check" size={16} />}
                   </p>
                 ))}
               </div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/20">
-                <div className="h-full rounded-full bg-[#5fe0a5] transition-all" style={{ width: `${Math.min(100, (s.correct / GOAL_STEPS) * 100)}%` }} />
+              <div className="mt-1.5 flex items-center gap-2" aria-label={t('camera.goal', { n: GOAL_STEPS })}>
+                <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/20">
+                  <div className="h-full rounded-full bg-[#5fe0a5] transition-all" style={{ width: `${Math.min(100, (s.correct / GOAL_STEPS) * 100)}%` }} />
+                </div>
+                <span className="text-[12px] tabular-nums opacity-80">{s.correct} / {GOAL_STEPS}</span>
               </div>
-              <p className="mt-1.5 text-[13px] opacity-80">{t('camera.goal', { n: GOAL_STEPS })}</p>
             </div>
           </>
         )}
