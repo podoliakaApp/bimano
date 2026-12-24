@@ -71,6 +71,8 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
   const counter = useMemo(() => new RepCounter(ex, mode), [ex, mode]);
   const videoBox = useRef<HTMLDivElement>(null);
   const overlay = useRef<HTMLCanvasElement>(null);
+  /** a tiny copy of the frame, stretched into a soft background where the whole frame leaves bars */
+  const backdrop = useRef<HTMLCanvasElement>(null);
   const [phase, setPhase] = useState<Phase>('starting');
   const [status, setStatus] = useState(t('camera.requesting'));
   const [error, setError] = useState<TrackerErrorCode | null>(null);
@@ -123,7 +125,7 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
 
   useEffect(() => {
     const v = tracker.video;
-    videoBox.current?.prepend(v);
+    videoBox.current?.insertBefore(v, overlay.current);
     let lost = 0, dark = 0, live = true;
     tracker.start((f) => {
       const c = overlay.current;
@@ -134,6 +136,8 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
       if (speedText.current) speedText.current.textContent = `${f.speed.delegate} · ${Math.round(f.speed.ms)} ms · ${f.speed.perSecond.toFixed(0)}/s`;
       if (DEBUG) setDbg(debugText(f.hands, ex.check, posesOf(ex)));
       if (phaseRef.current === 'running') countFrame(f);
+      const b = backdrop.current;
+      if (b && wideRef.current) b.getContext('2d', { alpha: false })?.drawImage(v, 0, 0, b.width, b.height);
       if (c && settings.dots) drawTips(c, f.hands, (side) => markOf(side, f.hands));
     }, (s) => {
       if (!live) return;
@@ -147,6 +151,8 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
     return () => { live = false; tracker.stop(); v.remove(); };
   }, []);
 
+  const wideRef = useRef(wide);
+  wideRef.current = wide;
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
 
@@ -198,6 +204,7 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
   return (
     <div className="fixed inset-0 z-30 flex flex-col bg-black text-white">
       <div ref={videoBox} className="absolute inset-0">
+        <canvas ref={backdrop} width={16} height={12} className={cx('absolute inset-0 size-full object-cover opacity-55 -scale-x-100', !wide && 'hidden')} />
         <canvas ref={overlay} className={cx('pointer-events-none absolute inset-0 size-full -scale-x-100', wide ? 'object-contain' : 'object-cover')} />
       </div>
       <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/70" />

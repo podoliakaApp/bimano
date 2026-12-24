@@ -18,9 +18,9 @@ export const THRESHOLDS = {
   /** mean distance between neighbouring fingertips, in hand lengths: fan 0.46-0.64, closed 0.24-0.36 */
   spread: 0.42,
   closed: 0.37,
-  /** how far the palm is turned away from the camera: edge above 0.1, palm below -0.15 */
-  edgeTurn: 0,
-  palmTurn: -0.12,
+  /** how far the palm is turned away from the camera: edges measure 0.1-0.7, flat palms up to -0.03 */
+  edgeTurn: 0.06,
+  palmTurn: 0.02,
   /** a hand lying on its edge: angle of the knuckle line on the image, degrees from horizontal */
   edgeAngle: 55,
 };
@@ -108,6 +108,7 @@ export function classifyShape(h: HandObservation, candidates: readonly PoseId[])
 
   // Fingers of a hand on its edge hide each other, so three straight ones are enough for a flat hand.
   if (nExt >= 3 && (pick('PALM') || pick('EDGE'))) {
+    if (!pick('EDGE')) return 'PALM'; // nothing to confuse it with, however the hand is turned
     if (knuckleAngle >= T.edgeAngle || turn >= T.edgeTurn) return pick('EDGE');
     if (pick('PALM')) return turn <= T.palmTurn ? 'PALM' : null;
   }
