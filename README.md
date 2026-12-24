@@ -4,6 +4,8 @@
 
 Документы проекта: [ТЗ MVP 1](https://claude.ai/artifact/DagbHEgQgXhBFHv4ZbRp3t) · [Технический план](https://claude.ai/artifact/QH2VtCmybbHMTYLTdjAgGA) · [Монетизация](https://claude.ai/artifact/U8MiuUtC7pQtVUYe9hJPbt) · [План MVP](https://claude.ai/artifact/NS7AtcjrdX98fP1JC7hBZh)
 
+Список доработок по датам: [CHANGELOG.md](CHANGELOG.md).
+
 ## Стек
 
 | Слой | Что используем |
