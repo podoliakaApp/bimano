@@ -1,4 +1,4 @@
-package app.bimano;
+package app.duomani;
 
 import android.content.Intent;
 import android.net.Uri;
@@ -8,7 +8,7 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
-/** Opens Bimano's own page in the system settings, where the camera can be allowed after a refusal. */
+/** Opens Duomani's own page in the system settings, where the camera can be allowed after a refusal. */
 @CapacitorPlugin(name = "AppSettings")
 public class AppSettingsPlugin extends Plugin {
 

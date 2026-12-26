@@ -8,10 +8,10 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "app.bimano"
+    namespace = "app.duomani"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.bimano"
+        applicationId "app.duomani"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"

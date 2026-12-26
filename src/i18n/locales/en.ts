@@ -45,7 +45,7 @@ const en = {
     practiceDone: 'Practice done — it counts for your streak',
     nudge: 'You\'ve practised {n} times without the camera. Check if you\'re doing it right?',
     nudgeDone: 'Nice! Now check with the camera that every step is right.',
-    proMode: 'Alternating mode is part of Bimano Pro.',
+    proMode: 'Alternating mode is part of Duomani Pro.',
     proTempo: 'Free version: 40 / min. Pro unlocks 20–90.',
     previewEnd: 'That was the first cycle. Unlock this exercise with Pro.',
     about: 'About this exercise',
@@ -54,7 +54,7 @@ const en = {
     title: 'Camera check',
     requesting: 'Asking for camera access…',
     denied: 'No access to the camera.',
-    deniedHint: 'Allow camera access for Bimano in the system settings. Video never leaves your phone.',
+    deniedHint: 'Allow camera access for Duomani in the system settings. Video never leaves your phone.',
     openSettings: 'Open Settings',
     unsupported: 'The camera is not available here.',
     loading: 'Loading hand tracking…',
@@ -105,7 +105,7 @@ const en = {
   },
   settings: {
     title: 'Settings',
-    subtitle: 'Make Bimano your own.',
+    subtitle: 'Make Duomani your own.',
     language: 'Language',
     hands: 'Hand appearance',
     demoHands: 'Demo hands',
@@ -123,9 +123,9 @@ const en = {
     reminderTime: 'Time',
     reminderDays: 'Days of the week',
     everyDay: 'Every day',
-    reminderDenied: 'Notifications are blocked. Allow them in your phone settings: Apps → Bimano → Notifications, then turn the reminder on again.',
+    reminderDenied: 'Notifications are blocked. Allow them in your phone settings: Apps → Duomani → Notifications, then turn the reminder on again.',
     reminderText: 'Time for a 3-minute finger workout.',
-    pro: 'Bimano Pro',
+    pro: 'Duomani Pro',
     proActive: 'Active',
     restore: 'Restore purchases',
     privacy: 'Privacy',
@@ -147,7 +147,7 @@ const en = {
     recommended: 'Recommended',
   },
   pro: {
-    title: 'Bimano Pro',
+    title: 'Duomani Pro',
     subtitle: 'More ways to practice, with one purchase.',
     f1: 'All 9 exercises and new ones in updates',
     f2: 'Alternating mode and tempo 20–90 / min',
@@ -175,12 +175,12 @@ const en = {
     skip: 'Skip',
   },
   privacy: {
-    body: 'Bimano works on your phone. Camera frames are processed in memory and discarded right away; nothing is recorded or sent. Your sessions are stored only on this device and in its regular backup. There are no accounts, ads or tracking. To unlock and restore Pro, the purchase service RevenueCat receives a random ID, purchase data and basic device data.',
+    body: 'Duomani works on your phone. Camera frames are processed in memory and discarded right away; nothing is recorded or sent. Your sessions are stored only on this device and in its regular backup. There are no accounts, ads or tracking. To unlock and restore Pro, the purchase service RevenueCat receives a random ID, purchase data and basic device data.',
   },
   credits: {
     body: '3D hand model generated with Meshy AI (CC BY 4.0). Hand tracking: Google MediaPipe (Apache 2.0). 3D: three.js (MIT).',
   },
-  camPermission: 'Bimano uses the camera to check that you do the exercise correctly. Video is processed on the device and never saved.',
+  camPermission: 'Duomani uses the camera to check that you do the exercise correctly. Video is processed on the device and never saved.',
 };
 
 export default en;

@@ -1,4 +1,4 @@
-package app.bimano;
+package app.duomani;
 
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;

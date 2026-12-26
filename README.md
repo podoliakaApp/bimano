@@ -1,4 +1,4 @@
-# Bimano
+# Duomani
 
 Упражнения на координацию пальцев: реалистичные 3D-руки показывают движение, фронтальная камера проверяет выполнение и считает повторы. Одно приложение для iOS и Android на Capacitor.
 
@@ -60,7 +60,7 @@ npm run sync:android   # только обновить код в android/ пос
 - Android: разрешения камеры и уведомлений, `locales_config.xml` для выбора языка приложения в Android 13+, портретная ориентация;
 - иконка и заставка сделаны из `assets/icon.svg` (значок из дизайна);
 
-Перед первой сборкой в Xcode выбери свою команду в Signing & Capabilities (Bundle ID `app.bimano`) и добавь capability In-App Purchase.
+Перед первой сборкой в Xcode выбери свою команду в Signing & Capabilities (Bundle ID `app.duomani`) и добавь capability In-App Purchase.
 
 ## Покупки
 

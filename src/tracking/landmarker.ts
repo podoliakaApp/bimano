@@ -7,7 +7,7 @@ export interface Detection {
 }
 
 /**
- * MediaPipe sends usage metrics to Google (see its README, "Privacy Notice"). Bimano promises that nothing
+ * MediaPipe sends usage metrics to Google (see its README, "Privacy Notice"). Duomani promises that nothing
  * leaves the device, so these requests fail inside the app; MediaPipe then stops trying.
  */
 const METRICS = 'odml.pa.googleapis.com';

@@ -1,6 +1,6 @@
 export default {
   privacyTitle: 'Privacy Policy', supportTitle: 'Support', updated: 'Last updated: {date}', contents: 'In short',
-  description: 'How Bimano handles the camera, your sessions and purchases.', supportDescription: 'Help with Bimano: camera check, purchases, reminders and your data.',
+  description: 'How Duomani handles the camera, your sessions and purchases.', supportDescription: 'Help with Duomani: camera check, purchases, reminders and your data.',
   privacy: {
     short: [
       'The camera picture is processed on your device. It is never recorded or sent anywhere.',
@@ -9,15 +9,15 @@ export default {
       'The purchase service RevenueCat receives technical and purchase data, so that Pro can be unlocked and restored.',
     ],
     sections: [
-      ['Who we are', ['Bimano is an app with finger coordination exercises. Its developer, {developer}, is responsible for your data. Privacy questions: {email}.']],
-      ['Camera', ['Bimano uses the front camera only during the camera check, and only if you allow it. The app finds the position of your fingers in each frame and discards the frame right away. Photos, video and finger positions are not saved and do not leave your device. We do not use them to identify you.', 'You can withdraw camera access at any time in your phone’s settings. Exercises without the camera check will keep working.']],
+      ['Who we are', ['Duomani is an app with finger coordination exercises. Its developer, {developer}, is responsible for your data. Privacy questions: {email}.']],
+      ['Camera', ['Duomani uses the front camera only during the camera check, and only if you allow it. The app finds the position of your fingers in each frame and discards the frame right away. Photos, video and finger positions are not saved and do not leave your device. We do not use them to identify you.', 'You can withdraw camera access at any time in your phone’s settings. Exercises without the camera check will keep working.']],
       ['What is stored on your device', [['Session history: exercise, mode, pace, date, duration, correct steps and mistakes.', 'Settings: language, look of the hands, sound, reminder time and similar choices.'], 'We do not receive this data. If backup is turned on, your phone may include it in your iCloud or Google backup under Apple’s or Google’s terms. Reminders are created by the phone itself.']],
       ['Purchases', ['Payment is handled by the App Store or Google Play. We do not see your card details.', 'To check whether Pro is purchased, the app uses RevenueCat (RevenueCat, Inc., USA). It is contacted when the app opens, even if you have not bought anything, and receives:', ['a random ID that does not contain your name or email;', 'purchase data: product, date and store receipt;', 'device type, system version and the time the app was last used;', 'your approximate country, determined from the IP address.'], 'We use this data to unlock and restore Pro and to see overall purchase statistics. We do not sell it or use it for advertising. RevenueCat stores it in the USA and processes it on our behalf. More in the <a href="https://www.revenuecat.com/privacy-policy">RevenueCat privacy policy</a>.', 'If the law requires a legal basis: for purchases it is our contract with you, for statistics it is our legitimate interest in understanding how the app sells.']],
       ['Messages to support', ['If you write to us, we receive your email address and whatever you include in the message. We use it only to reply and delete it when it is no longer needed.']],
       ['Storage and deletion', [['Session history: “{settings}” → “{delete}” in the app.', 'Everything on the device: uninstall the app. A copy may remain in your phone’s backup.', 'Purchase data at RevenueCat: write to {email} and include the order number from your store receipt so that we can find the record. We keep this data while it is needed to restore the purchase or to meet legal obligations.'], 'If you have not bought anything, the record holds only a random ID, and we usually cannot tell which one is yours.']],
       ['Security', ['Data sent to RevenueCat is encrypted in transit. Everything else stays on your device, protected by its own security.']],
       ['Your rights', ['Depending on where you live, you may ask for access to your data, its correction or deletion, a copy of it, or object to its use. Write to {email}. You may also complain to your local data protection authority.']],
-      ['Children', ['Bimano is suitable for all ages but is not directed specifically at children. We do not ask for a name, age or contact details. If you think a child has sent us personal data, write to us and we will delete it.']],
+      ['Children', ['Duomani is suitable for all ages but is not directed specifically at children. We do not ask for a name, age or contact details. If you think a child has sent us personal data, write to us and we will delete it.']],
       ['Changes', ['If the app starts to handle data differently, we will update this page and the date at the top.']],
     ],
   },
@@ -32,10 +32,10 @@ export default {
       ['I bought Pro, but it is locked', ['Open “{settings}” → “{restore}”. Use the same Apple or Google account you bought it with, and check your internet connection. A purchase does not carry over between iPhone and Android.']],
       ['Is Pro a subscription?', ['No. It is a one-time purchase.']],
       ['How do I get a refund?', ['Refunds are handled by the store: <a href="https://reportaproblem.apple.com">App Store</a> or <a href="https://support.google.com/googleplay/answer/2479637">Google Play</a>.']],
-      ['The reminder does not arrive', ['Check that notifications for Bimano are allowed in your phone’s settings and that the reminder is on in the app. Battery saving can delay it.']],
+      ['The reminder does not arrive', ['Check that notifications for Duomani are allowed in your phone’s settings and that the reminder is on in the app. Battery saving can delay it.']],
       ['Does the app work offline?', ['Yes, including the camera check. You need the internet to buy or restore Pro.']],
       ['How do I delete my data?', ['History: “{settings}” → “{delete}”. This cannot be undone. The rest is described in the <a href="{privacyUrl}">Privacy Policy</a>.']],
-      ['Is Bimano a medical app?', ['No. It is coordination practice, not diagnosis or treatment. Stop if you feel pain, and ask a doctor if you have a hand injury or condition.']],
+      ['Is Duomani a medical app?', ['No. It is coordination practice, not diagnosis or treatment. Stop if you feel pain, and ask a doctor if you have a hand injury or condition.']],
     ],
   },
 };

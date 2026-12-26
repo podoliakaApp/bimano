@@ -1,6 +1,6 @@
 export default {
   privacyTitle: 'Datenschutzerklärung', supportTitle: 'Support', updated: 'Stand: {date}', contents: 'Kurz gesagt',
-  description: 'Wie Bimano mit Kamera, Trainings und Käufen umgeht.', supportDescription: 'Hilfe zu Bimano: Kamera-Check, Käufe, Erinnerungen und deine Daten.',
+  description: 'Wie Duomani mit Kamera, Trainings und Käufen umgeht.', supportDescription: 'Hilfe zu Duomani: Kamera-Check, Käufe, Erinnerungen und deine Daten.',
   privacy: {
     short: [
       'Das Kamerabild wird auf deinem Gerät verarbeitet. Es wird nie aufgezeichnet oder gesendet.',
@@ -9,15 +9,15 @@ export default {
       'Der Kaufdienst RevenueCat erhält technische Daten und Kaufdaten, damit Pro freigeschaltet und wiederhergestellt werden kann.',
     ],
     sections: [
-      ['Wer wir sind', ['Bimano ist eine App mit Übungen für die Fingerkoordination. Verantwortlich für deine Daten ist der Entwickler, {developer}. Fragen zum Datenschutz: {email}.']],
-      ['Kamera', ['Bimano nutzt die Frontkamera nur während des Kamera-Checks und nur mit deiner Erlaubnis. Die App erkennt in jedem Bild die Position deiner Finger und verwirft das Bild sofort. Fotos, Videos und Fingerpositionen werden nicht gespeichert und verlassen dein Gerät nicht. Wir nutzen sie nicht, um dich zu identifizieren.', 'Du kannst den Kamerazugriff jederzeit in den Einstellungen deines Handys entziehen. Übungen ohne Kamera-Check funktionieren weiter.']],
+      ['Wer wir sind', ['Duomani ist eine App mit Übungen für die Fingerkoordination. Verantwortlich für deine Daten ist der Entwickler, {developer}. Fragen zum Datenschutz: {email}.']],
+      ['Kamera', ['Duomani nutzt die Frontkamera nur während des Kamera-Checks und nur mit deiner Erlaubnis. Die App erkennt in jedem Bild die Position deiner Finger und verwirft das Bild sofort. Fotos, Videos und Fingerpositionen werden nicht gespeichert und verlassen dein Gerät nicht. Wir nutzen sie nicht, um dich zu identifizieren.', 'Du kannst den Kamerazugriff jederzeit in den Einstellungen deines Handys entziehen. Übungen ohne Kamera-Check funktionieren weiter.']],
       ['Was auf deinem Gerät gespeichert wird', [['Trainingsverlauf: Übung, Modus, Tempo, Datum, Dauer, richtige Schritte und Fehler.', 'Einstellungen: Sprache, Aussehen der Hände, Ton, Erinnerungszeit und Ähnliches.'], 'Wir erhalten diese Daten nicht. Ist das Backup aktiviert, kann dein Handy sie zu den Bedingungen von Apple oder Google in dein iCloud- oder Google-Backup aufnehmen. Erinnerungen erstellt das Handy selbst.']],
       ['Käufe', ['Die Zahlung läuft über den App Store oder Google Play. Deine Kartendaten sehen wir nicht.', 'Um zu prüfen, ob Pro gekauft wurde, nutzt die App RevenueCat (RevenueCat, Inc., USA). Der Dienst wird beim Öffnen der App kontaktiert, auch wenn du nichts gekauft hast, und erhält:', ['eine zufällige ID ohne Namen oder E-Mail-Adresse;', 'Kaufdaten: Produkt, Datum und Beleg des Stores;', 'Gerätetyp, Systemversion und den Zeitpunkt der letzten Nutzung;', 'dein ungefähres Land, ermittelt aus der IP-Adresse.'], 'Wir nutzen diese Daten, um Pro freizuschalten und wiederherzustellen und um allgemeine Kaufstatistiken zu sehen. Wir verkaufen sie nicht und nutzen sie nicht für Werbung. RevenueCat speichert sie in den USA und verarbeitet sie in unserem Auftrag. Mehr dazu in der <a href="https://www.revenuecat.com/privacy-policy">Datenschutzerklärung von RevenueCat</a>.', 'Rechtsgrundlage, soweit erforderlich: bei Käufen der Vertrag mit dir, bei Statistiken unser berechtigtes Interesse zu verstehen, wie sich die App verkauft.']],
       ['Nachrichten an den Support', ['Wenn du uns schreibst, erhalten wir deine E-Mail-Adresse und den Inhalt deiner Nachricht. Wir nutzen beides nur für die Antwort und löschen es, wenn es nicht mehr gebraucht wird.']],
       ['Speicherung und Löschung', [['Trainingsverlauf: „{settings}“ → „{delete}“ in der App.', 'Alles auf dem Gerät: App deinstallieren. Eine Kopie kann im Backup deines Handys bleiben.', 'Kaufdaten bei RevenueCat: Schreib an {email} und nenne die Bestellnummer aus dem Beleg des Stores, damit wir den Eintrag finden. Wir behalten diese Daten, solange sie zur Wiederherstellung des Kaufs oder gesetzlich nötig sind.'], 'Wenn du nichts gekauft hast, enthält der Eintrag nur eine zufällige ID. Dann können wir meist nicht erkennen, welcher Eintrag deiner ist.']],
       ['Sicherheit', ['Daten an RevenueCat werden verschlüsselt übertragen. Alles andere bleibt auf deinem Gerät und wird durch dessen eigene Sicherheit geschützt.']],
       ['Deine Rechte', ['Je nach Wohnort kannst du Auskunft, Berichtigung, Löschung oder eine Kopie deiner Daten verlangen oder ihrer Nutzung widersprechen. Schreib an {email}. Du kannst dich auch bei deiner Datenschutzbehörde beschweren.']],
-      ['Kinder', ['Bimano ist für jedes Alter geeignet, richtet sich aber nicht speziell an Kinder. Wir fragen nicht nach Name, Alter oder Kontaktdaten. Wenn du glaubst, dass uns ein Kind persönliche Daten geschickt hat, schreib uns, und wir löschen sie.']],
+      ['Kinder', ['Duomani ist für jedes Alter geeignet, richtet sich aber nicht speziell an Kinder. Wir fragen nicht nach Name, Alter oder Kontaktdaten. Wenn du glaubst, dass uns ein Kind persönliche Daten geschickt hat, schreib uns, und wir löschen sie.']],
       ['Änderungen', ['Wenn die App künftig anders mit Daten umgeht, aktualisieren wir diese Seite und das Datum oben.']],
     ],
   },
@@ -32,10 +32,10 @@ export default {
       ['Ich habe Pro gekauft, aber es ist gesperrt', ['Öffne „{settings}“ → „{restore}“. Du brauchst dasselbe Apple- oder Google-Konto wie beim Kauf und eine Internetverbindung. Zwischen iPhone und Android lässt sich der Kauf nicht übertragen.']],
       ['Ist Pro ein Abo?', ['Nein, es ist ein einmaliger Kauf.']],
       ['Wie bekomme ich mein Geld zurück?', ['Erstattungen übernimmt der Store: <a href="https://reportaproblem.apple.com">App Store</a> oder <a href="https://support.google.com/googleplay/answer/2479637">Google Play</a>.']],
-      ['Die Erinnerung kommt nicht', ['Prüfe, ob Mitteilungen für Bimano in den Handyeinstellungen erlaubt sind und die Erinnerung in der App eingeschaltet ist. Der Energiesparmodus kann sie verzögern.']],
+      ['Die Erinnerung kommt nicht', ['Prüfe, ob Mitteilungen für Duomani in den Handyeinstellungen erlaubt sind und die Erinnerung in der App eingeschaltet ist. Der Energiesparmodus kann sie verzögern.']],
       ['Funktioniert die App ohne Internet?', ['Ja, auch der Kamera-Check. Internet brauchst du, um Pro zu kaufen oder wiederherzustellen.']],
       ['Wie lösche ich meine Daten?', ['Verlauf: „{settings}“ → „{delete}“. Das lässt sich nicht rückgängig machen. Alles Weitere steht in der <a href="{privacyUrl}">Datenschutzerklärung</a>.']],
-      ['Ist Bimano eine medizinische App?', ['Nein. Es ist Koordinationstraining, keine Diagnose oder Behandlung. Hör auf, wenn du Schmerzen hast, und frag bei Verletzungen oder Erkrankungen der Hände eine Ärztin oder einen Arzt.']],
+      ['Ist Duomani eine medizinische App?', ['Nein. Es ist Koordinationstraining, keine Diagnose oder Behandlung. Hör auf, wenn du Schmerzen hast, und frag bei Verletzungen oder Erkrankungen der Hände eine Ärztin oder einen Arzt.']],
     ],
   },
 };

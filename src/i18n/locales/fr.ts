@@ -47,7 +47,7 @@ const fr: Dict = {
     practiceDone: 'Entraînement validé — il compte pour votre série',
     nudge: 'Vous vous êtes entraîné {n} fois sans caméra. On vérifie que tout est juste ?',
     nudgeDone: 'Bravo ! Vérifiez maintenant avec la caméra que chaque étape est juste.',
-    proMode: 'Le mode « En alternance » fait partie de Bimano Pro.',
+    proMode: 'Le mode « En alternance » fait partie de Duomani Pro.',
     proTempo: 'Gratuit : 40 / min. Pro : de 20 à 90.',
     previewEnd: 'C’était le premier cycle. Débloquez cet exercice avec Pro.',
     about: 'À propos de l’exercice',
@@ -56,7 +56,7 @@ const fr: Dict = {
     title: 'Vérification caméra',
     requesting: 'Demande d’accès à la caméra…',
     denied: 'Pas d’accès à la caméra.',
-    deniedHint: 'Autorisez Bimano à utiliser la caméra dans les réglages du système. La vidéo ne quitte jamais votre téléphone.',
+    deniedHint: 'Autorisez Duomani à utiliser la caméra dans les réglages du système. La vidéo ne quitte jamais votre téléphone.',
     openSettings: 'Ouvrir les réglages',
     unsupported: 'La caméra n’est pas disponible ici.',
     loading: 'Chargement de la détection des mains…',
@@ -107,7 +107,7 @@ const fr: Dict = {
   },
   settings: {
     title: 'Réglages',
-    subtitle: 'Faites de Bimano le vôtre.',
+    subtitle: 'Faites de Duomani le vôtre.',
     language: 'Langue',
     hands: 'Apparence des mains',
     demoHands: 'Mains des exercices',
@@ -125,9 +125,9 @@ const fr: Dict = {
     reminderTime: 'Heure',
     reminderDays: 'Jours de la semaine',
     everyDay: 'Tous les jours',
-    reminderDenied: 'Les notifications sont bloquées. Autorisez-les dans les réglages du téléphone : Applications → Bimano → Notifications, puis réactivez le rappel.',
+    reminderDenied: 'Les notifications sont bloquées. Autorisez-les dans les réglages du téléphone : Applications → Duomani → Notifications, puis réactivez le rappel.',
     reminderText: 'C’est l’heure de 3 minutes d’exercice des doigts.',
-    pro: 'Bimano Pro',
+    pro: 'Duomani Pro',
     proActive: 'Actif',
     restore: 'Restaurer les achats',
     privacy: 'Confidentialité',
@@ -149,7 +149,7 @@ const fr: Dict = {
     recommended: 'Recommandé',
   },
   pro: {
-    title: 'Bimano Pro',
+    title: 'Duomani Pro',
     subtitle: 'Plus de façons de s’entraîner, en un seul achat.',
     f1: 'Les 9 exercices et les nouveaux à venir',
     f2: 'Mode « En alternance » et tempo de 20 à 90 / min',
@@ -177,12 +177,12 @@ const fr: Dict = {
     skip: 'Passer',
   },
   privacy: {
-    body: 'Bimano fonctionne sur votre téléphone. Les images de la caméra sont traitées en mémoire puis supprimées aussitôt ; rien n’est enregistré ni envoyé. Vos séances sont stockées uniquement sur cet appareil et dans sa sauvegarde habituelle. Pas de compte, pas de publicité, pas de suivi. Pour débloquer et restaurer Pro, le service d’achat RevenueCat reçoit un identifiant aléatoire, les données d’achat et des informations de base sur l’appareil.',
+    body: 'Duomani fonctionne sur votre téléphone. Les images de la caméra sont traitées en mémoire puis supprimées aussitôt ; rien n’est enregistré ni envoyé. Vos séances sont stockées uniquement sur cet appareil et dans sa sauvegarde habituelle. Pas de compte, pas de publicité, pas de suivi. Pour débloquer et restaurer Pro, le service d’achat RevenueCat reçoit un identifiant aléatoire, les données d’achat et des informations de base sur l’appareil.',
   },
   credits: {
     body: 'Modèle 3D de main créé avec Meshy AI (CC BY 4.0). Détection des mains : Google MediaPipe (Apache 2.0). 3D : three.js (MIT).',
   },
-  camPermission: 'Bimano utilise la caméra pour vérifier que vous faites l’exercice correctement. La vidéo est traitée sur l’appareil et n’est jamais enregistrée.',
+  camPermission: 'Duomani utilise la caméra pour vérifier que vous faites l’exercice correctement. La vidéo est traitée sur l’appareil et n’est jamais enregistrée.',
 };
 
 export default fr;
