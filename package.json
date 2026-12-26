@@ -1,9 +1,9 @@
 {
-  "name": "duomani",
+  "name": "dactimo",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Duomani — finger coordination exercises with 3D hands and camera check (iOS + Android, Capacitor)",
+  "description": "Dactimo — finger coordination exercises with 3D hands and camera check (iOS + Android, Capacitor)",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

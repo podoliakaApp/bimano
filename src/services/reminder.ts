@@ -30,7 +30,7 @@ export function syncReminder(r: Reminder, body: string): Promise<void> {
     const plan = reminderPlan(r);
     if (!plan.length || (await LocalNotifications.checkPermissions()).display !== 'granted') return;
     await LocalNotifications.schedule({
-      notifications: plan.map((p) => ({ id: p.id, title: 'Duomani', body, schedule: { on: p.on, allowWhileIdle: true } })),
+      notifications: plan.map((p) => ({ id: p.id, title: 'Dactimo', body, schedule: { on: p.on, allowWhileIdle: true } })),
     });
   }).catch(() => {});
   return queue;

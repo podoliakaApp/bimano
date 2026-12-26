@@ -47,7 +47,7 @@ const de: Dict = {
     practiceDone: 'Training geschafft – es zählt für deine Serie',
     nudge: 'Du hast {n}-mal ohne Kamera trainiert. Prüfen wir, ob alles klappt?',
     nudgeDone: 'Super! Prüf jetzt mit der Kamera, ob jeder Schritt sitzt.',
-    proMode: 'Der Modus „Abwechselnd“ gehört zu Duomani Pro.',
+    proMode: 'Der Modus „Abwechselnd“ gehört zu Dactimo Pro.',
     proTempo: 'Gratis: 40 / Min. Pro: 20–90.',
     previewEnd: 'Das war der erste Durchgang. Diese Übung gibt es mit Pro.',
     about: 'Über die Übung',
@@ -56,7 +56,7 @@ const de: Dict = {
     title: 'Kamera-Check',
     requesting: 'Kamerazugriff wird angefragt…',
     denied: 'Kein Zugriff auf die Kamera.',
-    deniedHint: 'Erlaube Duomani den Kamerazugriff in den Systemeinstellungen. Das Video verlässt dein Handy nie.',
+    deniedHint: 'Erlaube Dactimo den Kamerazugriff in den Systemeinstellungen. Das Video verlässt dein Handy nie.',
     openSettings: 'Einstellungen öffnen',
     unsupported: 'Die Kamera ist hier nicht verfügbar.',
     loading: 'Handerkennung wird geladen…',
@@ -107,7 +107,7 @@ const de: Dict = {
   },
   settings: {
     title: 'Einstellungen',
-    subtitle: 'Mach Duomani zu deinem.',
+    subtitle: 'Mach Dactimo zu deinem.',
     language: 'Sprache',
     hands: 'Aussehen der Hände',
     demoHands: 'Hände in den Übungen',
@@ -125,9 +125,9 @@ const de: Dict = {
     reminderTime: 'Uhrzeit',
     reminderDays: 'Wochentage',
     everyDay: 'Jeden Tag',
-    reminderDenied: 'Mitteilungen sind blockiert. Erlaube sie in den Telefoneinstellungen: Apps → Duomani → Benachrichtigungen, und schalte die Erinnerung dann wieder ein.',
+    reminderDenied: 'Mitteilungen sind blockiert. Erlaube sie in den Telefoneinstellungen: Apps → Dactimo → Benachrichtigungen, und schalte die Erinnerung dann wieder ein.',
     reminderText: 'Zeit für 3 Minuten Fingertraining.',
-    pro: 'Duomani Pro',
+    pro: 'Dactimo Pro',
     proActive: 'Aktiv',
     restore: 'Käufe wiederherstellen',
     privacy: 'Datenschutz',
@@ -149,7 +149,7 @@ const de: Dict = {
     recommended: 'Empfohlen',
   },
   pro: {
-    title: 'Duomani Pro',
+    title: 'Dactimo Pro',
     subtitle: 'Mehr Trainingsmöglichkeiten mit einem Kauf.',
     f1: 'Alle 9 Übungen und neue in Updates',
     f2: 'Modus „Abwechselnd“ und Tempo 20–90 / Min.',
@@ -177,12 +177,12 @@ const de: Dict = {
     skip: 'Überspringen',
   },
   privacy: {
-    body: 'Duomani läuft auf deinem Handy. Kamerabilder werden im Speicher verarbeitet und sofort verworfen; nichts wird aufgezeichnet oder gesendet. Deine Trainings werden nur auf diesem Gerät und in seinem normalen Backup gespeichert. Keine Konten, keine Werbung, kein Tracking. Um Pro freizuschalten und wiederherzustellen, erhält der Kaufdienst RevenueCat eine zufällige ID, Kaufdaten und grundlegende Gerätedaten.',
+    body: 'Dactimo läuft auf deinem Handy. Kamerabilder werden im Speicher verarbeitet und sofort verworfen; nichts wird aufgezeichnet oder gesendet. Deine Trainings werden nur auf diesem Gerät und in seinem normalen Backup gespeichert. Keine Konten, keine Werbung, kein Tracking. Um Pro freizuschalten und wiederherzustellen, erhält der Kaufdienst RevenueCat eine zufällige ID, Kaufdaten und grundlegende Gerätedaten.',
   },
   credits: {
     body: '3D-Handmodell erstellt mit Meshy AI (CC BY 4.0). Handerkennung: Google MediaPipe (Apache 2.0). 3D: three.js (MIT).',
   },
-  camPermission: 'Duomani nutzt die Kamera, um zu prüfen, ob du die Übung richtig machst. Das Video wird auf dem Gerät verarbeitet und nie gespeichert.',
+  camPermission: 'Dactimo nutzt die Kamera, um zu prüfen, ob du die Übung richtig machst. Das Video wird auf dem Gerät verarbeitet und nie gespeichert.',
 };
 
 export default de;

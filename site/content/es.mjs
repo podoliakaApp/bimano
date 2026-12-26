@@ -1,6 +1,6 @@
 export default {
   privacyTitle: 'Política de privacidad', supportTitle: 'Ayuda', updated: 'Actualizado: {date}', contents: 'En resumen',
-  description: 'Cómo trata Duomani la cámara, tus sesiones y tus compras.', supportDescription: 'Ayuda con Duomani: comprobación con cámara, compras, recordatorios y datos.',
+  description: 'Cómo trata Dactimo la cámara, tus sesiones y tus compras.', supportDescription: 'Ayuda con Dactimo: comprobación con cámara, compras, recordatorios y datos.',
   privacy: {
     short: [
       'La imagen de la cámara se procesa en tu dispositivo. Nunca se graba ni se envía.',
@@ -9,15 +9,15 @@ export default {
       'El servicio de compras RevenueCat recibe datos técnicos y de compra para desbloquear y restaurar Pro.',
     ],
     sections: [
-      ['Quiénes somos', ['Duomani es una aplicación de ejercicios de coordinación de los dedos. El responsable de tus datos es su desarrollador, {developer}. Preguntas sobre privacidad: {email}.']],
-      ['Cámara', ['Duomani usa la cámara frontal solo durante la comprobación con cámara y solo si lo permites. La aplicación localiza la posición de tus dedos en cada imagen y la descarta al instante. Las fotos, los vídeos y la posición de los dedos no se guardan ni salen de tu dispositivo. No los usamos para identificarte.', 'Puedes retirar el acceso a la cámara en cualquier momento en los ajustes del teléfono. Los ejercicios sin comprobación con cámara seguirán funcionando.']],
+      ['Quiénes somos', ['Dactimo es una aplicación de ejercicios de coordinación de los dedos. El responsable de tus datos es su desarrollador, {developer}. Preguntas sobre privacidad: {email}.']],
+      ['Cámara', ['Dactimo usa la cámara frontal solo durante la comprobación con cámara y solo si lo permites. La aplicación localiza la posición de tus dedos en cada imagen y la descarta al instante. Las fotos, los vídeos y la posición de los dedos no se guardan ni salen de tu dispositivo. No los usamos para identificarte.', 'Puedes retirar el acceso a la cámara en cualquier momento en los ajustes del teléfono. Los ejercicios sin comprobación con cámara seguirán funcionando.']],
       ['Qué se guarda en tu dispositivo', [['Historial de sesiones: ejercicio, modo, ritmo, fecha, duración, pasos correctos y errores.', 'Ajustes: idioma, aspecto de las manos, sonido, hora del recordatorio y similares.'], 'No recibimos estos datos. Si la copia de seguridad está activada, tu teléfono puede incluirlos en tu copia de iCloud o Google según las condiciones de Apple o Google. Los recordatorios los crea el propio teléfono.']],
       ['Compras', ['El pago lo gestiona App Store o Google Play. No vemos los datos de tu tarjeta.', 'Para comprobar si se ha comprado Pro, la aplicación usa RevenueCat (RevenueCat, Inc., EE. UU.). Se conecta con este servicio al abrirse, aunque no hayas comprado nada, y le envía:', ['un identificador aleatorio, sin nombre ni correo;', 'datos de la compra: producto, fecha y recibo de la tienda;', 'tipo de dispositivo, versión del sistema y momento del último uso;', 'tu país aproximado, deducido de la dirección IP.'], 'Usamos estos datos para desbloquear y restaurar Pro y para ver estadísticas generales de compras. No los vendemos ni los usamos para publicidad. RevenueCat los guarda en EE. UU. y los trata por encargo nuestro. Más información en la <a href="https://www.revenuecat.com/privacy-policy">política de RevenueCat</a>.', 'Si la ley exige una base jurídica: para las compras es nuestro contrato contigo; para las estadísticas, nuestro interés legítimo en entender cómo se vende la aplicación.']],
       ['Mensajes a la ayuda', ['Si nos escribes, recibimos tu correo y lo que incluyas en el mensaje. Lo usamos solo para responderte y lo borramos cuando ya no hace falta.']],
       ['Conservación y borrado', [['Historial de sesiones: «{settings}» → «{delete}» en la aplicación.', 'Todo lo del dispositivo: desinstala la aplicación. Puede quedar una copia en la copia de seguridad del teléfono.', 'Datos de compra en RevenueCat: escribe a {email} e indica el número de pedido del recibo de la tienda para que encontremos el registro. Conservamos estos datos mientras hagan falta para restaurar la compra o por obligación legal.'], 'Si no has comprado nada, el registro solo contiene un identificador aleatorio y normalmente no podemos saber cuál es el tuyo.']],
       ['Seguridad', ['Los datos enviados a RevenueCat se cifran durante la transmisión. Todo lo demás queda en tu dispositivo, con su propia protección.']],
       ['Tus derechos', ['Según dónde vivas, puedes pedir acceso a tus datos, su corrección, su borrado o una copia, u oponerte a su uso. Escribe a {email}. También puedes reclamar ante la autoridad de protección de datos de tu país.']],
-      ['Menores', ['Duomani es apta para todas las edades, pero no está dirigida específicamente a niños. No pedimos nombre, edad ni datos de contacto. Si crees que un menor nos ha enviado datos personales, escríbenos y los borraremos.']],
+      ['Menores', ['Dactimo es apta para todas las edades, pero no está dirigida específicamente a niños. No pedimos nombre, edad ni datos de contacto. Si crees que un menor nos ha enviado datos personales, escríbenos y los borraremos.']],
       ['Cambios', ['Si la aplicación empieza a tratar los datos de otra forma, actualizaremos esta página y la fecha de arriba.']],
     ],
   },
@@ -32,10 +32,10 @@ export default {
       ['He comprado Pro, pero está bloqueado', ['Abre «{settings}» → «{restore}». Necesitas la misma cuenta de Apple o Google con la que compraste y conexión a internet. La compra no se transfiere entre iPhone y Android.']],
       ['¿Pro es una suscripción?', ['No, es una compra única.']],
       ['¿Cómo pido un reembolso?', ['Los reembolsos los gestiona la tienda: <a href="https://reportaproblem.apple.com">App Store</a> o <a href="https://support.google.com/googleplay/answer/2479637">Google Play</a>.']],
-      ['No llega el recordatorio', ['Comprueba que las notificaciones de Duomani están permitidas en los ajustes del teléfono y que el recordatorio está activado en la aplicación. El ahorro de batería puede retrasarlo.']],
+      ['No llega el recordatorio', ['Comprueba que las notificaciones de Dactimo están permitidas en los ajustes del teléfono y que el recordatorio está activado en la aplicación. El ahorro de batería puede retrasarlo.']],
       ['¿Funciona sin internet?', ['Sí, también la comprobación con cámara. Necesitas internet para comprar o restaurar Pro.']],
       ['¿Cómo borro mis datos?', ['Historial: «{settings}» → «{delete}». No se puede deshacer. Lo demás está en la <a href="{privacyUrl}">política de privacidad</a>.']],
-      ['¿Duomani es una aplicación médica?', ['No. Es un entrenamiento de coordinación, no un diagnóstico ni un tratamiento. Para si sientes dolor y consulta a un médico si tienes una lesión o enfermedad en las manos.']],
+      ['¿Dactimo es una aplicación médica?', ['No. Es un entrenamiento de coordinación, no un diagnóstico ni un tratamiento. Para si sientes dolor y consulta a un médico si tienes una lesión o enfermedad en las manos.']],
     ],
   },
 };

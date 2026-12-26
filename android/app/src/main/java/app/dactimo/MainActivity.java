@@ -1,4 +1,4 @@
-package app.duomani;
+package app.dactimo;
 
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;

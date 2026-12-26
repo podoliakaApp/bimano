@@ -60,7 +60,7 @@ async function build(lang) {
 
   const bodies = {
     privacy: `<h1>${t.privacyTitle}</h1>
-<p class="muted">Duomani · ${fill(t.updated)}</p>
+<p class="muted">Dactimo · ${fill(t.updated)}</p>
 <section class="short"><h2>${t.contents}</h2>${block(t.privacy.short)}</section>
 ${t.privacy.sections.map(([h, blocks]) => `<h2>${h}</h2>\n${blocks.map(block).join('\n')}`).join('\n')}`,
     support: `<h1>${t.supportTitle}</h1>
@@ -77,7 +77,7 @@ ${t.support.items.map(([q, blocks]) => `<h3>${q}</h3>\n${blocks.map(block).join(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title} · Duomani</title>
+<title>${title} · Dactimo</title>
 <meta name="description" content="${page === 'privacy' ? t.description : t.supportDescription}">
 <link rel="icon" href="${up}icon.svg" type="image/svg+xml">
 ${Object.keys(LANGS).map((l) => `<link rel="alternate" hreflang="${l}" href="${up}${path(l, page)}">`).join('\n')}
@@ -85,7 +85,7 @@ ${Object.keys(LANGS).map((l) => `<link rel="alternate" hreflang="${l}" href="${u
 </head>
 <body>
 <div class="page">
-<header><a class="logo" href="../support/"><img src="${up}icon.svg" alt="">Duomani</a><nav>${link('support', t.supportTitle)}${link('privacy', t.privacyTitle)}</nav></header>
+<header><a class="logo" href="../support/"><img src="${up}icon.svg" alt="">Dactimo</a><nav>${link('support', t.supportTitle)}${link('privacy', t.privacyTitle)}</nav></header>
 <main>
 ${bodies[page]}
 </main>
@@ -104,6 +104,6 @@ mkdirSync(out, { recursive: true });
 for (const lang of Object.keys(LANGS)) await build(lang);
 copyFileSync(join(root, 'public/favicon.svg'), join(out, 'icon.svg'));
 writeFileSync(join(out, '.nojekyll'), '');
-writeFileSync(join(out, 'index.html'), '<!doctype html><html lang="en"><meta charset="utf-8"><title>Duomani</title><meta http-equiv="refresh" content="0; url=support/"><a href="support/">Duomani support</a></html>\n');
+writeFileSync(join(out, 'index.html'), '<!doctype html><html lang="en"><meta charset="utf-8"><title>Dactimo</title><meta http-equiv="refresh" content="0; url=support/"><a href="support/">Dactimo support</a></html>\n');
 console.log('[site] 12 pages written to docs/');
 for (const k of ['developer', 'email']) if (!config[k]) console.warn(`[site] site/config.json: "${k}" is empty, the pages show a yellow placeholder. Do not publish yet.`);

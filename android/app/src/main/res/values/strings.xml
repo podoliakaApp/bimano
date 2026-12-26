@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Duomani</string>
-    <string name="title_activity_main">Duomani</string>
-    <string name="package_name">app.duomani</string>
-    <string name="custom_url_scheme">app.duomani</string>
+    <string name="app_name">Dactimo</string>
+    <string name="title_activity_main">Dactimo</string>
+    <string name="package_name">app.dactimo</string>
+    <string name="custom_url_scheme">app.dactimo</string>
 </resources>
