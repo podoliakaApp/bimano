@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "site": "node --experimental-strip-types --no-warnings scripts/build-site.mjs",
     "assets": "node scripts/copy-mediapipe.mjs",
     "fetch-model": "node scripts/fetch-model.mjs",
     "postinstall": "node scripts/copy-mediapipe.mjs",

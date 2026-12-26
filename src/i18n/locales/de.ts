@@ -177,7 +177,7 @@ const de: Dict = {
     skip: 'Überspringen',
   },
   privacy: {
-    body: 'Bimano läuft auf deinem Handy. Kamerabilder werden im Speicher verarbeitet und sofort verworfen; nichts wird aufgezeichnet oder gesendet. Deine Trainings werden nur auf diesem Gerät und in seinem normalen Backup gespeichert. Keine Konten, keine Werbung, kein Tracking.',
+    body: 'Bimano läuft auf deinem Handy. Kamerabilder werden im Speicher verarbeitet und sofort verworfen; nichts wird aufgezeichnet oder gesendet. Deine Trainings werden nur auf diesem Gerät und in seinem normalen Backup gespeichert. Keine Konten, keine Werbung, kein Tracking. Um Pro freizuschalten und wiederherzustellen, erhält der Kaufdienst RevenueCat eine zufällige ID, Kaufdaten und grundlegende Gerätedaten.',
   },
   credits: {
     body: '3D-Handmodell erstellt mit Meshy AI (CC BY 4.0). Handerkennung: Google MediaPipe (Apache 2.0). 3D: three.js (MIT).',
