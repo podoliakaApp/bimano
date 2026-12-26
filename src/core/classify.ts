@@ -9,6 +9,11 @@ export const THRESHOLDS = {
   /** thumb tip to a fingertip, in hand lengths: rings up to 0.27, open hands from 0.43 */
   touch: 0.3,
   release: 0.4,
+  /**
+   * Fingers bunched together: the thumb is this much (hand lengths) or less further from the wanted fingertip than
+   * from the nearest one. Neighbouring tips of separate fingers are 0.24+ apart, so a real miss stays above it.
+   */
+  bunched: 0.12,
   /** fingertip-to-wrist over middle-joint-to-wrist: straight fingers measure 1.25-1.55, curled ones 0.6-1.0 */
   straight: 1.15,
   bent: 1.08,
@@ -120,7 +125,7 @@ export function classifyShape(h: HandObservation, candidates: readonly PoseId[])
  * Thumb tip to each fingertip, in hand lengths. The image alone misses rings turned to the camera, the 3D points
  * alone are noisy: a touch is a touch when either of them says so.
  */
-function touchDistances(h: HandObservation): Record<TouchPose, number> {
+export function touchDistances(h: HandObservation): Record<TouchPose, number> {
   const P = h.image, W = h.world && h.world.length === 21 ? h.world : null;
   const S = handScale(P), SW = W ? d3(W[0], W[9]) || 1 : 1;
   const r = {} as Record<TouchPose, number>;
@@ -140,6 +145,18 @@ export function classifyTouch(h: HandObservation, prev: TouchPose | null): Touch
   const best = TOUCH_POSES.reduce((a, b) => (r[b] < r[a] ? b : a));
   if (r[best] < THRESHOLDS.touch) return best;
   return prev && r[prev] < THRESHOLDS.release ? prev : null;
+}
+
+/**
+ * How clearly the thumb touches `wanted`: 'clear' = it is the nearest fingertip and the others keep away,
+ * 'bunched' = others are about as near, 'no' = another fingertip is plainly nearer, or nothing is touched.
+ * Some hands cannot keep the other fingers away from the ring; which tip is nearest is then down to chance.
+ */
+export function touchClarity(r: Record<TouchPose, number>, wanted: TouchPose): 'clear' | 'bunched' | 'no' {
+  const T = THRESHOLDS;
+  const other = Math.min(...TOUCH_POSES.filter((f) => f !== wanted).map((f) => r[f]));
+  if (r[wanted] >= T.touch || r[wanted] - other > T.bunched) return 'no';
+  return other - r[wanted] > T.bunched ? 'clear' : 'bunched';
 }
 
 /** What the hand shows, for the exercise's kind of check. */

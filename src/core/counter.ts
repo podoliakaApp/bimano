@@ -1,6 +1,6 @@
-import { classify } from './classify';
+import { classify, touchClarity, touchDistances } from './classify';
 import { posesOf, stepAt } from './exercises';
-import type { Exercise, Hands, Mode, PoseId, Side } from './types';
+import { isTouchPose, type Exercise, type HandObservation, type Hands, type Mode, type PoseId, type Side } from './types';
 
 /** The wanted pose counts once it has been held this long: short, so the app answers at once. */
 export const HOLD_MS = 60;
@@ -8,6 +8,8 @@ export const HOLD_MS = 60;
 export const WRONG_HOLD_MS = 400;
 /** Frames this far apart (slow phones) are proof enough on their own: no second frame is needed. */
 const SPARSE_MS = 90;
+/** With bunched fingers the thumb must have come this much closer (hand lengths) to the wanted finger. */
+const APPROACH = 0.06;
 /** Camera-check goal: correct steps per session. */
 export const GOAL_STEPS = 20;
 
@@ -40,6 +42,8 @@ export class RepCounter {
   private fined: Partial<Record<Side, PoseId>> = {};
   /** the pose each hand was last credited for: still holding it is not a mistake */
   private last: Partial<Record<Side, PoseId>> = {};
+  /** the furthest the thumb has been from the hand's next finger since that hand's last credited pose */
+  private far: Record<Side, number> = { L: Infinity, R: Infinity };
   private readonly candidates: PoseId[];
 
   constructor(private readonly ex: Exercise, private readonly mode: Mode, private readonly goal = GOAL_STEPS) {
@@ -66,6 +70,21 @@ export class RepCounter {
     return correct + errors ? correct / (correct + errors) : null;
   }
 
+  /**
+   * The pose the hand shows. With the fingers bunched around the thumb, the wanted finger counts once the thumb
+   * has moved towards it; until then the answer is "unclear" (null), which is neither a step nor a mistake.
+   */
+  private read(h: HandObservation, side: Side, w: PoseId | null): PoseId | null {
+    const cur = classify(h, this.ex.check, this.candidates, this.seen[side]);
+    // a hand that is done is on its way to its pose of the next step
+    const target = this.done[side] ? stepAt(this.ex, this.mode, this.state.step + 1)[side] : w;
+    if (this.ex.check === 'pose' || !isTouchPose(target)) return cur;
+    const r = touchDistances(h);
+    this.far[side] = Math.max(this.far[side], r[target]);
+    if (this.done[side] || !isTouchPose(cur) || touchClarity(r, target) !== 'bunched') return cur;
+    return this.far[side] - r[target] >= APPROACH ? target : null;
+  }
+
   update(input: Hands, now: number): CounterEvent[] {
     const events: CounterEvent[] = [];
     const sparse = this.lastFrame !== null && now - this.lastFrame >= SPARSE_MS;
@@ -76,7 +95,7 @@ export class RepCounter {
     const want = this.wanted();
     for (const side of ['L', 'R'] as const) {
       const h = hands[side];
-      const cur = h ? classify(h, this.ex.check, this.candidates, this.seen[side]) : null;
+      const cur = h ? this.read(h, side, want[side]) : null;
       if (cur !== this.seen[side]) {
         this.seen[side] = cur;
         this.since[side] = now;
@@ -91,6 +110,7 @@ export class RepCounter {
         this.counted[side] = true;
         this.done[side] = true;
         this.last[side] = cur;
+        this.far[side] = 0;
       } else if (this.state.correct > 0 && cur !== this.last[side] && held >= WRONG_HOLD_MS) {
         // before the first correct step the user is still getting into position: no mistakes yet
         this.counted[side] = true;

@@ -167,6 +167,53 @@ describe('rep counter', () => {
     c.update({ L: hand({ touch: 'I' }), R: hand({ touch: 'P' }) }, HOLD_MS * 2);
     expect(c.state.correct).toBe(1);
   });
+  describe('rings with fingers bunched around the thumb', () => {
+    // thumb tip to each fingertip, in hand lengths (wrist to middle knuckle = 0.2 here)
+    const bunch = (I: number, M: number, R: number, P: number) => {
+      const h = hand({ touch: 'I' });
+      const thumb = h.image[4];
+      [[8, I], [12, M], [16, R], [20, P]].forEach(([tip, d]) => { h.image[tip] = { x: thumb.x + d * 0.2, y: thumb.y, z: 0 }; });
+      return h;
+    };
+    const run = (c: RepCounter, h: ReturnType<typeof hand>, from: number, to: number) => { for (let t = from; t <= to; t += 50) c.update({ R: h }, t); };
+    const started = () => {
+      const c = new RepCounter(getExercise('rings'), 'one'); // I, M, R, P...
+      run(c, bunch(0.05, 0.25, 0.28, 0.35), 0, 200);
+      expect(c.state.correct).toBe(1);
+      return c;
+    };
+    it('counts the wanted finger when its neighbour is slightly nearer, once', () => {
+      const c = started();
+      run(c, bunch(0.2, 0.12, 0.06, 0.2), 250, 1000);
+      expect([c.state.correct, c.state.errors]).toEqual([2, 0]);
+      run(c, bunch(0.28, 0.2, 0.05, 0.12), 1050, 1200); // small shift within the bunch is not a new ring
+      expect(c.state.correct).toBe(2);
+      run(c, bunch(0.4, 0.3, 0.2, 0.25), 1250, 1300); // the thumb lets go...
+      run(c, bunch(0.28, 0.13, 0.05, 0.12), 1350, 1500); // ...and comes to the ring finger
+      expect([c.state.correct, c.state.errors]).toEqual([3, 0]);
+    });
+    it('does not count a bunch that stays still', () => {
+      const c = new RepCounter(getExercise('rings'), 'one');
+      run(c, bunch(0.05, 0.12, 0.14, 0.16), 0, 3000);
+      expect([c.state.correct, c.state.errors]).toEqual([1, 0]);
+    });
+    it('still fines a clearly wrong finger', () => {
+      const c = started();
+      run(c, bunch(0.6, 0.3, 0.05, 0.3), 250, 1000);
+      expect([c.state.correct, c.state.errors]).toEqual([1, 1]);
+    });
+    it('lets a finished hand go ahead to its next finger while the other hand catches up', () => {
+      const c = new RepCounter(getExercise('rings'), 'sync');
+      const go = (L: ReturnType<typeof hand>, R: ReturnType<typeof hand>, from: number) => { for (let t = from; t < from + 300; t += 50) c.update({ L, R }, t); };
+      const i = bunch(0.05, 0.25, 0.28, 0.35), m = bunch(0.12, 0.05, 0.12, 0.25);
+      go(i, hand(), 0);
+      go(m, hand(), 300);
+      go(m, i, 600);
+      expect(c.state.correct).toBe(1);
+      go(m, m, 900);
+      expect([c.state.correct, c.state.errors]).toEqual([2, 0]);
+    });
+  });
   it('lists candidate poses of an exercise', () => {
     expect(posesOf(getExercise('thumb-switch')).sort()).toEqual(['FIST', 'THUMB']);
   });
