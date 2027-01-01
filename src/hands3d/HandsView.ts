@@ -25,6 +25,8 @@ interface BodyModel {
   hold: number;
   /** closed hand: how much of the way the fingers and the thumb come together, as a share of the usual amount */
   close: { fingers: number; thumb: number };
+  /** raised thumb: turns at the base and at the joints (below 0 = straightened back), and how far it leaves the fingers */
+  up: [number, number, number];
 }
 const assetsIn = (body: Body): AssetUrls => {
   const dir = `${import.meta.env.BASE_URL}hands/${body}`;
@@ -32,8 +34,8 @@ const assetsIn = (body: Body): AssetUrls => {
 };
 /** Each body is its own scan with its own skeleton; poses are solved for each one when it loads. */
 const BODIES: Record<Body, BodyModel> = {
-  female: { assets: assetsIn('female'), scale: [1, 1, 1], thumb: [0, 0.1], curl: [1.5, 1.45], hold: 0.9, close: { fingers: 0.72, thumb: 1.8 } },
-  male: { assets: assetsIn('male'), scale: [1.05, 1.02, 1.08], thumb: [0.15, 0.45], curl: [1.72, 1.62], hold: 0.5, close: { fingers: 1, thumb: 1 } },
+  female: { assets: assetsIn('female'), scale: [1, 1, 1], thumb: [0, 0.1], curl: [1.5, 1.45], hold: 0.9, close: { fingers: 0.72, thumb: 1.8 }, up: [-0.3, -0.1, -1.9] },
+  male: { assets: assetsIn('male'), scale: [1.05, 1.02, 1.08], thumb: [0.15, 0.45], curl: [1.72, 1.62], hold: 0.5, close: { fingers: 1, thumb: 1 }, up: [-0.2, -0.05, -0.3] },
 };
 
 export interface StageSpec {
@@ -268,7 +270,7 @@ export class HandsView {
   }
 
   private async load(body: Body): Promise<Pair> {
-    const { assets: a, thumb, curl: [CU, CB], hold, close } = BODIES[body];
+    const { assets: a, thumb, curl: [CU, CB], hold, close, up } = BODIES[body];
     const loader = new GLTFLoader();
     const texLoader = new THREE.TextureLoader();
     const tex = (url: string) => texLoader.loadAsync(url).then((t) => {
@@ -291,7 +293,7 @@ export class HandsView {
       h.poses.PALM = { o: -0.1, f1: -0.05, f2: 0.05, ta: 0.25, ad: 0.8, c: { I: 0.04, M: 0.04, R: 0.05, P: 0.06 } };
       h.poses.BUNNY = solveHold(h, { I: 0, M: 0, R: CB, P: CB }, -0.1, ['R', 'P'], 0.9);
       h.poses.ONE = solveHold(h, { I: 0, M: CB, R: CB, P: CB }, 0.1, ['M', 'R'], 0.9);
-      h.poses.THUMB = { o: -0.1, f1: -0.1, f2: -0.05, ta: 0, ad: 0.6, c: { I: CU, M: CU, R: CU, P: CU } };
+      h.poses.THUMB = { o: 0, f1: up[0], f2: up[1], ta: up[2], ad: 0.6, c: { I: CU, M: CU, R: CU, P: CU } };
       h.poses.SPREAD = { o: -0.35, f1: -0.25, f2: 0, ta: 0, ad: -0.9, c: { I: 0, M: 0, R: 0, P: 0 } };
       h.poses.CLOSED = { o: -0.1, f1: -0.05, f2: 0.05, ta: 0.6 * close.thumb, ad: 1.25 * close.fingers, c: { I: 0.03, M: 0.03, R: 0.04, P: 0.05 } };
       apply(h, OPEN);
@@ -389,7 +391,9 @@ export class HandsView {
     const E = this.spec, s = h.side === 'R' ? 1 : -1;
     let yaw = E.yaw, roll = 0, pitch = 0.1;
     if (pose === 'EDGE') yaw = 1.4; // the little-finger side comes to the front, the palm turns inwards
-    if (E.stage === 'tilt' || pose === 'THUMB') roll = 0.42; // leaning outwards points the thumb straight up
+    // Fists in front of the chest, as people give a thumbs up: the back of the hand to the viewer, knuckles to
+    // each other, forearms coming in from the sides. Shown from the palm side the arms would have to cross.
+    if (E.stage === 'side' || pose === 'THUMB') { yaw = Math.PI - 0.3; roll = -1.25; pitch = 0.1; }
     if (E.show && s > 0) { yaw += Math.PI; pitch = -pitch; }
     outQ.setFromEuler(te.set(pitch, -s * yaw, -s * roll, 'ZXY'));
     outP.set(s * E.x, E.show ? 0.018 : -0.04, 0);
@@ -467,8 +471,6 @@ export class HandsView {
     if (!this.shown) return;
     for (const h of Object.values(this.H)) {
       h!.place.scale.set(...BODIES[this.shown].scale);
-      // the hand shown from the back is mirrored, so that its thumb points inwards too
-      if (this.spec.show && h!.side === 'R') h!.place.scale.x *= -1;
     }
     this.wake();
   }
@@ -522,11 +524,12 @@ export class HandsView {
   /** Aims the camera so that both hands, thumbs included, fit in a frame of any shape. */
   private frame() {
     const D = 0.5, { cam, spec } = this;
-    const half = Math.max(D * Math.tan(Math.PI / 12), spec.fit / cam.aspect); // half the visible height
+    // half the visible height; fists from the sides are low, and closer up the cut ends of the forearms stay out
+    const half = Math.max(spec.stage === 'side' ? 0.095 : D * Math.tan(Math.PI / 12), spec.fit / cam.aspect);
     cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(half / D));
     // in tall frames look higher, so that the cut ends of the forearms stay below the edge
-    const floor = spec.show ? -0.14 : spec.stage === 'tilt' ? -0.125 : -0.18;
-    cam.position.y = Math.max(spec.show ? 0.02 : -0.03, floor + half);
+    const floor = spec.show ? -0.14 : -0.18;
+    cam.position.y = spec.stage === 'side' ? -0.03 : Math.max(spec.show ? 0.02 : -0.03, floor + half);
     cam.lookAt(0, cam.position.y, 0);
     cam.updateProjectionMatrix();
     this.wake();

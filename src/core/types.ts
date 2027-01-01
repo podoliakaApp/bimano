@@ -18,8 +18,8 @@ export const MODES: Mode[] = ['one', 'sync', 'cross'];
 export type ExerciseId = 'rings' | 'fist-edge-palm' | 'rock-bunny' | 'thumb-switch' | 'finger-fan' | 'one-two'
   | 'fist-fan' | 'ring-relay' | 'two-rhythms';
 
-/** Where the 3D hands live: upright, or leaning outwards (thumbs up). */
-export type Stage = 'up' | 'tilt';
+/** Where the 3D hands live: upright, palms to the viewer, or in front of the chest, backs to the viewer (thumbs up). */
+export type Stage = 'up' | 'side';
 
 /** touch = thumb-to-fingertip contact, pose = whole-hand shape / orientation, mixed = both in one exercise. */
 export type CheckKind = 'touch' | 'pose' | 'mixed';

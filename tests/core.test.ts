@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import backHands from './back-hands.json';
 import photoHands from './photo-hands.json';
 import type { ExerciseId } from '../src/core/types';
 import { classify, classifyShape, classifyTouch } from '../src/core/classify';
@@ -41,6 +42,13 @@ describe('classifier', () => {
     for (const p of photoHands) {
       const seen = classifyShape({ image: pts(p.image), world: pts(p.world) }, posesOf(getExercise(p.exercise as ExerciseId)));
       expect(`${p.exercise}: ${seen}`).toBe(`${p.exercise}: ${p.pose}`);
+    }
+  });
+  it('tells a raised thumb from a fist seen from the back: landmarks MediaPipe found in renders of the 3D hands', () => {
+    const pts = (a: number[][]) => a.map(([x, y, z]) => ({ x, y, z }));
+    for (const id of ['thumb-switch', 'two-rhythms'] as const) {
+      expect(backHands.map((p) => classifyShape({ image: pts(p.image), world: pts(p.world) }, posesOf(getExercise(id)))))
+        .toEqual(backHands.map((p) => p.pose));
     }
   });
   it('recognises shapes', () => {

@@ -20,6 +20,14 @@ export const THRESHOLDS = {
   /** thumb tip to the base of the little finger, in palm widths: raised thumb 1.7-2.2, tucked 0.7-1.25 */
   thumbOut: 1.5,
   thumbIn: 1.4,
+  /**
+   * thumb tip to the middle joint of the index finger on the image, in hand lengths: raised thumb 0.75-1.26, fist up to
+   * 0.44. Seen from the back the fist hides the thumb, and the 3D points then put it far out; the image does not.
+   */
+  thumbUp: 0.62,
+  thumbDown: 0.5,
+  /** the same reach on the image: curled fingers seen from the back stay under this, straight ones measure 1.3+ */
+  curledFlat: 1,
   /** mean distance between neighbouring fingertips, in hand lengths: fan 0.46-0.64, closed 0.24-0.36 */
   spread: 0.42,
   closed: 0.37,
@@ -42,9 +50,9 @@ const d2 = (a: Landmark, b: Landmark) => Math.hypot(a.x - b.x, a.y - b.y);
  * How far a finger reaches: fingertip-to-wrist over middle-joint-to-wrist. Above 1 the finger is straight.
  * Unlike the bend along the finger, it holds when a fist faces the camera and the curl points at the lens.
  */
-export function reach(P: Landmark[], f: Finger): number {
+export function reach(P: Landmark[], f: Finger, dist = d3): number {
   const [mid, tip] = JOINTS[f];
-  return d3(P[tip], P[0]) / (d3(P[mid], P[0]) || 1);
+  return dist(P[tip], P[0]) / (dist(P[mid], P[0]) || 1);
 }
 
 /** Hand scale on the image: wrist to the base of the middle finger. */
@@ -55,6 +63,10 @@ export interface Features {
   ext: Record<Finger, boolean>;
   bent: Record<Finger, boolean>;
   thumb: number;
+  /** thumb tip to the middle joint of the index finger, on the image */
+  thumbRise: number;
+  /** every finger looks curled on the image, whatever the 3D points say */
+  curled: boolean;
   gap: number;
   /** knuckle line angle on the image: 0 = horizontal, 90 = vertical */
   knuckleAngle: number;
@@ -78,6 +90,8 @@ export function features(h: HandObservation): Features {
   return {
     reach: r, ext, bent, gap, knuckleAngle,
     thumb: d3(W[4], W[17]) / (d3(W[5], W[17]) || 1),
+    thumbRise: d2(P[4], P[6]) / S,
+    curled: FINGERS.every((f) => reach(P, f, d2) < T.curledFlat),
     turn: palmSideways(W) - d2(P[5], P[17]) / S,
   };
 }
@@ -97,14 +111,15 @@ function palmSideways(W: Landmark[]): number {
  */
 export function classifyShape(h: HandObservation, candidates: readonly PoseId[]): PoseId | null {
   const T = THRESHOLDS;
-  const { ext, bent, gap, thumb, turn, knuckleAngle } = features(h);
+  const { ext, bent, gap, thumb, thumbRise, curled, turn, knuckleAngle } = features(h);
   const pick = (p: PoseId) => (candidates.includes(p) ? p : null);
   const nExt = FINGERS.filter((f) => ext[f]).length;
   const nBent = FINGERS.filter((f) => bent[f]).length;
 
-  if (nExt === 0 && nBent >= 3) {
+  if ((nExt === 0 && nBent >= 3) || (pick('THUMB') && curled)) {
     if (!pick('THUMB')) return pick('FIST');
-    return thumb >= T.thumbOut ? 'THUMB' : thumb <= T.thumbIn ? pick('FIST') : null;
+    if (thumb <= T.thumbIn || thumbRise <= T.thumbDown) return pick('FIST');
+    return thumb >= T.thumbOut && thumbRise >= T.thumbUp ? 'THUMB' : null;
   }
   // the ring and little fingers hide behind the thumb here: one of them clearly bent is enough
   const outerDown = !ext.R && !ext.P && (bent.R || bent.P);

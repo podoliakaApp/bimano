@@ -36,7 +36,7 @@ export const EXERCISES: Exercise[] = [
     },
   },
   {
-    id: 'thumb-switch', access: 'pro', stage: 'tilt', yaw: 0.15, x: 0.098, fit: 0.18, release: false, idle: null, check: 'pose', minutes: 2,
+    id: 'thumb-switch', access: 'pro', stage: 'side', yaw: 0.15, x: 0.075, fit: 0.15, release: false, idle: null, check: 'pose', minutes: 2,
     seq: {
       one: one(['THUMB', 'FIST']),
       sync: same(['THUMB', 'FIST']),
