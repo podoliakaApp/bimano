@@ -492,7 +492,7 @@ export class HandsView {
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(el);
     this.resize();
-    for (const h of Object.values(this.H)) h!.snap = true;
+    for (const h of Object.values(this.H)) { h!.snap = true; h!.ring.material.opacity = 0; } // nothing left over from the last page
     this.visible = true;
     this.io = new IntersectionObserver(([e]) => {
       this.visible = e.isIntersecting;
