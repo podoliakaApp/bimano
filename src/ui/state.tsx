@@ -76,10 +76,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   // the 3D hands follow the appearance settings everywhere
   useEffect(() => {
+    if (!ready) return; // the saved choice is not known yet: don't load the wrong model
     const v = getHandsView();
-    v.setBody(settings.body);
     v.setTone(settings.tone);
-  }, [settings.body, settings.tone]);
+    v.setBody(settings.body);
+  }, [ready, settings.body, settings.tone]);
 
   const update = useCallback((patch: Partial<Settings>) => {
     setSettings((prev) => {

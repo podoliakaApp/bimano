@@ -12,7 +12,29 @@ const FK: Fk[] = ['I', 'M', 'R', 'P'];
 
 export type Body = 'female' | 'male';
 export const SKIN_TONES = ['#ecc8b0', '#e0b08e', '#c48f68', '#9c6c4c', '#6f4733', '#4a2f22'] as const;
-const BODY: Record<Body, [number, number, number]> = { female: [0.88, 0.97, 0.88], male: [1.05, 1.02, 1.08] };
+
+interface AssetUrls { right: string; left: string; skinA: string; skinB: string }
+interface BodyModel {
+  assets: AssetUrls;
+  scale: [number, number, number];
+  /** The scanned thumb bends outwards at its two joints; these turns (radians, towards the fingers) make it straight. */
+  thumb: [number, number];
+  /** how far the fingers curl (radians at the middle joint): in a fist, and when the thumb holds some of them */
+  curl: [number, number];
+  /** where the thumb lies on the fingers in a fist: 0 = at their middle joints, 1 = at the last ones */
+  hold: number;
+  /** closed hand: how much of the way the fingers and the thumb come together, as a share of the usual amount */
+  close: { fingers: number; thumb: number };
+}
+const assetsIn = (body: Body): AssetUrls => {
+  const dir = `${import.meta.env.BASE_URL}hands/${body}`;
+  return { right: `${dir}/right.glb`, left: `${dir}/left.glb`, skinA: `${dir}/skin_a.png`, skinB: `${dir}/skin_b.png` };
+};
+/** Each body is its own scan with its own skeleton; poses are solved for each one when it loads. */
+const BODIES: Record<Body, BodyModel> = {
+  female: { assets: assetsIn('female'), scale: [1, 1, 1], thumb: [0, 0.1], curl: [1.5, 1.45], hold: 0.9, close: { fingers: 0.72, thumb: 1.8 } },
+  male: { assets: assetsIn('male'), scale: [1.05, 1.02, 1.08], thumb: [0.15, 0.45], curl: [1.72, 1.62], hold: 0.5, close: { fingers: 1, thumb: 1 } },
+};
 
 export interface StageSpec {
   stage: Stage; yaw: number; idle: PoseId | null;
@@ -50,6 +72,7 @@ interface Hand {
   palm0: THREE.Vector3;
   adAng: Record<Fk, number>;
   taAng: number;
+  thumb: [number, number];
   poses: Partial<Record<PoseId, HP>>;
   cur: HP;
   from: HP | null;
@@ -59,9 +82,6 @@ interface Hand {
   ring: THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial>;
   snap: boolean;
 }
-
-/** The scanned thumb droops at both joints, like a beak; these turns (radians, towards the fingers) make it straight. */
-export const THUMB_STRAIGHT = [0.15, 0.45];
 
 const rq = new THREE.Quaternion(), acc = new THREE.Quaternion(), tv = V(), tv2 = V();
 
@@ -86,8 +106,8 @@ function apply(h: Hand, p: HP, noUpdate = false) {
   const s = h.model === 'R' ? 1 : -1;
   chainRot(h.chains.T, [
     [0, h.palmL, (p.ta || 0) * h.taAng], [0, h.upL, p.o * s], [0, null, p.f1],
-    [1, h.palmL, THUMB_STRAIGHT[0] * s], [1, null, p.f2],
-    [2, h.palmL, THUMB_STRAIGHT[1] * s], [2, null, p.f2 * 0.9],
+    [1, h.palmL, h.thumb[0] * s], [1, null, p.f2],
+    [2, h.palmL, h.thumb[1] * s], [2, null, p.f2 * 0.9],
   ]);
   for (const k of FK) {
     const c = p.c[k] || 0, a = (p.ad || 0) * h.adAng[k];
@@ -169,10 +189,7 @@ const lerpPose = (a: HP, b: HP, t: number): HP => {
 
 const tq = new THREE.Quaternion(), te = new THREE.Euler(), tp = V();
 
-export interface AssetUrls { right: string; left: string; skinA: string; skinB: string }
-export const DEFAULT_ASSETS: AssetUrls = {
-  right: './hands/right.glb', left: './hands/left.glb', skinA: './hands/skin_a.png', skinB: './hands/skin_b.png',
-};
+type Pair = Record<Side, Hand>;
 
 /**
  * Two realistic rigged hands rendered with three.js. One instance lives for the whole app;
@@ -180,18 +197,23 @@ export const DEFAULT_ASSETS: AssetUrls = {
  */
 export class HandsView {
   readonly canvas: HTMLCanvasElement;
+  /** resolves once the first pair of hands is on the stage */
   readonly ready: Promise<void>;
+  private markReady!: (p?: PromiseLike<void>) => void;
   private renderer: THREE.WebGLRenderer | null = null;
   private scene = new THREE.Scene();
   private cam = new THREE.PerspectiveCamera(30, 16 / 10, 0.01, 10);
-  private H: Partial<Record<Side, Hand>> = {};
-  private pending: Partial<Record<Side, PoseId | null>> = {};
+  /** the pair on the stage; empty until the first model has loaded */
+  private H: Partial<Pair> = {};
+  private loaded: Partial<Record<Body, Promise<Pair>>> = {};
+  private wanted: Record<Side, PoseId | null> = { L: null, R: null };
   private spec: StageSpec = DEMO_STAGE;
   private host: HTMLElement | null = null;
   private ro: ResizeObserver | null = null;
   private raf = 0;
   private last = 0;
-  private body: Body = 'female';
+  private body: Body | null = null;
+  private shown: Body | null = null;
   private tone = 1;
   private dimLeft = false;
   private until = 0;
@@ -200,7 +222,7 @@ export class HandsView {
   private visible = true;
   private io: IntersectionObserver | null = null;
 
-  constructor(assets: AssetUrls = DEFAULT_ASSETS) {
+  constructor() {
     this.canvas = document.createElement('canvas');
     this.canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
     try {
@@ -210,7 +232,8 @@ export class HandsView {
     }
     document.addEventListener('visibilitychange', () => this.wake());
     this.setupScene();
-    this.ready = this.renderer ? this.load(assets) : Promise.reject(new Error('webgl'));
+    this.ready = new Promise((resolve) => { this.markReady = resolve; });
+    if (!this.renderer) this.markReady(Promise.reject(new Error('webgl')));
     this.ready.catch(() => {});
   }
 
@@ -244,7 +267,8 @@ export class HandsView {
     const fill = new THREE.DirectionalLight(0xffe2cc, 0.45); fill.position.set(-0.5, -0.3, 0.6); scene.add(fill);
   }
 
-  private async load(a: AssetUrls) {
+  private async load(body: Body): Promise<Pair> {
+    const { assets: a, thumb, curl: [CU, CB], hold, close } = BODIES[body];
     const loader = new GLTFLoader();
     const texLoader = new THREE.TextureLoader();
     const tex = (url: string) => texLoader.loadAsync(url).then((t) => {
@@ -255,30 +279,49 @@ export class HandsView {
       return t;
     });
     const [r, l, ta, tb] = await Promise.all([loader.loadAsync(a.right), loader.loadAsync(a.left), tex(a.skinA), tex(a.skinB)]);
+    const pair: Partial<Pair> = {};
     for (const [g, s] of [[l, 'R'], [r, 'L']] as const) {
-      const h = this.buildHand(g.scene, s, s === 'R' ? 'L' : 'R', ta, tb);
-      this.H[s] = h;
+      const h = this.buildHand(g.scene, s, s === 'R' ? 'L' : 'R', ta, tb, thumb);
+      h.place.visible = h.ring.visible = false;
+      pair[s] = h;
       for (const k of FK) h.poses[k] = solveTouch(h, k);
-      const CU = 1.72, CB = 1.62;
       h.poses.OPEN = clone(OPEN);
-      h.poses.FIST = solveHold(h, { I: CU, M: CU, R: CU, P: CU }, 0.6, ['I', 'M'], 0.5);
-      h.poses.EDGE = { o: 0, f1: 0, f2: 0.05, ta: 0.7, ad: 1, c: { I: 0.04, M: 0.04, R: 0.05, P: 0.06 } };
+      h.poses.FIST = solveHold(h, { I: CU, M: CU, R: CU, P: CU }, 0.6, ['I', 'M'], hold);
+      h.poses.EDGE = { o: 0, f1: 0, f2: 0.05, ta: 0.7 * close.thumb, ad: close.fingers, c: { I: 0.04, M: 0.04, R: 0.05, P: 0.06 } };
       h.poses.PALM = { o: -0.1, f1: -0.05, f2: 0.05, ta: 0.25, ad: 0.8, c: { I: 0.04, M: 0.04, R: 0.05, P: 0.06 } };
       h.poses.BUNNY = solveHold(h, { I: 0, M: 0, R: CB, P: CB }, -0.1, ['R', 'P'], 0.9);
       h.poses.ONE = solveHold(h, { I: 0, M: CB, R: CB, P: CB }, 0.1, ['M', 'R'], 0.9);
       h.poses.THUMB = { o: -0.1, f1: -0.1, f2: -0.05, ta: 0, ad: 0.6, c: { I: CU, M: CU, R: CU, P: CU } };
       h.poses.SPREAD = { o: -0.35, f1: -0.25, f2: 0, ta: 0, ad: -0.9, c: { I: 0, M: 0, R: 0, P: 0 } };
-      h.poses.CLOSED = { o: -0.1, f1: -0.05, f2: 0.05, ta: 0.6, ad: 1.25, c: { I: 0.03, M: 0.03, R: 0.04, P: 0.05 } };
+      h.poses.CLOSED = { o: -0.1, f1: -0.05, f2: 0.05, ta: 0.6 * close.thumb, ad: 1.25 * close.fingers, c: { I: 0.03, M: 0.03, R: 0.04, P: 0.05 } };
       apply(h, OPEN);
       h.snap = true;
     }
-    this.applyBody();
-    this.paintTone();
-    this.applyDim();
-    for (const s of ['L', 'R'] as const) if (s in this.pending) this.setPose(s, this.pending[s] ?? null);
+    return pair as Pair;
   }
 
-  private buildHand(model: THREE.Object3D, side: Side, modelSide: Side, ta: THREE.Texture, tb: THREE.Texture): Hand {
+  /** Puts the chosen pair on the stage; the previous one stays visible until the new one has loaded. */
+  private async show(body: Body) {
+    this.loaded[body] ??= this.load(body);
+    let pair: Pair;
+    try { pair = await this.loaded[body]!; } catch (e) { delete this.loaded[body]; throw e; }
+    if (this.body !== body || this.shown === body) return; // switched again while loading
+    for (const h of Object.values(this.H)) h!.place.visible = h!.ring.visible = false;
+    this.H = pair;
+    this.shown = body;
+    for (const s of ['L', 'R'] as const) {
+      const h = pair[s];
+      h.place.visible = h.ring.visible = h.snap = true;
+      this.setPose(s, this.wanted[s]);
+      h.cur = clone(h.to!);
+      h.from = clone(h.to!);
+    }
+    this.applyScale();
+    this.paintTone();
+    this.applyDim();
+  }
+
+  private buildHand(model: THREE.Object3D, side: Side, modelSide: Side, ta: THREE.Texture, tb: THREE.Texture, thumb: [number, number]): Hand {
     const bones: Record<string, THREE.Object3D> = {};
     let mesh: THREE.SkinnedMesh | null = null;
     model.traverse((o) => {
@@ -336,7 +379,7 @@ export class HandsView {
     ring.renderOrder = 5;
     this.scene.add(ring);
     return {
-      side, model: modelSide, arm, place, mat, rest, chains, tips, bones, palmL, upL, palm0, adAng, taAng,
+      side, model: modelSide, arm, place, mat, rest, chains, tips, bones, palmL, upL, palm0, adAng, taAng, thumb,
       poses: {}, cur: clone(OPEN), from: null, to: null, t0: 0, pose: null, ring, snap: false,
     };
   }
@@ -367,15 +410,16 @@ export class HandsView {
 
   setStage(spec: StageSpec) {
     this.spec = spec;
-    this.applyBody();
+    this.applyScale();
     this.frame();
     for (const s of ['L', 'R'] as const) this.setPose(s, null);
   }
 
   /** Show a pose (null = the exercise's idle pose, or an open hand). Transitions take 240 ms. */
   setPose(side: Side, pose: PoseId | null) {
+    this.wanted[side] = pose;
     const h = this.H[side];
-    if (!h) { this.pending[side] = pose; return; }
+    if (!h) return;
     const p = pose || this.spec.idle || null;
     h.pose = p;
     h.from = clone(h.cur);
@@ -407,14 +451,22 @@ export class HandsView {
     this.sun.castShadow = !on;
   }
 
-  setBody(b: Body) { this.body = b; this.applyBody(); }
+  /** Chooses the hands; each model is loaded only when it is first needed. */
+  setBody(b: Body) {
+    if (this.body === b || !this.renderer) return;
+    this.body = b;
+    const done = this.show(b);
+    this.markReady(done);
+    done.catch(() => { if (this.body === b) this.body = this.shown; });
+  }
   setTone(i: number) { this.tone = Math.max(0, Math.min(SKIN_TONES.length - 1, i)); this.paintTone(); }
   /** In "one hand" mode the left hand is shown faded. */
   setDimLeft(on: boolean) { this.dimLeft = on; this.applyDim(); }
 
-  private applyBody() {
+  private applyScale() {
+    if (!this.shown) return;
     for (const h of Object.values(this.H)) {
-      h!.place.scale.set(...BODY[this.body]);
+      h!.place.scale.set(...BODIES[this.shown].scale);
       // the hand shown from the back is mirrored, so that its thumb points inwards too
       if (this.spec.show && h!.side === 'R') h!.place.scale.x *= -1;
     }
