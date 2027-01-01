@@ -44,13 +44,14 @@ export function HomeScreen() {
           return (
             <li key={ex.id}>
               <button onClick={() => push({ name: 'exercise', id: ex.id })}
-                className="relative flex h-full w-full items-stretch overflow-hidden rounded-[22px] border border-line bg-card text-left active:scale-[.99]">
+                className="relative flex h-full w-full items-center overflow-hidden rounded-[22px] border border-line bg-card text-left active:scale-[.99]">
                 <CardMedal medal={medalFor(sessions, ex.id)} />
-                <div className="relative w-[37%] shrink-0 bg-chip">
-                  <img src={thumb(ex.id)} alt="" className={cx('absolute inset-0 size-full object-cover', !unlocked && 'opacity-85')}
+                {/* square like the picture itself, so both hands are always whole */}
+                <div className="my-3 ml-3 size-[clamp(84px,28vw,104px)] shrink-0 overflow-hidden rounded-2xl bg-chip tab:size-[136px]">
+                  <img src={thumb(ex.id)} alt="" className={cx('size-full object-cover', !unlocked && 'opacity-85')}
                     onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
                 </div>
-                <div className="flex min-h-[132px] flex-1 items-center gap-2 p-4">
+                <div className="flex min-h-[132px] min-w-0 flex-1 items-center gap-2 py-4 pl-3.5 pr-4">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <AccessLabel ex={ex} unlocked={unlocked} />
