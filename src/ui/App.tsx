@@ -67,7 +67,7 @@ function Shell() {
       {!fullScreen && !settings.menuHidden && <SideMenu />}
       <div className="mx-auto flex h-full min-w-0 max-w-[560px] flex-1 flex-col tab:max-w-none">
         {top ? (
-          <main className="flex-1 overflow-y-auto">
+          <main className="flex-1 overflow-y-auto overscroll-none">
             <StackScreen s={top} />
           </main>
         ) : (

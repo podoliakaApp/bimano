@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
 
 /** 'system' follows the phone until the user flips the switch in Settings. */
@@ -22,5 +22,8 @@ export function applyTheme(dark: boolean) {
   if (Capacitor.isNativePlatform()) {
     // Style.Dark = light status bar text for a dark background
     void StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light }).catch(() => {});
+    // Capacitor applies its own style again after every rotation (the camera check is landscape); left unset,
+    // it follows the phone's theme, not the app's, and the icons can disappear on the background
+    void SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {});
   }
 }
