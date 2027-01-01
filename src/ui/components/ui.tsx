@@ -10,7 +10,7 @@ export function Logo() {
   return (
     <div className="flex items-center gap-2.5">
       <span className="grid size-10 place-items-center rounded-[13px] bg-brand text-white"><Icon name="hand" size={23} strokeWidth={1.65} /></span>
-      <span className="text-[22px] font-extrabold tracking-tight">Dactimo<span className="text-brand-ink">.</span></span>
+      <span className="text-[22px] font-extrabold tracking-tight">Dactimo<span aria-hidden="true" className="ml-[2px] inline-block size-[6px] rounded-full bg-brand" /></span>
     </div>
   );
 }
