@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:webtest": "npm run fetch-model && tsc --noEmit && vite build --mode webtest --outDir dist-web",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
