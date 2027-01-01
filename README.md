@@ -31,7 +31,7 @@ src/
 tests/         unit-тесты ядра (vitest)
 dev/lab.html   страница для проверки поз 3D-рук (только для разработки)
 scripts/       копирование WASM MediaPipe, загрузка модели
-public/art/    картинки упражнений из дизайна Bimano (Figma Make)
+public/art/    картинки упражнений из дизайна приложения (Figma Make)
 ```
 
 ## Первый запуск
