@@ -297,7 +297,7 @@ export function CameraScreen({ id, mode, tempo }: { id: ExerciseId; mode: Mode; 
           <div role="radiogroup" aria-label={t('camera.zoom')} className="flex rounded-full bg-black/45 p-1">
             {[true, false].map((w) => (
               <button key={String(w)} role="radio" aria-checked={wide === w} onClick={() => update({ cameraWide: w })}
-                className={cx('min-h-11 min-w-14 rounded-full px-3 text-[15px] font-bold tabular-nums', wide === w ? 'bg-white text-ink' : 'text-white')}>
+                className={cx('min-h-11 min-w-14 rounded-full px-3 text-[15px] font-bold tabular-nums', wide === w ? 'bg-white text-black' : 'text-white')}>
                 {(w ? factor : 1).toLocaleString(lang, { maximumFractionDigits: 1 })}×
               </button>
             ))}
