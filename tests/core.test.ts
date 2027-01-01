@@ -3,7 +3,7 @@ import photoHands from './photo-hands.json';
 import type { ExerciseId } from '../src/core/types';
 import { classify, classifyShape, classifyTouch } from '../src/core/classify';
 import { RepCounter, HOLD_MS, WRONG_HOLD_MS } from '../src/core/counter';
-import { medalFor, medalOf, newMedal, nextRule, recommended } from '../src/core/medals';
+import { errorRange, medalFor, medalOf, newMedal, recommended } from '../src/core/medals';
 import { EXERCISES, getExercise, posesOf, stepAt } from '../src/core/exercises';
 import { wideFactor } from '../src/core/framing';
 import { best, isTraining, isWorthSaving, lastDays, offerProAfter, reachedGoal, streak } from '../src/core/stats';
@@ -282,22 +282,23 @@ describe('medals', () => {
     id: Math.random().toString(), exerciseId: id, mode, tempo, startedAt: 0, durationSec: 60, withCamera: true, correct, errors, avgStepSec: 1.5,
   });
   it('grades a camera check', () => {
+    // only the number of mistakes matters, whatever the mode and the tempo
+    for (const [mode, tempo] of [['sync', 20], ['sync', 40], ['cross', 90]] as const) {
+      expect([0, 1, 2, 3, 5, 6].map((errors) => medalOf(cam(mode, tempo, 20, errors)))).toEqual(['gold', 'silver', 'silver', 'bronze', 'bronze', null]);
+    }
     expect(medalOf(cam('one', 40, 20, 0))).toBeNull(); // one hand is warm-up
-    expect(medalOf(cam('sync', 40, 20, 5))).toBe('bronze'); // 80%
     expect(medalOf(cam('sync', 40, 19, 0))).toBeNull(); // short of the goal
-    expect(medalOf(cam('cross', 40, 20, 3))).toBe('silver'); // 87%
-    expect(medalOf(cam('cross', 60, 20, 2))).toBe('gold'); // 91%
-    expect(medalOf(cam('cross', 60, 20, 3))).toBe('silver'); // 87% at 60: not gold
     expect(medalOf({ ...cam('cross', 60, 20, 0), withCamera: false })).toBeNull();
   });
+  it('tells the user the same numbers it grades by', () => {
+    expect((['bronze', 'silver', 'gold'] as const).map(errorRange)).toEqual([{ from: 3, to: 5 }, { from: 1, to: 2 }, { from: 0, to: 0 }]);
+  });
   it('keeps the best medal per exercise and spots a new one', () => {
-    const ss = [cam('sync', 40, 20, 0), cam('cross', 40, 20, 1)];
+    const ss = [cam('sync', 40, 20, 4), cam('cross', 40, 20, 1)];
     expect(medalFor(ss, 'rings')).toBe('silver');
     expect(medalFor(ss, 'one-two')).toBeNull();
-    expect(newMedal('silver', cam('sync', 40, 20, 0))).toBeNull();
+    expect(newMedal('silver', cam('sync', 40, 20, 2))).toBeNull();
     expect(newMedal('silver', cam('cross', 70, 20, 0))).toBe('gold');
-    expect(nextRule('gold')).toBeNull();
-    expect(nextRule(null)?.medal).toBe('bronze');
   });
   it('recommends the first open exercise without silver', () => {
     const order = [{ id: 'rings' as const, open: true }, { id: 'fist-edge-palm' as const, open: true }, { id: 'rock-bunny' as const, open: false }];

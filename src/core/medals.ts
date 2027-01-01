@@ -6,35 +6,37 @@ export const MEDALS: Medal[] = ['bronze', 'silver', 'gold'];
 
 export interface MedalRule {
   medal: Medal;
-  /** modes that qualify */
-  modes: Mode[];
-  minTempo: number;
-  minAccuracy: number;
-  /** correct steps in one camera check */
-  minCorrect: number;
+  /** most mistakes allowed in one camera check */
+  maxErrors: number;
 }
 
 /**
- * Levels inside one exercise. Difficulty grows through the mode and the tempo, not through new exercises.
+ * One rule for every exercise: finish a camera check with both hands (all GOAL_STEPS correct steps);
+ * the number of mistakes decides the medal. Mode and tempo do not matter, so a clean check is always gold.
  * Only camera checks earn medals: they are the only sessions where correctness is measured.
  */
 export const MEDAL_RULES: MedalRule[] = [
-  { medal: 'bronze', modes: ['sync', 'cross'], minTempo: 40, minAccuracy: 0.8, minCorrect: GOAL_STEPS },
-  { medal: 'silver', modes: ['cross'], minTempo: 40, minAccuracy: 0.85, minCorrect: GOAL_STEPS },
-  { medal: 'gold', modes: ['cross'], minTempo: 60, minAccuracy: 0.9, minCorrect: GOAL_STEPS },
+  { medal: 'bronze', maxErrors: 5 },
+  { medal: 'silver', maxErrors: 2 },
+  { medal: 'gold', maxErrors: 0 },
 ];
 
-const rank = (m: Medal | null) => (m ? MEDALS.indexOf(m) : -1);
+/** Mistakes that lead to exactly this medal, e.g. silver: 1 to 2. */
+export function errorRange(medal: Medal): { from: number; to: number } {
+  const i = MEDALS.indexOf(medal);
+  return { from: (MEDAL_RULES[i + 1]?.maxErrors ?? -1) + 1, to: MEDAL_RULES[i].maxErrors };
+}
+
+/** One hand is a warm-up: it earns no medal. */
+export const earnsMedals = (mode: Mode) => mode !== 'one';
+
+export const rank = (m: Medal | null) => (m ? MEDALS.indexOf(m) : -1);
 
 /** The highest medal one session earns, or null. */
 export function medalOf(s: Session): Medal | null {
-  if (!s.withCamera) return null;
-  const total = s.correct + s.errors;
-  const acc = total ? s.correct / total : 0;
+  if (!s.withCamera || !earnsMedals(s.mode) || s.correct < GOAL_STEPS) return null;
   let best: Medal | null = null;
-  for (const r of MEDAL_RULES) {
-    if (r.modes.includes(s.mode) && s.tempo >= r.minTempo && acc >= r.minAccuracy && s.correct >= r.minCorrect) best = r.medal;
-  }
+  for (const r of MEDAL_RULES) if (s.errors <= r.maxErrors) best = r.medal;
   return best;
 }
 
@@ -47,11 +49,6 @@ export function medalFor(sessions: Session[], id: ExerciseId): Medal | null {
     if (rank(m) > rank(best)) best = m;
   }
   return best;
-}
-
-/** The rule for the next medal to earn, or null when gold is already there. */
-export function nextRule(current: Medal | null): MedalRule | null {
-  return MEDAL_RULES[rank(current) + 1] ?? null;
 }
 
 /** Medal reached in this session that is better than everything before it. */

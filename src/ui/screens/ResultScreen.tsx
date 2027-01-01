@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
-import { newMedal, nextRule, type Medal } from '../../core/medals';
+import { earnsMedals, medalOf, newMedal, type Medal } from '../../core/medals';
 import { getExercise } from '../../core/exercises';
 import { accuracy, dayKey, offerProAfter, streak } from '../../core/stats';
 import type { Session } from '../../core/types';
 import { useI18n } from '../../i18n';
 import { Icon } from '../components/Icon';
 import { MedalIcon } from '../components/MedalIcon';
+import { MedalRules } from '../components/MedalRules';
 import { Button, Card } from '../components/ui';
 import { useApp } from '../state';
-import { pct, sec, medalReq } from '../text';
+import { pct, sec } from '../text';
 
 export function ResultScreen({ session, prevBest, prevMedal, saved }: { session: Session; prevBest: number | null; prevMedal: Medal | null; saved: boolean }) {
   const { t, lang } = useI18n();
@@ -17,7 +18,7 @@ export function ResultScreen({ session, prevBest, prevMedal, saved }: { session:
   const [offer] = useState(() => offerProAfter({ isPro, saved, sessions: sessions.length, lastShown: settings.proOfferDay, today: dayKey(Date.now()) }));
   useEffect(() => { if (offer) update({ proOfferDay: dayKey(Date.now()) }); }, [offer, update]);
   const earned = saved ? newMedal(prevMedal, session) : null;
-  const goal = nextRule(earned ?? prevMedal);
+  const got = saved ? medalOf(session) : null;
   const newBest = saved && session.correct > 0 && (prevBest === null || session.correct > prevBest);
   const tiles: [string, string][] = [
     [String(session.correct), t('result.correct')],
@@ -48,15 +49,12 @@ export function ResultScreen({ session, prevBest, prevMedal, saved }: { session:
         </span>
         <span className="flex items-center gap-1.5 text-ink-2"><Icon name="flame" size={18} className="text-brand-ink" />{t('result.streak', { n: streak(sessions) })}</span>
       </Card>
-      {goal && (
-        <Card className="mt-3 flex items-center gap-3 p-4">
-          <MedalIcon medal={goal.medal} size={26} empty />
-          <span className="text-[14px] leading-snug">
-            <span className="block font-semibold">{t('medal.next', { medal: t(`medal.${goal.medal}`) })}</span>
-            <span className="text-ink-2">{medalReq(t, goal, getExercise(session.exerciseId))}</span>
-          </span>
-        </Card>
-      )}
+      <Card className="mt-3 p-4">
+        <span className="mb-1 block text-[14px] font-semibold leading-snug">
+          {got ? t('medal.session', { medal: t(`medal.${got}`) }) : t(earnsMedals(session.mode) ? 'medal.title' : 'medal.oneHand')}
+        </span>
+        <MedalRules best={earned ?? prevMedal} now={got} />
+      </Card>
       {offer && !isPro && (
         <button onClick={openPaywall} className="mt-3 flex items-center gap-3 rounded-[22px] bg-brand-soft p-4 text-left text-brand-ink">
           <Icon name="sparkle" size={24} className="shrink-0" />

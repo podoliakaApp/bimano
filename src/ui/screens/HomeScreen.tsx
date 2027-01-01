@@ -1,5 +1,5 @@
 import { EXERCISES } from '../../core/exercises';
-import { medalFor, recommended } from '../../core/medals';
+import { medalFor, recommended, type Medal } from '../../core/medals';
 import { best, streak } from '../../core/stats';
 import type { Exercise } from '../../core/types';
 import { useI18n } from '../../i18n';
@@ -8,6 +8,12 @@ import { MedalIcon } from '../components/MedalIcon';
 import { Button, Pill, cx } from '../components/ui';
 import { useApp } from '../state';
 import { thumb } from '../thumbs';
+
+/** The best medal of an exercise: same size and same corner on every card. */
+function CardMedal({ medal }: { medal: Medal | null }) {
+  const { t } = useI18n();
+  return medal && <span className="absolute right-3 top-3 z-10"><MedalIcon medal={medal} size={28} label={t(`medal.${medal}`)} /></span>;
+}
 
 function AccessLabel({ ex, unlocked }: { ex: Exercise; unlocked: boolean }) {
   const { t } = useI18n();
@@ -35,25 +41,22 @@ export function HomeScreen() {
       <ul className="mt-4 grid gap-3 tab:grid-cols-2 tab:gap-4">
         {items.map((ex) => {
           const unlocked = ex.access === 'free' || isPro;
-          const medal = medalFor(sessions, ex.id);
           return (
             <li key={ex.id}>
               <button onClick={() => push({ name: 'exercise', id: ex.id })}
-                className="flex h-full w-full items-stretch overflow-hidden rounded-[22px] border border-line bg-card text-left active:scale-[.99]">
+                className="relative flex h-full w-full items-stretch overflow-hidden rounded-[22px] border border-line bg-card text-left active:scale-[.99]">
+                <CardMedal medal={medalFor(sessions, ex.id)} />
                 <div className="relative w-[37%] shrink-0 bg-chip">
                   <img src={thumb(ex.id)} alt="" className={cx('absolute inset-0 size-full object-cover', !unlocked && 'opacity-85')}
                     onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
                 </div>
                 <div className="flex min-h-[132px] flex-1 items-center gap-2 p-4">
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <AccessLabel ex={ex} unlocked={unlocked} />
                       {rec === ex.id && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-brand-ink">{t('medal.recommended')}</span>}
                     </div>
-                    <h3 className="mt-0.5 flex items-center gap-1.5 text-[19px] font-bold leading-tight">
-                      {t(`ex.${ex.id}.name`)}
-                      {medal && <MedalIcon medal={medal} size={20} label={t(`medal.${medal}`)} />}
-                    </h3>
+                    <h3 className="mt-0.5 text-[19px] font-bold leading-tight">{t(`ex.${ex.id}.name`)}</h3>
                     <p className="mt-0.5 text-[14px] leading-snug text-ink-2">{t(`ex.${ex.id}.short`)}</p>
                     <p className="mt-1.5 text-[13px] text-ink-2">{t('common.min', { n: ex.minutes })} · {bestText(ex)}</p>
                   </div>
@@ -81,6 +84,7 @@ export function HomeScreen() {
 
       <button onClick={() => push({ name: 'exercise', id: hero.id })}
         className="stage-bg relative mt-5 block w-full overflow-hidden rounded-[26px] text-left text-white shadow-[0_18px_40px_-22px_rgba(15,76,85,.9)]">
+        <CardMedal medal={medalFor(sessions, hero.id)} />
         <img src={thumb(hero.id)} alt="" className="absolute inset-0 size-full object-cover object-[70%_42%] tab:left-auto tab:w-[81%]"
           onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
         <div className="absolute inset-0 bg-gradient-to-r from-teal/90 via-teal/45 to-transparent tab:bg-[linear-gradient(90deg,#103e46_5%,#103e46_21%,#103e46e8_35%,transparent_67%)]" />
@@ -90,10 +94,7 @@ export function HomeScreen() {
             <span className="uppercase opacity-90">{t('home.foundation')}</span>
             {rec === hero.id && sessions.length > 0 && <span className="rounded-full bg-brand px-2.5 py-1 uppercase">{t('medal.recommended')}</span>}
           </div>
-          <h2 className="mt-2 flex items-center gap-2 text-[30px] font-extrabold leading-tight tab:text-[46px]">
-            {t(`ex.${hero.id}.name`)}
-            {medalFor(sessions, hero.id) && <MedalIcon medal={medalFor(sessions, hero.id)!} size={28} label={t(`medal.${medalFor(sessions, hero.id)}`)} />}
-          </h2>
+          <h2 className="mt-2 text-[30px] font-extrabold leading-tight tab:text-[46px]">{t(`ex.${hero.id}.name`)}</h2>
           <p className="mt-1 max-w-[62%] text-[15px] tab:max-w-[320px] leading-snug opacity-90">{t(`ex.${hero.id}.desc`)}</p>
           <p className="mt-3 flex items-center gap-2 text-[14px] opacity-90"><Icon name="clock" size={15} />{t('common.min', { n: hero.minutes })} · {bestText(hero)}</p>
           <span className="mt-4 inline-flex w-fit items-center gap-2 rounded-2xl bg-brand px-5 py-3 text-[16px] font-semibold">

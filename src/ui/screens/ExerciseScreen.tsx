@@ -2,15 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { cycleLength, getExercise, stepAt, TEMPO } from '../../core/exercises';
 import type { ExerciseId, Mode } from '../../core/types';
 import { MODES } from '../../core/types';
-import { medalFor, nextRule, type MedalRule } from '../../core/medals';
+import { medalFor } from '../../core/medals';
 import { dayKey } from '../../core/stats';
 import { useI18n } from '../../i18n';
 import { warmUpTracker } from '../../tracking/WebHandTracker';
 import { Icon } from '../components/Icon';
-import { MedalIcon } from '../components/MedalIcon';
+import { MedalRules } from '../components/MedalRules';
 import { BackBar, Button, HandsStage, Pill, Segmented, cx } from '../components/ui';
 import { useApp } from '../state';
-import { stepLabel, medalReq } from '../text';
+import { stepLabel } from '../text';
 import { usePlayer } from '../usePlayer';
 import { success } from '../../services/feedback';
 import { useKeepAwake } from '../../services/keepAwake';
@@ -92,10 +92,6 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
   const nudge = unlocked && (done || practicesSinceCheck >= NUDGE_AFTER);
 
   const medal = medalFor(sessions, id);
-  const goal = nextRule(medal);
-  const reqText = (r: MedalRule) => medalReq(t, r, ex);
-  // free: the default tempo only, and the alternating mode only in routines
-  const goalNeedsPro = !!goal && !isPro && (goal.minTempo > TEMPO.default || (!ex.routine && goal.modes.every((m) => m === 'cross')));
 
   const chooseMode = (m: Mode) => {
     if (m === 'cross' && !isPro) { setNote(t('exercise.proMode')); openPaywall(); return; }
@@ -171,20 +167,14 @@ export function ExerciseScreen({ id }: { id: ExerciseId }) {
         )}
 
         {unlocked && (
-          <button onClick={goalNeedsPro ? openPaywall : startCamera}
-            className={cx('flex items-center gap-3 rounded-2xl border bg-card p-3 text-left', nudge && !goalNeedsPro ? 'border-brand' : 'border-line')}>
-            <span className="flex shrink-0 -space-x-1.5">
-              {(['bronze', 'silver', 'gold'] as const).map((m) => <MedalIcon key={m} medal={m} size={22} empty={!medal || ['bronze', 'silver', 'gold'].indexOf(m) > ['bronze', 'silver', 'gold'].indexOf(medal)} />)}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[14px] font-semibold">{goal ? t('medal.next', { medal: t(`medal.${goal.medal}`) }) : t('medal.all')}</span>
-              <span className="block text-[13px] leading-snug text-ink-2">
-                {nudge && !goalNeedsPro
-                  ? (done ? t('exercise.nudgeDone') : t('exercise.nudge', { n: practicesSinceCheck }))
-                  : goal ? (goalNeedsPro ? t(ex.routine ? 'exercise.proTempo' : 'medal.proHint') : reqText(goal)) : null}
+          <button onClick={startCamera} className={cx('rounded-2xl border bg-card p-3 text-left', nudge ? 'border-brand' : 'border-line')}>
+            <span className="mb-1 flex items-start justify-between gap-2">
+              <span className="text-[14px] font-semibold leading-snug">
+                {nudge ? (done ? t('exercise.nudgeDone') : t('exercise.nudge', { n: practicesSinceCheck })) : t('medal.title')}
               </span>
+              <Icon name="chevron" size={18} className="shrink-0 text-ink-2" />
             </span>
-            <Icon name={goalNeedsPro ? 'lock' : 'chevron'} size={18} className="shrink-0 text-ink-2" />
+            <MedalRules best={medal} />
           </button>
         )}
 
