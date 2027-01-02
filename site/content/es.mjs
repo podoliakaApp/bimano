@@ -17,7 +17,7 @@ export default {
       ['Conservación y borrado', [['Historial de sesiones: «{settings}» → «{delete}» en la aplicación.', 'Todo lo del dispositivo: desinstala la aplicación. Puede quedar una copia en la copia de seguridad del teléfono.', 'Datos de compra en RevenueCat: escribe a {email} e indica el número de pedido del recibo de la tienda para que encontremos el registro. Conservamos estos datos mientras hagan falta para restaurar la compra o por obligación legal.'], 'Si no has comprado nada, el registro solo contiene un identificador aleatorio y normalmente no podemos saber cuál es el tuyo.']],
       ['Seguridad', ['Los datos enviados a RevenueCat se cifran durante la transmisión. Todo lo demás queda en tu dispositivo, con su propia protección.']],
       ['Tus derechos', ['Según dónde vivas, puedes pedir acceso a tus datos, su corrección, su borrado o una copia, u oponerte a su uso. Escribe a {email}. También puedes reclamar ante la autoridad de protección de datos de tu país.']],
-      ['Menores', ['Dactimo es apta para todas las edades, pero no está dirigida específicamente a niños. No pedimos nombre, edad ni datos de contacto. Si crees que un menor nos ha enviado datos personales, escríbenos y los borraremos.']],
+      ['Menores', ['Dactimo es apta para todas las edades, pero no está dirigida específicamente a niños. No pedimos nombre, edad ni datos de contacto. Solo podemos recibir datos personales de un menor si él mismo escribe a la ayuda. Avísanos y borraremos su mensaje.']],
       ['Cambios', ['Si la aplicación empieza a tratar los datos de otra forma, actualizaremos esta página y la fecha de arriba.']],
     ],
   },

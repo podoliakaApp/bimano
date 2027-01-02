@@ -17,7 +17,7 @@ export default {
       ['Storage and deletion', [['Session history: “{settings}” → “{delete}” in the app.', 'Everything on the device: uninstall the app. A copy may remain in your phone’s backup.', 'Purchase data at RevenueCat: write to {email} and include the order number from your store receipt so that we can find the record. We keep this data while it is needed to restore the purchase or to meet legal obligations.'], 'If you have not bought anything, the record holds only a random ID, and we usually cannot tell which one is yours.']],
       ['Security', ['Data sent to RevenueCat is encrypted in transit. Everything else stays on your device, protected by its own security.']],
       ['Your rights', ['Depending on where you live, you may ask for access to your data, its correction or deletion, a copy of it, or object to its use. Write to {email}. You may also complain to your local data protection authority.']],
-      ['Children', ['Dactimo is suitable for all ages but is not directed specifically at children. We do not ask for a name, age or contact details. If you think a child has sent us personal data, write to us and we will delete it.']],
+      ['Children', ['Dactimo is suitable for all ages but is not directed specifically at children. We do not ask for a name, age or contact details. We can only receive a child’s personal data if the child writes to support. Let us know, and we will delete the message.']],
       ['Changes', ['If the app starts to handle data differently, we will update this page and the date at the top.']],
     ],
   },

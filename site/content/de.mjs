@@ -17,7 +17,7 @@ export default {
       ['Speicherung und Löschung', [['Trainingsverlauf: „{settings}“ → „{delete}“ in der App.', 'Alles auf dem Gerät: App deinstallieren. Eine Kopie kann im Backup deines Handys bleiben.', 'Kaufdaten bei RevenueCat: Schreib an {email} und nenne die Bestellnummer aus dem Beleg des Stores, damit wir den Eintrag finden. Wir behalten diese Daten, solange sie zur Wiederherstellung des Kaufs oder gesetzlich nötig sind.'], 'Wenn du nichts gekauft hast, enthält der Eintrag nur eine zufällige ID. Dann können wir meist nicht erkennen, welcher Eintrag deiner ist.']],
       ['Sicherheit', ['Daten an RevenueCat werden verschlüsselt übertragen. Alles andere bleibt auf deinem Gerät und wird durch dessen eigene Sicherheit geschützt.']],
       ['Deine Rechte', ['Je nach Wohnort kannst du Auskunft, Berichtigung, Löschung oder eine Kopie deiner Daten verlangen oder ihrer Nutzung widersprechen. Schreib an {email}. Du kannst dich auch bei deiner Datenschutzbehörde beschweren.']],
-      ['Kinder', ['Dactimo ist für jedes Alter geeignet, richtet sich aber nicht speziell an Kinder. Wir fragen nicht nach Name, Alter oder Kontaktdaten. Wenn du glaubst, dass uns ein Kind persönliche Daten geschickt hat, schreib uns, und wir löschen sie.']],
+      ['Kinder', ['Dactimo ist für jedes Alter geeignet, richtet sich aber nicht speziell an Kinder. Wir fragen nicht nach Name, Alter oder Kontaktdaten. Persönliche Daten eines Kindes können uns nur erreichen, wenn es selbst an den Support schreibt. Gib uns Bescheid, und wir löschen die Nachricht.']],
       ['Änderungen', ['Wenn die App künftig anders mit Daten umgeht, aktualisieren wir diese Seite und das Datum oben.']],
     ],
   },
