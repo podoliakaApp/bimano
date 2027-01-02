@@ -62,7 +62,7 @@ npm run sync:android   # только обновить код в android/ пос
 
 Перед первой сборкой в Xcode выбери свою команду в Signing & Capabilities (Bundle ID `app.dactimo`) и добавь capability In-App Purchase.
 
-Проверить, что iOS-версия собирается, можно без Mac: Codemagic (`codemagic.yaml`, запуск вручную: Start new build, ветка `develop`) или GitHub Actions (`.github/workflows/ios-build.yml`). Обе сборки без подписи, на телефон их не поставить.
+Проверить, что iOS-версия собирается, можно без Mac: Codemagic (`codemagic.yaml`), запуск вручную: Start new build, ветка `develop`. Сборка без подписи, на телефон её не поставить.
 
 ## Покупки
 
