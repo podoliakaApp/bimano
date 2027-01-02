@@ -1,0 +1,19 @@
+# Codemagic: checks that the iOS app builds. No Apple account is needed, and the result cannot be installed on a phone.
+# Started by hand (Start new build), so that the free Mac minutes are not spent on every push.
+workflows:
+  ios-check:
+    name: iOS build check
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest # Capacitor 9 needs Xcode 27 or newer
+      node: 24
+    scripts:
+      - name: Install packages
+        script: npm ci
+      - name: Build the web part and copy it into the iOS project
+        script: npm run fetch-model && npm run build && npx cap sync ios
+      - name: Build for iPhone, unsigned
+        script: ./scripts/check-ios-build.sh
+    artifacts:
+      - /tmp/ios-check/build.log
