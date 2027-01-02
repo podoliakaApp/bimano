@@ -12,6 +12,7 @@ import { ExerciseScreen } from './screens/ExerciseScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { Onboarding } from './screens/Onboarding';
 import { Paywall } from './screens/Paywall';
+import { PolicyScreen } from './screens/PolicyScreen';
 import { ProgressScreen } from './screens/ProgressScreen';
 import { ResultScreen } from './screens/ResultScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
@@ -25,6 +26,7 @@ function StackScreen({ s }: { s: Screen }) {
     case 'camera': return <CameraScreen key={`${s.id}-${s.mode}-${s.tempo}`} id={s.id} mode={s.mode} tempo={s.tempo} />;
     case 'result': return <ResultScreen session={s.session} prevBest={s.prevBest} prevMedal={s.prevMedal} saved={s.saved} />;
     case 'onboarding': return <Onboarding />;
+    case 'policy': return <PolicyScreen key={s.page} page={s.page} />;
     case 'text': return <TextScreen title={s.title} body={s.body} />;
   }
 }

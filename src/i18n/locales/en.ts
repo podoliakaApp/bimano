@@ -128,7 +128,8 @@ const en = {
     pro: 'Dactimo Pro',
     proActive: 'Active',
     restore: 'Restore purchases',
-    privacy: 'Privacy',
+    privacy: 'Privacy Policy',
+    support: 'Support',
     credits: 'Credits',
     onboarding: 'Getting started',
     deleteHistory: 'Delete history',
@@ -175,9 +176,6 @@ const en = {
     next: 'Next',
     start: 'Start',
     skip: 'Skip',
-  },
-  privacy: {
-    body: 'Dactimo works on your phone. Camera frames are processed in memory and discarded right away; nothing is recorded or sent. Your sessions are stored only on this device and in its regular backup. There are no accounts, ads or tracking. To unlock and restore Pro, the purchase service RevenueCat receives a random ID, purchase data and basic device data.',
   },
   credits: {
     body: '3D hand model generated with Meshy AI (CC BY 4.0). Hand tracking: Google MediaPipe (Apache 2.0). 3D: three.js (MIT).',

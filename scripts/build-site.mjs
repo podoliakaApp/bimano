@@ -3,16 +3,12 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { renderPage } from '../site/render.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'docs');
 const config = JSON.parse(readFileSync(join(root, 'site/config.json'), 'utf8'));
 const LANGS = { en: 'English', fr: 'Français', de: 'Deutsch', es: 'Español', uk: 'Українська', ru: 'Русский' };
-
-const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const todo = (what) => `<mark>[${what}]</mark>`;
-const developer = config.developer ? esc(config.developer) : todo('developer name');
-const email = config.email ? `<a href="mailto:${esc(config.email)}">${esc(config.email)}</a>` : todo('contact email');
 
 const css = `
 :root{--ink:#24201c;--ink2:#6b645b;--paper:#f4f3ef;--card:#fffefa;--line:#e7e2d8;--brand:#c30e52;color-scheme:light dark}
@@ -46,29 +42,6 @@ async function build(lang) {
   const t = (await import(`../site/content/${lang}.mjs`)).default;
   const ui = (await import(`../src/i18n/locales/${lang}.ts`)).default; // button names exactly as in the app
   const up = lang === 'en' ? '../' : '../../';
-  const date = new Date(`${config.updated}T12:00:00Z`).toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const values = {
-    developer, email, date, privacyUrl: '../privacy/',
-    settings: ui.settings.title, delete: ui.settings.deleteHistory, restore: ui.settings.restore,
-    swap: ui.camera.swap, openSettings: ui.camera.openSettings,
-  };
-  const fill = (s) => s.replace(/\{(\w+)\}/g, (m, k) => {
-    if (!(k in values)) throw new Error(`${lang}: unknown placeholder ${m}`);
-    return values[k];
-  });
-  const block = (b) => (Array.isArray(b) ? `<ul>${b.map((x) => `<li>${fill(x)}</li>`).join('')}</ul>` : `<p>${fill(b)}</p>`);
-
-  const bodies = {
-    privacy: `<h1>${t.privacyTitle}</h1>
-<p class="muted">Dactimo · ${fill(t.updated)}</p>
-<section class="short"><h2>${t.contents}</h2>${block(t.privacy.short)}</section>
-${t.privacy.sections.map(([h, blocks]) => `<h2>${h}</h2>\n${blocks.map(block).join('\n')}`).join('\n')}`,
-    support: `<h1>${t.supportTitle}</h1>
-<section class="short"><h2>${t.support.contact}</h2><p>${fill(t.support.intro)}</p></section>
-<h2>${t.support.faq}</h2>
-${t.support.items.map(([q, blocks]) => `<h3>${q}</h3>\n${blocks.map(block).join('\n')}`).join('\n')}`,
-  };
-
   for (const page of ['privacy', 'support']) {
     const link = (p, label) => `<a href="../${p}/"${p === page ? ' aria-current="page"' : ''}>${label}</a>`;
     const title = page === 'privacy' ? t.privacyTitle : t.supportTitle;
@@ -87,7 +60,8 @@ ${Object.keys(LANGS).map((l) => `<link rel="alternate" hreflang="${l}" href="${u
 <div class="page">
 <header><a class="logo" href="../support/"><img src="${up}icon.svg" alt="">Dactimo</a><nav>${link('support', t.supportTitle)}${link('privacy', t.privacyTitle)}</nav></header>
 <main>
-${bodies[page]}
+<h1>${title}</h1>
+${renderPage(page, lang, t, ui, config, '../privacy/')}
 </main>
 <footer class="langs">${Object.entries(LANGS).map(([l, name]) => `<a lang="${l}" href="${up}${path(l, page)}"${l === lang ? ' aria-current="true"' : ''}>${name}</a>`).join('')}</footer>
 </div>

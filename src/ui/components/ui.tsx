@@ -51,7 +51,8 @@ export function BackBar({ title, onBack, right }: { title: string; onBack: () =>
       <button onClick={onBack} aria-label={t('common.back')} className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-card">
         <Icon name="back" size={22} />
       </button>
-      <h1 className="min-w-0 flex-1 truncate text-[26px] font-extrabold tracking-tight">{title}</h1>
+      {/* a long title without anything beside it gets smaller and may take two lines instead of being cut */}
+      <h1 className={cx('min-w-0 flex-1 font-extrabold tracking-tight', !right && title.length > 18 ? 'text-[21px] leading-tight' : 'truncate text-[26px]')}>{title}</h1>
       {right}
     </header>
   );

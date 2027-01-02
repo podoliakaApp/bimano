@@ -130,7 +130,8 @@ const es: Dict = {
     pro: 'Dactimo Pro',
     proActive: 'Activo',
     restore: 'Restaurar compras',
-    privacy: 'Privacidad',
+    privacy: 'Política de privacidad',
+    support: 'Ayuda',
     credits: 'Créditos',
     onboarding: 'Primeros pasos',
     deleteHistory: 'Borrar historial',
@@ -177,9 +178,6 @@ const es: Dict = {
     next: 'Siguiente',
     start: 'Empezar',
     skip: 'Omitir',
-  },
-  privacy: {
-    body: 'Dactimo funciona en tu teléfono. Las imágenes de la cámara se procesan en memoria y se descartan al instante; no se graba ni se envía nada. Tus sesiones se guardan solo en este dispositivo y en su copia de seguridad habitual. Sin cuentas, sin anuncios, sin seguimiento. Para desbloquear y restaurar Pro, el servicio de compras RevenueCat recibe un identificador aleatorio, datos de la compra y datos básicos del dispositivo.',
   },
   credits: {
     body: 'Modelo 3D de mano creado con Meshy AI (CC BY 4.0). Detección de manos: Google MediaPipe (Apache 2.0). 3D: three.js (MIT).',

@@ -76,7 +76,8 @@ export function SettingsScreen() {
       <Card className="mt-4 divide-y divide-line">
         <Row onClick={isPro ? undefined : openPaywall} right={isPro ? <span className="text-[15px] font-semibold text-ok">{t('settings.proActive')}</span> : undefined}>{t('settings.pro')}</Row>
         <Row onClick={restore}>{t('settings.restore')}</Row>
-        <Row onClick={() => push({ name: 'text', title: t('settings.privacy'), body: t('privacy.body') })}>{t('settings.privacy')}</Row>
+        <Row onClick={() => push({ name: 'policy', page: 'support' })}>{t('settings.support')}</Row>
+        <Row onClick={() => push({ name: 'policy', page: 'privacy' })}>{t('settings.privacy')}</Row>
         <Row onClick={() => push({ name: 'text', title: t('settings.credits'), body: t('credits.body') })}>{t('settings.credits')}</Row>
         <Row onClick={() => push({ name: 'onboarding' })}>{t('settings.onboarding')}</Row>
         <Row onClick={() => setConfirmDelete(true)}><span className="text-brand-ink">{t('settings.deleteHistory')}</span></Row>

@@ -15,7 +15,8 @@ export type Screen =
   | { name: 'camera'; id: ExerciseId; mode: Mode; tempo: number }
   | { name: 'result'; session: Session; prevBest: number | null; prevMedal: Medal | null; saved: boolean }
   | { name: 'onboarding' }
-  | { name: 'text'; title: string; body: string };
+  | { name: 'text'; title: string; body: string }
+  | { name: 'policy'; page: 'privacy' | 'support' };
 
 interface AppState {
   ready: boolean;

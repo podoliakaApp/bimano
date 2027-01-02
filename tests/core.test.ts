@@ -13,6 +13,9 @@ import { resolveLanguage, systemLanguage } from '../src/i18n/resolve';
 import { reminderPlan } from '../src/services/reminder';
 import { proUnlockedForTests } from '../src/services/testing';
 import { assignSides } from '../src/tracking/sides';
+import config from '../site/config.json';
+import { renderPage } from '../site/render.mjs';
+import { dictValue, LANGS } from '../src/i18n';
 import { hand } from './fixtures';
 
 const ALL = ['FIST', 'BUNNY', 'ONE', 'THUMB', 'SPREAD', 'CLOSED'] as const;
@@ -375,5 +378,17 @@ describe('camera zoom', () => {
   it('offers nothing when the frame already fits', () => {
     expect(wideFactor(4 / 3, 4 / 3)).toBeNull();
     expect(wideFactor(NaN, 4 / 3)).toBeNull();
+  });
+});
+
+describe('privacy policy and support', () => {
+  const texts = import.meta.glob<{ default: unknown }>('../site/content/*.mjs', { eager: true });
+  it('renders in every language, with the contact and no leftover placeholders', () => {
+    for (const lang of LANGS) for (const page of ['privacy', 'support'] as const) {
+      const ui = { settings: dictValue(lang, 'settings'), camera: dictValue(lang, 'camera') };
+      const html = renderPage(page, lang, texts[`../site/content/${lang}.mjs`].default, ui, { ...config, developer: 'A & B', email: 'help@example.com' }, '#privacy');
+      expect(html, `${lang} ${page}`).toContain('mailto:help@example.com');
+      expect(html, `${lang} ${page}`).not.toMatch(/\{\w+\}|undefined|<mark>/);
+    }
   });
 });
